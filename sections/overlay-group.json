@@ -1,0 +1,51 @@
+{
+  "type": "custom.overlay",
+  "name": "Overlays",
+  "sections": {
+    "email_signup_popup": {
+      "type": "email-signup-popup",
+      "blocks": {
+        "sub_heading": {
+          "type": "sub-heading",
+          "settings": {
+            "sub_heading": "JOIN THE EARTH STUDIO LIST",
+            "subheading_tag": "p"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "10% off your first order",
+            "heading_size": "vt-heading-h3",
+            "heading_tag": "h2"
+          }
+        },
+        "paragraph": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>Plus early access to new collections and our quarterly impact updates.</p>"
+          }
+        }
+      },
+      "block_order": ["sub_heading", "heading", "paragraph"],
+      "settings": {
+        "delay": 15,
+        "show_on_scroll": true,
+        "frequency": 30,
+        "layout": "image",
+        "image_position": "start",
+        "button_label": "Get my 10% off",
+        "note": "You can unsubscribe at any time.",
+        "show_privacy_link": true,
+        "preview_success": false,
+        "success_heading": "Welcome to Earth Studio",
+        "success_text": "Here's your 10% off code:",
+        "discount_code": "EARTH10",
+        "success_note": "Enter it at checkout on your first order.",
+        "success_button_label": "Start shopping",
+        "success_button_link": ""
+      }
+    }
+  },
+  "order": ["email_signup_popup"]
+}

@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Modal shell shared by Quick add and the Email signup popup (assets/modal.js).
+
+   <dialog class="vt-modal">            covers the viewport, transparent
+     .vt-modal__sheet                    positions the box (+ round close on touch)
+       .vt-modal__panel                  the visible box
+         .vt-modal__close                accent square in the box's corner
+     .vt-modal__cursor                   round close outside the box (added by JS)
+
+   Modifiers and variables:
+   .vt-modal--center      centered box (default: bottom inline-end corner)
+   --vt-modal-width       box width
+   --vt-modal-padding     box padding
+   --vt-modal-close-inset distance of the square close button from the corner
+   ========================================================================== */
+
+.vt-modal {
+  --vt-modal-width: 40rem;
+  --vt-modal-padding: clamp(1.25rem, 0.8rem + 1.9vw, 2.5rem);
+  --vt-modal-close-inset: 1rem;
+  --vt-modal-circle: 3.5rem;
+  --vt-modal-circle-icon: 1rem;
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--vt-foreground-color);
+}
+
+.vt-modal[open] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+/* Palette foreground at 60%: a tint of the theme's own color instead of black.
+   The fallback is for browsers that don't inherit custom properties into ::backdrop. */
+.vt-modal::backdrop {
+  background: rgb(0 0 0 / 45%);
+  background: color-mix(in srgb, var(--vt-foreground-color) 60%, transparent);
+}
+
+.vt-modal__sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: min(var(--vt-modal-width), 100vw);
+  max-height: 100%;
+}
+
+.vt-modal[open] .vt-modal__sheet {
+  animation: vt-modal-in 0.3s ease-out;
+}
+
+@keyframes vt-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+.vt-modal__panel {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  padding: var(--vt-modal-padding);
+  overflow-y: auto;
+  background: var(--vt-background-color);
+  overscroll-behavior: contain;
+}
+
+@media screen and (min-width: 750px) {
+  .vt-modal--center[open] {
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .vt-modal--center .vt-modal__sheet {
+    width: min(var(--vt-modal-width), 100%);
+  }
+}
+
+/* Close button in the box: accent square in the top corner */
+.vt-modal__close {
+  position: absolute;
+  z-index: 1;
+  top: var(--vt-modal-close-inset);
+  inset-inline-end: var(--vt-modal-close-inset);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--vt-color-accent);
+  color: var(--vt-foreground-color);
+  cursor: pointer;
+  transition: background-color 0.2s ease-out;
+}
+
+.vt-modal__close:hover {
+  background: color-mix(in srgb, var(--vt-color-accent) 85%, var(--vt-foreground-color));
+}
+
+.vt-modal__close:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+.vt-modal__close span,
+.vt-modal__close svg {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Round close control outside the box */
+.vt-modal__cursor {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--vt-modal-circle);
+  height: var(--vt-modal-circle);
+  padding: 0;
+  border-radius: 50%;
+  background: var(--vt-background-color);
+  color: var(--vt-foreground-color);
+  cursor: pointer;
+}
+
+.vt-modal__cursor svg {
+  display: block;
+  width: var(--vt-modal-circle-icon);
+  height: var(--vt-modal-circle-icon);
+}
+
+/* Mouse: it replaces the pointer over the backdrop and follows it */
+.vt-modal.is-cursor {
+  cursor: none;
+}
+
+.vt-modal.is-cursor .vt-modal__panel {
+  cursor: auto;
+}
+
+.vt-modal.is-cursor .vt-modal__cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--vt-modal-x, -100vw), var(--vt-modal-y, -100vh)) translate(-50%, -50%) scale(0.5);
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+
+.vt-modal.is-cursor .vt-modal__cursor.is-visible {
+  opacity: 1;
+  transform: translate(var(--vt-modal-x), var(--vt-modal-y)) translate(-50%, -50%);
+  /* Follow the pointer without lag; only the fade animates */
+  transition: opacity 0.2s ease-out, transform 0s;
+}
+
+@media screen and (max-width: 749px) {
+  .vt-modal {
+    --vt-modal-circle: 3rem;
+    --vt-modal-circle-icon: 0.875rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .vt-modal__panel,
+  .vt-modal__cursor {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-modal[open] .vt-modal__sheet {
+    animation: none;
+  }
+
+  .vt-modal.is-cursor .vt-modal__cursor {
+    transition: none;
+  }
+}

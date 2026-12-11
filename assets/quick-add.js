@@ -9,6 +9,8 @@
  * Loaded as a module, so it runs once however many cards include it.
  */
 
+import { loadStylesheet, setupModal } from '@theme/modal';
+
 const SECTION_ID = 'quick-add';
 const DONE_MS = 2000;
 
@@ -19,12 +21,11 @@ let fetchController;
 /* ---------- Styles: loaded on first use only ---------- */
 
 function ensureStyles() {
-  if (document.querySelector('link[data-vt-quick-add-css]')) return;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('quick-add.css', import.meta.url).href;
-  link.dataset.vtQuickAddCss = '';
-  document.head.append(link);
+  // modal.css: the shared dialog shell; quick-add.css: the content
+  return Promise.all([
+    loadStylesheet(new URL('modal.css', import.meta.url).href),
+    loadStylesheet(new URL('quick-add.css', import.meta.url).href),
+  ]);
 }
 
 /* ---------- Screen reader announcements for card buttons ---------- */
@@ -48,30 +49,40 @@ function announce(message) {
 
 /* ---------- Dialog ---------- */
 
+/*
+ * The shared modal shell (assets/modal.js): a viewport-sized transparent
+ * <dialog>, the visible box in .vt-modal__panel, close on backdrop click and
+ * the round close control outside the box.
+ */
+let panel;
+
 function getDialog() {
   if (dialog) return dialog;
 
   dialog = document.createElement('dialog');
-  dialog.className = 'vt-quick-add';
+  dialog.className = 'vt-modal vt-quick-add';
   dialog.setAttribute('aria-labelledby', 'vt-quick-add-title');
 
-  dialog.addEventListener('click', (event) => {
-    // Click on the backdrop (the dialog box itself, outside its content) or the close button
-    if (event.target === dialog || event.target.closest('[data-vt-qa-close]')) dialog.close();
-  });
+  const sheet = document.createElement('div');
+  sheet.className = 'vt-modal__sheet';
+  panel = document.createElement('div');
+  panel.className = 'vt-modal__panel';
+  sheet.append(panel);
+  dialog.append(sheet);
 
   dialog.addEventListener('close', () => {
-    dialog.replaceChildren();
+    panel.replaceChildren();
     // Return focus to the button that opened the modal
     lastTrigger?.focus();
   });
 
   document.body.append(dialog);
+  setupModal(dialog);
   return dialog;
 }
 
-async function openQuickAdd(trigger) {
-  ensureStyles();
+async function openQuickAdd(trigger, pointer) {
+  const stylesReady = ensureStyles();
   fetchController?.abort();
   fetchController = new AbortController();
 
@@ -89,10 +100,11 @@ async function openQuickAdd(trigger) {
     const content = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-vt-qa-content]');
     if (!content) throw new Error('Quick add content missing');
 
+    await stylesReady;
     const modal = getDialog();
-    modal.replaceChildren(content);
+    panel.replaceChildren(content);
     lastTrigger = trigger;
-    modal.showModal();
+    setupModal(modal).open({ pointer });
     initVariantPicker(content);
   } catch (error) {
     if (error.name === 'AbortError') return;
@@ -200,7 +212,9 @@ document.addEventListener('click', (event) => {
   const trigger = event.target.closest('[data-vt-quick-add][data-product-url]');
   if (!trigger) return;
   event.preventDefault();
-  openQuickAdd(trigger);
+  // Keyboard "clicks" report 0,0: no starting point for the cursor then
+  const pointer = event.detail > 0 ? { x: event.clientX, y: event.clientY } : null;
+  openQuickAdd(trigger, pointer);
 });
 
 document.addEventListener('submit', (event) => {

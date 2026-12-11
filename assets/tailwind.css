@@ -177,9 +177,6 @@
   .visible {
     visibility: visible;
   }
-  .absolute {
-    position: absolute;
-  }
   .fixed {
     position: fixed;
   }
@@ -212,9 +209,6 @@
   }
   .m-0 {
     margin: 0px;
-  }
-  .mx-auto {
-    margin-inline: auto;
   }
   .line-clamp-1 {
     overflow: hidden;
@@ -279,20 +273,8 @@
   .inline-flex {
     display: inline-flex;
   }
-  .table {
-    display: table;
-  }
-  .aspect-\[4\/5\] {
-    aspect-ratio: 4/5;
-  }
-  .h-full {
-    height: 100%;
-  }
   .w-full {
     width: 100%;
-  }
-  .max-w-6xl {
-    max-width: var(--container-6xl);
   }
   .max-w-\[var\(--vt-breadcrumbs-max-mobile\)\] {
     max-width: var(--vt-breadcrumbs-max-mobile);
@@ -305,9 +287,6 @@
   }
   .grow {
     flex-grow: 1;
-  }
-  .border-collapse {
-    border-collapse: collapse;
   }
   .transform {
     transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
@@ -380,9 +359,6 @@
   }
   .gap-3 {
     gap: calc(var(--spacing) * 3);
-  }
-  .gap-6 {
-    gap: calc(var(--spacing) * 6);
   }
   .gap-x-0 {
     column-gap: 0px;
@@ -473,9 +449,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .overflow-hidden {
-    overflow: hidden;
-  }
   .overflow-x-clip {
     overflow-x: clip;
   }
@@ -486,18 +459,6 @@
     border-style: var(--tw-border-style);
     border-width: 1px;
   }
-  .bg-\[\#f7f9e3\] {
-    background-color: #f7f9e3;
-  }
-  .object-cover {
-    object-fit: cover;
-  }
-  .px-4 {
-    padding-inline: calc(var(--spacing) * 4);
-  }
-  .py-16 {
-    padding-block: calc(var(--spacing) * 16);
-  }
   .text-center {
     text-align: center;
   }
@@ -506,9 +467,6 @@
   }
   .text-right {
     text-align: right;
-  }
-  .text-wrap {
-    text-wrap: wrap;
   }
   .text-inherit {
     color: inherit;
@@ -593,17 +551,11 @@
     .md\:items-center {
       align-items: center;
     }
-    .md\:items-end {
-      align-items: flex-end;
-    }
     .md\:justify-between {
       justify-content: space-between;
     }
     .md\:gap-4 {
       gap: calc(var(--spacing) * 4);
-    }
-    .md\:gap-8 {
-      gap: calc(var(--spacing) * 8);
     }
     .md\:gap-x-0 {
       column-gap: 0px;

@@ -127,7 +127,21 @@
     "label": "Email",
     "placeholder": "Enter your email address",
     "subscribe": "Subscribe",
-    "success": "Thanks for subscribing. Check your inbox soon."
+    "success": "Thanks for subscribing. Check your inbox soon.",
+    "popup": {
+      "label": "Email signup",
+      "close": "Close",
+      "placeholder": "Enter your email",
+      "no_thanks": "No thanks",
+      "privacy_html": "See our {{ link }}",
+      "error_empty": "Please enter your email address.",
+      "error_invalid": "Please enter a valid email address.",
+      "code_label": "Discount code:",
+      "copy": "Copy",
+      "copy_label": "Copy discount code {{ code }}",
+      "copied": "Copied",
+      "copied_status": "Discount code copied"
+    }
   },
   "password": {
     "title": "This shop is private",

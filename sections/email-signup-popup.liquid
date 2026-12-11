@@ -1,0 +1,440 @@
+{% comment %}
+  Email signup popup: asks visitors to join the email list, then shows a
+  thank-you step with an optional discount code to copy.
+
+  Lives in the "Overlays" section group (sections/overlay-group.json), rendered
+  on every page by layout/theme.liquid.
+
+  - Opens after a delay or halfway down the page, whichever comes first; never
+    on the cart or password page, never for customers who already subscribed.
+    After it is closed it stays hidden for the number of days set below; after
+    a signup it doesn't show again.
+  - The form is Shopify's customer form (tag "newsletter"): it submits
+    normally, so Shopify's spam protection can run, and the page reloads with
+    the result. The popup then reopens on the thank-you step or on the error.
+  - The dialog shell (backdrop, close buttons, round close cursor) is shared
+    with Quick add: assets/modal.css and assets/modal.js.
+
+  Behaviour: assets/email-signup-popup.js. Styles: assets/email-signup-popup.css,
+  loaded only when the popup opens.
+{% endcomment %}
+
+{%- liquid
+  assign s = section.settings
+
+  assign vt_render = true
+  if request.page_type == 'cart' or request.page_type == 'password' or request.page_type == 'captcha'
+    assign vt_render = false
+  endif
+
+  assign vt_id = 'EmailPopup-' | append: section.id
+  assign vt_form_id = vt_id | append: '-form'
+  assign vt_input_id = vt_id | append: '-email'
+  assign vt_error_id = vt_id | append: '-error'
+  assign vt_note_id = vt_id | append: '-note'
+  assign vt_success_title_id = vt_id | append: '-success-title'
+
+  assign vt_show_image = false
+  if s.layout == 'image'
+    assign vt_show_image = true
+  endif
+
+  assign vt_button_class = 'vt-button vt-button--primary'
+  if settings.buttons_hover_effect == 'standard'
+    assign vt_button_class = vt_button_class | append: ' vt-button--hover-standard'
+  endif
+-%}
+
+{%- assign vt_privacy_link = '' -%}
+{%- if s.show_privacy_link and shop.privacy_policy != blank -%}
+  {%- capture vt_privacy_anchor -%}
+    <a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title | escape }}</a>
+  {%- endcapture -%}
+  {%- assign vt_privacy_link = 'newsletter.popup.privacy_html' | t: link: vt_privacy_anchor -%}
+{%- endif -%}
+
+{%- if vt_render -%}
+  <dialog
+    id="{{ vt_id }}"
+    class="vt-modal vt-modal--center vt-popup"
+    aria-label="{{ 'newsletter.popup.label' | t }}"
+    data-vt-email-popup
+    data-delay="{{ s.delay }}"
+    data-scroll="{{ s.show_on_scroll }}"
+    data-days="{{ s.frequency }}"
+    data-styles="{{ 'modal.css' | asset_url }} {{ 'email-signup-popup.css' | asset_url }}"
+    {% if customer.accepts_marketing %}
+      data-subscribed
+    {% endif %}
+    {% if request.design_mode %}
+      data-design-mode
+      data-preview="{% if s.preview_success %}success{% else %}form{% endif %}"
+    {% endif %}
+  >
+    <div class="vt-modal__sheet">
+      <div class="vt-modal__panel vt-popup__panel{% if vt_show_image %} vt-popup__panel--image vt-popup__panel--image-{{ s.image_position }}{% endif %}">
+        <button
+          type="button"
+          class="vt-modal__close"
+          data-vt-modal-close
+          aria-label="{{ 'newsletter.popup.close' | t }}"
+        >
+          <span aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
+        </button>
+
+        {%- if vt_show_image -%}
+          <div class="vt-popup__media">
+            {%- if s.image != blank -%}
+              {{
+                s.image
+                | image_url: width: 1200
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '450,600,800,1000,1200',
+                  sizes: '(min-width: 750px) min(28rem, 50vw), 1px',
+                  class: 'vt-popup__image',
+                  alt: s.image.alt
+              }}
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'vt-popup__image vt-popup__placeholder' }}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="vt-popup__body">
+          {%- comment -%} Step 1: the form {%- endcomment -%}
+          <div class="vt-popup__step vt-popup__step--form" data-vt-popup-step="form">
+            <div class="vt-popup__content" data-vt-popup-content>
+              {% content_for 'blocks' %}
+            </div>
+
+            {%- form 'customer', id: vt_form_id, class: 'vt-popup__form' -%}
+              <input type="hidden" name="contact[tags]" value="newsletter">
+
+              {%- comment -%}
+                Every customer form on the page sees the result of a submit; the
+                script also checks the URL hash (#form id) to know it was this one.
+              {%- endcomment -%}
+              {%- if form.posted_successfully? -%}
+                <span hidden data-vt-popup-posted="success"></span>
+              {%- elsif form.errors -%}
+                <span hidden data-vt-popup-posted="error"></span>
+              {%- endif -%}
+
+              <div class="vt-popup__field">
+                <label for="{{ vt_input_id }}" class="vt-visually-hidden">{{ 'newsletter.label' | t }}</label>
+                <input
+                  id="{{ vt_input_id }}"
+                  class="vt-input vt-popup__input"
+                  type="email"
+                  name="contact[email]"
+                  value="{{ form.email }}"
+                  placeholder="{{ 'newsletter.popup.placeholder' | t }}"
+                  autocomplete="email"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  required
+                  pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                  aria-describedby="{{ vt_error_id }}{% if s.note != blank or vt_privacy_link != blank %} {{ vt_note_id }}{% endif %}"
+                  data-error-empty="{{ 'newsletter.popup.error_empty' | t }}"
+                  data-error-invalid="{{ 'newsletter.popup.error_invalid' | t }}"
+                  {% if form.errors %}
+                    aria-invalid="true"
+                  {% endif %}
+                >
+                <button type="submit" class="{{ vt_button_class }} vt-popup__submit">
+                  {%- if s.button_label != blank -%}
+                    {{- s.button_label | escape -}}
+                  {%- else -%}
+                    {{- 'newsletter.subscribe' | t -}}
+                  {%- endif -%}
+                </button>
+                <p
+                  id="{{ vt_error_id }}"
+                  class="vt-popup__error vt-paragraph-small"
+                  {% unless form.errors %}
+                    hidden
+                  {% endunless %}
+                >
+                  <span class="vt-popup__error-icon" aria-hidden="true">{% render 'icons', icon: 'info-circle' %}</span>
+                  <span data-vt-popup-error-text>
+                    {%- if form.errors -%}
+                      {{ form.errors.translated_fields.email | capitalize }}
+                      {{ form.errors.messages.email }}
+                    {%- endif -%}
+                  </span>
+                </p>
+              </div>
+
+            {%- endform -%}
+
+            {%- if s.note != blank or vt_privacy_link != blank -%}
+              <p id="{{ vt_note_id }}" class="vt-popup__note vt-paragraph-small vt-underline-links">
+                {{ s.note }}
+                {{ vt_privacy_link }}
+              </p>
+            {%- endif -%}
+
+            <button type="button" class="vt-popup__dismiss vt-paragraph-small" data-vt-modal-close>
+              {{- 'newsletter.popup.no_thanks' | t -}}
+            </button>
+          </div>
+
+          {%- comment -%} Step 2: thank you, with the discount code {%- endcomment -%}
+          <div class="vt-popup__step vt-popup__step--success" data-vt-popup-step="success" hidden>
+            <span class="vt-popup__success-icon" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
+
+            <h2 id="{{ vt_success_title_id }}" class="vt-popup__success-title vt-heading-h3" tabindex="-1">
+              {{- s.success_heading | escape -}}
+            </h2>
+
+            {%- if s.success_text != blank -%}
+              <p class="vt-popup__success-text vt-paragraph-medium">{{ s.success_text }}</p>
+            {%- endif -%}
+
+            {%- if s.discount_code != blank -%}
+              <div class="vt-popup__code">
+                <span class="vt-visually-hidden">{{ 'newsletter.popup.code_label' | t }}</span>
+                <span class="vt-popup__code-value vt-heading-h5" data-vt-popup-code>{{ s.discount_code | escape }}</span>
+                <button
+                  type="button"
+                  class="vt-popup__copy vt-paragraph-medium"
+                  data-vt-popup-copy
+                  aria-label="{{ 'newsletter.popup.copy_label' | t: code: s.discount_code | escape }}"
+                >
+                  <span class="vt-popup__copy-icon" aria-hidden="true">{% render 'icons', icon: 'copy' %}</span>
+                  <span class="vt-popup__copy-icon vt-popup__copy-icon--done" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
+                  <span data-vt-popup-copy-label data-copied="{{ 'newsletter.popup.copied' | t }}">
+                    {{- 'newsletter.popup.copy' | t -}}
+                  </span>
+                </button>
+                <span class="vt-visually-hidden" role="status" data-vt-popup-copy-status data-message="{{ 'newsletter.popup.copied_status' | t }}"></span>
+              </div>
+            {%- endif -%}
+
+            {%- if s.success_note != blank -%}
+              <p class="vt-popup__success-note vt-paragraph-small">{{ s.success_note }}</p>
+            {%- endif -%}
+
+            {%- if s.success_button_link != blank -%}
+              <a href="{{ s.success_button_link }}" class="{{ vt_button_class }} vt-popup__success-button">
+                {{- s.success_button_label | escape -}}
+              </a>
+            {%- else -%}
+              <button type="button" class="{{ vt_button_class }} vt-popup__success-button" data-vt-modal-close>
+                {{- s.success_button_label | escape -}}
+              </button>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="{{ 'email-signup-popup.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Email signup popup",
+  "tag": "div",
+  "class": "vt-popup-section",
+  "enabled_on": {
+    "groups": ["custom.overlay"]
+  },
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "sub-heading"
+    },
+    {
+      "type": "heading"
+    },
+    {
+      "type": "paragraph"
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Select this section to preview the popup. It never shows on the cart page or to customers who have already subscribed."
+    },
+    {
+      "type": "header",
+      "content": "When to show"
+    },
+    {
+      "type": "range",
+      "id": "delay",
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "label": "Show after",
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_scroll",
+      "label": "Show sooner when visitors scroll halfway down the page",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "frequency",
+      "min": 1,
+      "max": 90,
+      "step": 1,
+      "unit": "d",
+      "label": "Show again after closing",
+      "default": 30,
+      "info": "Days before a visitor who closed the popup sees it again"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image and text"
+        },
+        {
+          "value": "text",
+          "label": "Text only"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Shown on desktop only, so the popup stays small on phones",
+      "visible_if": "{{ section.settings.layout == 'image' }}"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "options": [
+        {
+          "value": "start",
+          "label": "Left"
+        },
+        {
+          "value": "end",
+          "label": "Right"
+        }
+      ],
+      "default": "start",
+      "visible_if": "{{ section.settings.layout == 'image' }}"
+    },
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "note",
+      "label": "Note",
+      "default": "You can unsubscribe at any time."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_privacy_link",
+      "label": "Link to privacy policy",
+      "default": true,
+      "info": "Add a privacy policy in Settings > Policies"
+    },
+    {
+      "type": "header",
+      "content": "After signup"
+    },
+    {
+      "type": "checkbox",
+      "id": "preview_success",
+      "label": "Preview this step",
+      "default": false,
+      "info": "Theme editor only"
+    },
+    {
+      "type": "text",
+      "id": "success_heading",
+      "label": "Heading",
+      "default": "Thanks for subscribing"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "success_text",
+      "label": "Text",
+      "default": "Here's your discount code:"
+    },
+    {
+      "type": "text",
+      "id": "discount_code",
+      "label": "Discount code",
+      "info": "Create the code in Discounts first. Leave empty to show only the message."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "success_note",
+      "label": "Note",
+      "default": "Enter the code at checkout.",
+      "info": "Only mention an email if you send one, for example with a Shopify Email welcome automation"
+    },
+    {
+      "type": "text",
+      "id": "success_button_label",
+      "label": "Button label",
+      "default": "Start shopping"
+    },
+    {
+      "type": "url",
+      "id": "success_button_link",
+      "label": "Button link",
+      "info": "Leave empty to close the popup"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Email signup popup",
+      "blocks": {
+        "sub_heading": {
+          "type": "sub-heading",
+          "settings": {
+            "sub_heading": "Email signup",
+            "subheading_tag": "p"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Share your welcome offer",
+            "heading_size": "vt-heading-h3",
+            "heading_tag": "h2"
+          }
+        },
+        "paragraph": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>Tell visitors what they get when they subscribe, like a discount on their first order.</p>"
+          }
+        }
+      },
+      "block_order": ["sub_heading", "heading", "paragraph"]
+    }
+  ]
+}
+{% endschema %}

@@ -11,7 +11,7 @@
 
 {%- if product != blank -%}
   <div class="vt-quick-add__content" data-vt-qa-content>
-    <button type="button" class="vt-quick-add__close" data-vt-qa-close aria-label="{{ 'products.quick_add.close' | t }}">
+    <button type="button" class="vt-modal__close" data-vt-modal-close aria-label="{{ 'products.quick_add.close' | t }}">
       <span aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
     </button>
 
@@ -103,7 +103,7 @@
       <button
         type="submit"
         name="add"
-        class="vt-quick-add__submit"
+        class="vt-button vt-button--primary{% if settings.buttons_hover_effect == 'standard' %} vt-button--hover-standard{% endif %} vt-quick-add__submit"
         data-vt-qa-submit
         data-label-add="{{ 'products.product.add_to_cart' | t }}"
         data-label-sold-out="{{ 'products.product.sold_out' | t }}"

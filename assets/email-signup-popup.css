@@ -1,0 +1,329 @@
+/* ==========================================================================
+   Email signup popup (sections/email-signup-popup.liquid).
+   The dialog, backdrop, close buttons and round close cursor come from the
+   shared modal shell: assets/modal.css. Loaded when the popup opens.
+   ========================================================================== */
+
+.vt-popup {
+  --vt-modal-width: 30rem;
+  --vt-modal-close-inset: 0;
+  --vt-popup-padding: clamp(1.25rem, 0.5rem + 2.5vw, 2.5rem);
+}
+
+.vt-popup:has(.vt-popup__panel--image) {
+  --vt-modal-width: 55.5rem;
+}
+
+.vt-popup .vt-modal__panel {
+  padding: 0;
+}
+
+.vt-popup__panel--image {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.vt-popup__media {
+  position: relative;
+  min-height: 100%;
+  background: color-mix(in srgb, var(--vt-foreground-color) 6%, var(--vt-background-color));
+}
+
+.vt-popup__panel--image-end .vt-popup__media {
+  order: 2;
+}
+
+.vt-popup__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vt-popup__placeholder {
+  fill: color-mix(in srgb, var(--vt-foreground-color) 35%, transparent);
+}
+
+.vt-popup__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: calc(var(--vt-popup-padding) + 1.5rem) var(--vt-popup-padding) var(--vt-popup-padding);
+}
+
+.vt-popup__step {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.vt-popup__step[hidden] {
+  display: none;
+}
+
+/* ---------- Step 1: form ---------- */
+
+.vt-popup__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  /* Clear the close button in the corner */
+  padding-inline-end: 2rem;
+}
+
+.vt-popup__content > * {
+  margin: 0;
+}
+
+.vt-popup__form {
+  margin-block-start: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+}
+
+/* Field, error and button. The error sits right under the field: between
+   field and button here, under both when they share a row on phones. */
+.vt-popup__field {
+  display: grid;
+  grid-template-areas:
+    'input'
+    'error'
+    'button';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vt-popup__input {
+  grid-area: input;
+}
+
+.vt-popup__submit {
+  grid-area: button;
+  margin-block-start: 1rem;
+}
+
+.vt-popup__submit {
+  width: 100%;
+}
+
+.vt-popup__submit:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 3px;
+}
+
+/* Darker than the palette red so the small text passes contrast on the light box */
+.vt-popup__error {
+  display: flex;
+  grid-area: error;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  color: color-mix(in srgb, var(--vt-color-red) 80%, #000);
+}
+
+.vt-popup__error[hidden] {
+  display: none;
+}
+
+.vt-popup__error-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-block-start: 0.15em;
+}
+
+.vt-popup__error-icon svg {
+  width: 1.125em;
+  height: 1.125em;
+  transform: rotate(180deg);
+}
+
+.vt-popup__note {
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.vt-popup__dismiss {
+  align-self: center;
+  margin-block-start: auto;
+  padding: 2rem 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.vt-popup__dismiss:hover {
+  text-decoration-thickness: 2px;
+}
+
+.vt-popup__dismiss:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 3px;
+}
+
+/* ---------- Step 2: thank you ---------- */
+
+.vt-popup__step--success {
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.vt-popup__step--success > * {
+  margin: 0;
+}
+
+.vt-popup__success-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(3rem, 2.5rem + 1.5vw, 4rem);
+  height: clamp(3rem, 2.5rem + 1.5vw, 4rem);
+  margin-block-end: 0.5rem;
+  border-radius: 50%;
+  background: var(--vt-color-secondary);
+  color: var(--vt-foreground-color);
+}
+
+.vt-popup__success-icon svg {
+  width: 45%;
+  height: 45%;
+}
+
+/* Focused by script so screen readers start here; not a control, so no ring */
+.vt-popup__success-title:focus {
+  outline: none;
+}
+
+.vt-popup__code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border: 1px dashed color-mix(in srgb, var(--vt-foreground-color) 35%, transparent);
+  background: color-mix(in srgb, var(--vt-color-secondary) 10%, var(--vt-background-color));
+  text-align: start;
+}
+
+.vt-popup__code-value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.vt-popup__copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--vt-foreground-color);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+@media (hover: hover) {
+  .vt-popup__copy:hover {
+    background: var(--vt-foreground-color);
+    color: var(--vt-background-color);
+  }
+}
+
+.vt-popup__copy:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 3px;
+}
+
+.vt-popup__copy-icon {
+  display: inline-flex;
+}
+
+.vt-popup__copy-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.vt-popup__copy-icon--done,
+.vt-popup__copy.is-copied .vt-popup__copy-icon:not(.vt-popup__copy-icon--done) {
+  display: none;
+}
+
+.vt-popup__copy.is-copied .vt-popup__copy-icon--done {
+  display: inline-flex;
+}
+
+.vt-popup__success-button {
+  width: 100%;
+  margin-block-start: 0.5rem;
+}
+
+.vt-popup__success-button:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 3px;
+}
+
+/* ---------- Phones: a low bottom sheet, no image, field and button side by side ---------- */
+
+@media screen and (max-width: 749px) {
+  .vt-popup {
+    --vt-modal-close-inset: 0.625rem;
+    --vt-popup-padding: 1.25rem;
+  }
+
+  .vt-popup__panel--image {
+    display: block;
+  }
+
+  .vt-popup__media {
+    display: none;
+  }
+
+  .vt-popup__body {
+    padding-block-start: 1.75rem;
+  }
+
+  .vt-popup__content {
+    padding-inline-end: 3rem;
+  }
+
+  .vt-popup__field {
+    grid-template-areas:
+      'input button'
+      'error error';
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+
+  .vt-popup__submit {
+    width: auto;
+    margin-block-start: 0;
+    padding-inline: 1rem;
+  }
+
+  .vt-popup__note {
+    text-align: start;
+  }
+
+  .vt-popup__dismiss {
+    padding-block-start: 1rem;
+  }
+
+  .vt-popup__step--success {
+    padding-block-start: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-popup__copy {
+    transition: none;
+  }
+}
