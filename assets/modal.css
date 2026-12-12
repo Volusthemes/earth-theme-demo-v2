@@ -48,6 +48,29 @@
   background: color-mix(in srgb, var(--vt-foreground-color) 60%, transparent);
 }
 
+/* Closing fades out instead of vanishing: display and overlay (the top layer)
+   are held until the fade ends. Browsers without allow-discrete just close. */
+.vt-modal,
+.vt-modal::backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.2s ease-out,
+    display 0.2s allow-discrete,
+    overlay 0.2s allow-discrete;
+}
+
+.vt-modal[open],
+.vt-modal[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .vt-modal[open],
+  .vt-modal[open]::backdrop {
+    opacity: 0;
+  }
+}
+
 .vt-modal__sheet {
   display: flex;
   flex-direction: column;
@@ -65,6 +88,19 @@
   from {
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+
+/* Phones: bottom sheets slide up from the bottom edge */
+@media screen and (max-width: 749px) {
+  .vt-modal[open] .vt-modal__sheet {
+    animation: vt-modal-sheet-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes vt-modal-sheet-in {
+  from {
+    transform: translateY(100%);
   }
 }
 
@@ -194,5 +230,61 @@
 
   .vt-modal.is-cursor .vt-modal__cursor {
     transition: none;
+  }
+}
+
+/* ---------- Corner positions (.vt-modal--corner-start / -end) ---------- */
+
+/* Dimmed (modal): the dialog still covers the viewport; the box sits in the corner */
+@media screen and (min-width: 750px) {
+  .vt-modal--corner:modal {
+    padding: 1.5rem;
+  }
+
+  .vt-modal--corner-start:modal {
+    justify-content: flex-start;
+  }
+
+  .vt-modal--corner:modal .vt-modal__sheet {
+    width: min(var(--vt-modal-width), 100%);
+  }
+}
+
+/* Not dimmed (open({ modal: false })): the dialog shrinks to the box and leaves
+   the page usable. Not in the top layer, so it sits above the sticky header (z-index 50). */
+.vt-modal--corner:not(:modal) {
+  z-index: 60;
+  inset: auto 0 0;
+  height: auto;
+  max-height: 100dvh;
+  overflow: visible;
+}
+
+.vt-modal--corner:not(:modal) .vt-modal__sheet {
+  width: 100%;
+}
+
+.vt-modal--corner:not(:modal) .vt-modal__panel {
+  max-height: 85dvh;
+  box-shadow: 0 -0.5rem 2rem color-mix(in srgb, var(--vt-foreground-color) 18%, transparent);
+}
+
+@media screen and (min-width: 750px) {
+  .vt-modal--corner:not(:modal) {
+    inset-block: auto 1.5rem;
+    width: min(var(--vt-modal-width), 100vw - 3rem);
+  }
+
+  .vt-modal--corner-start:not(:modal) {
+    inset-inline: 1.5rem auto;
+  }
+
+  .vt-modal--corner-end:not(:modal) {
+    inset-inline: auto 1.5rem;
+  }
+
+  .vt-modal--corner:not(:modal) .vt-modal__panel {
+    max-height: calc(100dvh - 3rem);
+    box-shadow: 0 0.75rem 2.5rem color-mix(in srgb, var(--vt-foreground-color) 20%, transparent);
   }
 }

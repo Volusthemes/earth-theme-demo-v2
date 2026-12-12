@@ -15,7 +15,7 @@
   - The dialog shell (backdrop, close buttons, round close cursor) is shared
     with Quick add: assets/modal.css and assets/modal.js.
 
-  Behaviour: assets/email-signup-popup.js. Styles: assets/email-signup-popup.css,
+  Behaviour: <vt-email-popup> in assets/email-signup-popup.js. Styles: assets/email-signup-popup.css,
   loaded only when the popup opens.
 {% endcomment %}
 
@@ -33,6 +33,18 @@
   assign vt_error_id = vt_id | append: '-error'
   assign vt_note_id = vt_id | append: '-note'
   assign vt_success_title_id = vt_id | append: '-success-title'
+
+  # Center: a modal over a dimmed page. Corners: the same box in a bottom
+  # corner, over a dimmed page or (Dim page off) leaving the page usable.
+  assign vt_corner = false
+  assign vt_position_class = 'vt-modal--center'
+  if s.position == 'bottom_start' or s.position == 'bottom_end'
+    assign vt_corner = true
+    assign vt_position_class = 'vt-modal--corner vt-modal--corner-start'
+    if s.position == 'bottom_end'
+      assign vt_position_class = 'vt-modal--corner vt-modal--corner-end'
+    endif
+  endif
 
   assign vt_show_image = false
   if s.layout == 'image'
@@ -54,14 +66,14 @@
 {%- endif -%}
 
 {%- if vt_render -%}
-  <dialog
-    id="{{ vt_id }}"
-    class="vt-modal vt-modal--center vt-popup"
-    aria-label="{{ 'newsletter.popup.label' | t }}"
-    data-vt-email-popup
+  <vt-email-popup
+    data-section-id="{{ section.id }}"
     data-delay="{{ s.delay }}"
     data-scroll="{{ s.show_on_scroll }}"
     data-days="{{ s.frequency }}"
+    {% if vt_corner and s.corner_overlay == false %}
+      data-modal="false"
+    {% endif %}
     data-styles="{{ 'modal.css' | asset_url }} {{ 'email-signup-popup.css' | asset_url }}"
     {% if customer.accepts_marketing %}
       data-subscribed
@@ -71,166 +83,177 @@
       data-preview="{% if s.preview_success %}success{% else %}form{% endif %}"
     {% endif %}
   >
-    <div class="vt-modal__sheet">
-      <div class="vt-modal__panel vt-popup__panel{% if vt_show_image %} vt-popup__panel--image vt-popup__panel--image-{{ s.image_position }}{% endif %}">
-        <button
-          type="button"
-          class="vt-modal__close"
-          data-vt-modal-close
-          aria-label="{{ 'newsletter.popup.close' | t }}"
-        >
-          <span aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
-        </button>
+    <dialog
+      id="{{ vt_id }}"
+      class="vt-modal {{ vt_position_class }} vt-popup{% if settings.enable_scroll_animations %} vt-popup--animate{% endif %}"
+      aria-label="{{ 'newsletter.popup.label' | t }}"
+    >
+      <div class="vt-modal__sheet">
+        <div class="vt-modal__panel vt-popup__panel{% if vt_show_image %} vt-popup__panel--image vt-popup__panel--image-{{ s.image_position }}{% endif %}">
+          <button
+            type="button"
+            class="vt-modal__close"
+            data-vt-modal-close
+            aria-label="{{ 'newsletter.popup.close' | t }}"
+          >
+            <span aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
+          </button>
 
-        {%- if vt_show_image -%}
-          <div class="vt-popup__media">
-            {%- if s.image != blank -%}
-              {{
-                s.image
-                | image_url: width: 1200
-                | image_tag:
-                  loading: 'lazy',
-                  widths: '450,600,800,1000,1200',
-                  sizes: '(min-width: 750px) min(28rem, 50vw), 1px',
-                  class: 'vt-popup__image',
-                  alt: s.image.alt
-              }}
-            {%- else -%}
-              {{ 'lifestyle-1' | placeholder_svg_tag: 'vt-popup__image vt-popup__placeholder' }}
-            {%- endif -%}
-          </div>
-        {%- endif -%}
-
-        <div class="vt-popup__body">
-          {%- comment -%} Step 1: the form {%- endcomment -%}
-          <div class="vt-popup__step vt-popup__step--form" data-vt-popup-step="form">
-            <div class="vt-popup__content" data-vt-popup-content>
-              {% content_for 'blocks' %}
+          {%- if vt_show_image -%}
+            <div
+              class="vt-popup__media"
+              {% if s.image_ratio != 'adapt' %}
+                style="--vt-popup-image-ratio: {{ s.image_ratio | replace: '/', ' / ' }};"
+              {% endif %}
+            >
+              {%- if s.image != blank -%}
+                {{
+                  s.image
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '450,600,800,1000,1200',
+                    sizes: '(min-width: 750px) min(28rem, 50vw), 1px',
+                    class: 'vt-popup__image',
+                    alt: s.image.alt
+                }}
+              {%- else -%}
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'vt-popup__image vt-popup__placeholder' }}
+              {%- endif -%}
             </div>
+          {%- endif -%}
 
-            {%- form 'customer', id: vt_form_id, class: 'vt-popup__form' -%}
-              <input type="hidden" name="contact[tags]" value="newsletter">
+          <div class="vt-popup__body">
+            {%- comment -%} Step 1: the form {%- endcomment -%}
+            <div class="vt-popup__step vt-popup__step--form" data-vt-popup-step="form">
+              <div class="vt-popup__content" data-vt-popup-content>
+                {% content_for 'blocks' %}
+              </div>
 
-              {%- comment -%}
-                Every customer form on the page sees the result of a submit; the
-                script also checks the URL hash (#form id) to know it was this one.
-              {%- endcomment -%}
-              {%- if form.posted_successfully? -%}
-                <span hidden data-vt-popup-posted="success"></span>
-              {%- elsif form.errors -%}
-                <span hidden data-vt-popup-posted="error"></span>
+              {%- form 'customer', id: vt_form_id, class: 'vt-popup__form' -%}
+                <input type="hidden" name="contact[tags]" value="newsletter">
+
+                {%- comment -%}
+                  Every customer form on the page sees the result of a submit; the
+                  script also checks the URL hash (#form id) to know it was this one.
+                {%- endcomment -%}
+                {%- if form.posted_successfully? -%}
+                  <span hidden data-vt-popup-posted="success"></span>
+                {%- elsif form.errors -%}
+                  <span hidden data-vt-popup-posted="error"></span>
+                {%- endif -%}
+
+                <div class="vt-popup__field">
+                  <label for="{{ vt_input_id }}" class="vt-visually-hidden">{{ 'newsletter.label' | t }}</label>
+                  <input
+                    id="{{ vt_input_id }}"
+                    class="vt-input vt-popup__input"
+                    type="email"
+                    name="contact[email]"
+                    value="{{ form.email }}"
+                    placeholder="{{ 'newsletter.popup.placeholder' | t }}"
+                    autocomplete="email"
+                    autocapitalize="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    required
+                    pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                    aria-describedby="{{ vt_error_id }}{% if s.note != blank or vt_privacy_link != blank %} {{ vt_note_id }}{% endif %}"
+                    data-error-empty="{{ 'newsletter.popup.error_empty' | t }}"
+                    data-error-invalid="{{ 'newsletter.popup.error_invalid' | t }}"
+                    {% if form.errors %}
+                      aria-invalid="true"
+                    {% endif %}
+                  >
+                  <button type="submit" class="{{ vt_button_class }} vt-popup__submit">
+                    {%- if s.button_label != blank -%}
+                      {{- s.button_label | escape -}}
+                    {%- else -%}
+                      {{- 'newsletter.subscribe' | t -}}
+                    {%- endif -%}
+                  </button>
+                  <p
+                    id="{{ vt_error_id }}"
+                    class="vt-popup__error vt-paragraph-small"
+                    {% unless form.errors %}
+                      hidden
+                    {% endunless %}
+                  >
+                    <span class="vt-popup__error-icon" aria-hidden="true">{% render 'icons', icon: 'info-circle' %}</span>
+                    <span data-vt-popup-error-text>
+                      {%- if form.errors -%}
+                        {{ form.errors.translated_fields.email | capitalize }}
+                        {{ form.errors.messages.email }}
+                      {%- endif -%}
+                    </span>
+                  </p>
+                </div>
+
+              {%- endform -%}
+
+              {%- if s.note != blank or vt_privacy_link != blank -%}
+                <p id="{{ vt_note_id }}" class="vt-popup__note vt-paragraph-small vt-underline-links">
+                  {{ s.note }}
+                  {{ vt_privacy_link }}
+                </p>
               {%- endif -%}
 
-              <div class="vt-popup__field">
-                <label for="{{ vt_input_id }}" class="vt-visually-hidden">{{ 'newsletter.label' | t }}</label>
-                <input
-                  id="{{ vt_input_id }}"
-                  class="vt-input vt-popup__input"
-                  type="email"
-                  name="contact[email]"
-                  value="{{ form.email }}"
-                  placeholder="{{ 'newsletter.popup.placeholder' | t }}"
-                  autocomplete="email"
-                  autocapitalize="off"
-                  autocorrect="off"
-                  spellcheck="false"
-                  required
-                  pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
-                  aria-describedby="{{ vt_error_id }}{% if s.note != blank or vt_privacy_link != blank %} {{ vt_note_id }}{% endif %}"
-                  data-error-empty="{{ 'newsletter.popup.error_empty' | t }}"
-                  data-error-invalid="{{ 'newsletter.popup.error_invalid' | t }}"
-                  {% if form.errors %}
-                    aria-invalid="true"
-                  {% endif %}
-                >
-                <button type="submit" class="{{ vt_button_class }} vt-popup__submit">
-                  {%- if s.button_label != blank -%}
-                    {{- s.button_label | escape -}}
-                  {%- else -%}
-                    {{- 'newsletter.subscribe' | t -}}
-                  {%- endif -%}
-                </button>
-                <p
-                  id="{{ vt_error_id }}"
-                  class="vt-popup__error vt-paragraph-small"
-                  {% unless form.errors %}
-                    hidden
-                  {% endunless %}
-                >
-                  <span class="vt-popup__error-icon" aria-hidden="true">{% render 'icons', icon: 'info-circle' %}</span>
-                  <span data-vt-popup-error-text>
-                    {%- if form.errors -%}
-                      {{ form.errors.translated_fields.email | capitalize }}
-                      {{ form.errors.messages.email }}
-                    {%- endif -%}
-                  </span>
-                </p>
-              </div>
-
-            {%- endform -%}
-
-            {%- if s.note != blank or vt_privacy_link != blank -%}
-              <p id="{{ vt_note_id }}" class="vt-popup__note vt-paragraph-small vt-underline-links">
-                {{ s.note }}
-                {{ vt_privacy_link }}
-              </p>
-            {%- endif -%}
-
-            <button type="button" class="vt-popup__dismiss vt-paragraph-small" data-vt-modal-close>
-              {{- 'newsletter.popup.no_thanks' | t -}}
-            </button>
-          </div>
-
-          {%- comment -%} Step 2: thank you, with the discount code {%- endcomment -%}
-          <div class="vt-popup__step vt-popup__step--success" data-vt-popup-step="success" hidden>
-            <span class="vt-popup__success-icon" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
-
-            <h2 id="{{ vt_success_title_id }}" class="vt-popup__success-title vt-heading-h3" tabindex="-1">
-              {{- s.success_heading | escape -}}
-            </h2>
-
-            {%- if s.success_text != blank -%}
-              <p class="vt-popup__success-text vt-paragraph-medium">{{ s.success_text }}</p>
-            {%- endif -%}
-
-            {%- if s.discount_code != blank -%}
-              <div class="vt-popup__code">
-                <span class="vt-visually-hidden">{{ 'newsletter.popup.code_label' | t }}</span>
-                <span class="vt-popup__code-value vt-heading-h5" data-vt-popup-code>{{ s.discount_code | escape }}</span>
-                <button
-                  type="button"
-                  class="vt-popup__copy vt-paragraph-medium"
-                  data-vt-popup-copy
-                  aria-label="{{ 'newsletter.popup.copy_label' | t: code: s.discount_code | escape }}"
-                >
-                  <span class="vt-popup__copy-icon" aria-hidden="true">{% render 'icons', icon: 'copy' %}</span>
-                  <span class="vt-popup__copy-icon vt-popup__copy-icon--done" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
-                  <span data-vt-popup-copy-label data-copied="{{ 'newsletter.popup.copied' | t }}">
-                    {{- 'newsletter.popup.copy' | t -}}
-                  </span>
-                </button>
-                <span class="vt-visually-hidden" role="status" data-vt-popup-copy-status data-message="{{ 'newsletter.popup.copied_status' | t }}"></span>
-              </div>
-            {%- endif -%}
-
-            {%- if s.success_note != blank -%}
-              <p class="vt-popup__success-note vt-paragraph-small">{{ s.success_note }}</p>
-            {%- endif -%}
-
-            {%- if s.success_button_link != blank -%}
-              <a href="{{ s.success_button_link }}" class="{{ vt_button_class }} vt-popup__success-button">
-                {{- s.success_button_label | escape -}}
-              </a>
-            {%- else -%}
-              <button type="button" class="{{ vt_button_class }} vt-popup__success-button" data-vt-modal-close>
-                {{- s.success_button_label | escape -}}
+              <button type="button" class="vt-popup__dismiss vt-paragraph-small" data-vt-modal-close>
+                <span class="vt-underline-link">{{- 'newsletter.popup.no_thanks' | t -}}</span>
               </button>
-            {%- endif -%}
+            </div>
+
+            {%- comment -%} Step 2: thank you, with the discount code {%- endcomment -%}
+            <div class="vt-popup__step vt-popup__step--success" data-vt-popup-step="success" hidden>
+              <span class="vt-popup__success-icon" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
+
+              <h2 id="{{ vt_success_title_id }}" class="vt-popup__success-title vt-heading-h3" tabindex="-1">
+                {{- s.success_heading | escape -}}
+              </h2>
+
+              {%- if s.success_text != blank -%}
+                <p class="vt-popup__success-text vt-paragraph-medium">{{ s.success_text }}</p>
+              {%- endif -%}
+
+              {%- if s.discount_code != blank -%}
+                <div class="vt-popup__code">
+                  <span class="vt-visually-hidden">{{ 'newsletter.popup.code_label' | t }}</span>
+                  <span class="vt-popup__code-value vt-heading-h5" data-vt-popup-code>{{ s.discount_code | escape }}</span>
+                  <button
+                    type="button"
+                    class="vt-popup__copy vt-paragraph-medium"
+                    data-vt-popup-copy
+                    aria-label="{{ 'newsletter.popup.copy_label' | t: code: s.discount_code | escape }}"
+                  >
+                    <span class="vt-popup__copy-icon" aria-hidden="true">{% render 'icons', icon: 'copy' %}</span>
+                    <span class="vt-popup__copy-icon vt-popup__copy-icon--done" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
+                    <span data-vt-popup-copy-label data-copied="{{ 'newsletter.popup.copied' | t }}">
+                      {{- 'newsletter.popup.copy' | t -}}
+                    </span>
+                  </button>
+                  <span class="vt-visually-hidden" role="status" data-vt-popup-copy-status data-message="{{ 'newsletter.popup.copied_status' | t }}"></span>
+                </div>
+              {%- endif -%}
+
+              {%- if s.success_note != blank -%}
+                <p class="vt-popup__success-note vt-paragraph-small">{{ s.success_note }}</p>
+              {%- endif -%}
+
+              {%- if s.success_button_link != blank -%}
+                <a href="{{ s.success_button_link }}" class="{{ vt_button_class }} vt-popup__success-button">
+                  {{- s.success_button_label | escape -}}
+                </a>
+              {%- else -%}
+                <button type="button" class="{{ vt_button_class }} vt-popup__success-button" data-vt-modal-close>
+                  {{- s.success_button_label | escape -}}
+                </button>
+              {%- endif -%}
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </dialog>
+    </dialog>
+  </vt-email-popup>
 
   <script src="{{ 'email-signup-popup.js' | asset_url }}" type="module"></script>
 {%- endif -%}
@@ -297,6 +320,35 @@
     },
     {
       "type": "select",
+      "id": "position",
+      "label": "Position",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "bottom_start",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom_end",
+          "label": "Bottom right"
+        }
+      ],
+      "default": "center",
+      "info": "On phones the popup always opens from the bottom"
+    },
+    {
+      "type": "checkbox",
+      "id": "corner_overlay",
+      "label": "Dim page",
+      "default": false,
+      "info": "Off: visitors can keep browsing while the popup is open",
+      "visible_if": "{{ section.settings.position != 'center' }}"
+    },
+    {
+      "type": "select",
       "id": "layout",
       "label": "Layout",
       "options": [
@@ -316,6 +368,32 @@
       "id": "image",
       "label": "Image",
       "info": "Shown on desktop only, so the popup stays small on phones",
+      "visible_if": "{{ section.settings.layout == 'image' }}"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        {
+          "value": "4/5",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "3/4",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "1/1",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "adapt",
+          "label": "Fit text"
+        }
+      ],
+      "default": "4/5",
+      "info": "The image is cropped to fill its side. If the text is taller, the image grows with it.",
       "visible_if": "{{ section.settings.layout == 'image' }}"
     },
     {

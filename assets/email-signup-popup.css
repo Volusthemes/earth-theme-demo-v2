@@ -14,6 +14,11 @@
   --vt-modal-width: 55.5rem;
 }
 
+/* Corner positions, text only: a smaller box beside the page content */
+.vt-popup.vt-modal--corner:not(:has(.vt-popup__panel--image)) {
+  --vt-modal-width: 26rem;
+}
+
 .vt-popup .vt-modal__panel {
   padding: 0;
 }
@@ -25,8 +30,20 @@
 
 .vt-popup__media {
   position: relative;
+  overflow: hidden;
   min-height: 100%;
   background: color-mix(in srgb, var(--vt-foreground-color) 6%, var(--vt-background-color));
+}
+
+/* Image ratio setting: a spacer gives the image side its minimum height, so the
+   box is at least that tall; taller text still stretches it (the image crops).
+   Capped by the screen height so the box never needs to scroll for the image.
+   "Fit text" sets no ratio: the image just matches the text's height. */
+.vt-popup__media::before {
+  content: '';
+  display: block;
+  aspect-ratio: var(--vt-popup-image-ratio, auto);
+  max-height: calc(100dvh - 4rem);
 }
 
 .vt-popup__panel--image-end .vt-popup__media {
@@ -68,9 +85,7 @@
 .vt-popup__content {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  /* Clear the close button in the corner */
-  padding-inline-end: 2rem;
+  gap: 0.5rem;    
 }
 
 .vt-popup__content > * {
@@ -81,8 +96,6 @@
   margin-block-start: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
 }
 
-/* Field, error and button. The error sits right under the field: between
-   field and button here, under both when they share a row on phones. */
 .vt-popup__field {
   display: grid;
   grid-template-areas:
@@ -144,18 +157,20 @@
 .vt-popup__dismiss {
   align-self: center;
   margin-block-start: auto;
-  padding: 2rem 0.25rem 0;
+  padding: 2rem 0 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
   cursor: pointer;
 }
 
-.vt-popup__dismiss:hover {
-  text-decoration-thickness: 2px;
+/* Same underline as the note's links (.vt-underline-link in theme.css); the
+   whole button, padding included, draws it back on hover */
+@media (hover: hover) {
+  .vt-popup__dismiss:hover .vt-underline-link {
+    background-size: 0 1px;
+  }
 }
 
 .vt-popup__dismiss:focus-visible {
@@ -325,5 +340,89 @@
 @media (prefers-reduced-motion: reduce) {
   .vt-popup__copy {
     transition: none;
+  }
+}
+
+/* The <vt-email-popup> wrapper adds no box of its own */
+vt-email-popup {
+  display: contents;
+}
+
+/* ==========================================================================
+   Motion. Short and soft: opacity and transform only, about 0.6s in all.
+   - Opening and closing the box: assets/modal.css (fade, rise, sheet on phones)
+   - Desktop, with Theme settings > Animations > scroll animations on
+     (.vt-popup--animate): the image settles from a slight zoom while the text
+     comes in line by line (--vt-popup-index, set by the script)
+   - Thank-you step: the check pops in and draws itself
+   - Reduced motion: none of this; the box only fades
+   ========================================================================== */
+
+@keyframes vt-popup-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes vt-popup-settle {
+  from {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes vt-popup-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-popup-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes vt-popup-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* The error message fades in rather than jumping in (no shake) */
+.vt-popup__error:not([hidden]) {
+  animation: vt-popup-fade 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Text line by line, and the image settling: desktop only, so phones open fast */
+  @media screen and (min-width: 750px) {
+    /* The check icon has its own pop below */
+    .vt-popup--animate[open]
+      .vt-popup__step:not([hidden])
+      :is(.vt-popup__content > *, .vt-popup__step > :not(.vt-popup__content)):not(.vt-popup__success-icon) {
+      animation: vt-popup-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(0.1s + var(--vt-popup-index, 0) * 0.06s);
+    }
+
+    .vt-popup--animate[open] .vt-popup__image {
+      animation: vt-popup-settle 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  /* Thank-you step on every screen: the check pops in, then draws itself */
+  .vt-popup--animate[open] .vt-popup__step--success:not([hidden]) .vt-popup__success-icon {
+    animation: vt-popup-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .vt-popup--animate[open] .vt-popup__step--success:not([hidden]) .vt-popup__success-icon path {
+    stroke-dasharray: 24;
+    animation: vt-popup-draw 0.35s ease-out 0.25s both;
   }
 }

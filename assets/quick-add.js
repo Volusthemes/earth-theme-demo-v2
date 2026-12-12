@@ -71,7 +71,10 @@ function getDialog() {
   dialog.append(sheet);
 
   dialog.addEventListener('close', () => {
-    panel.replaceChildren();
+    // Empty the box once the close fade (assets/modal.css) has finished
+    setTimeout(() => {
+      if (!dialog.open) panel.replaceChildren();
+    }, 250);
     // Return focus to the button that opened the modal
     lastTrigger?.focus();
   });

@@ -446,8 +446,11 @@ body {
    notes, Powered by Shopify...). The underline is a background rather than
    text-decoration, so it can move: on hover it draws back to the start of the
    link, and runs out again when the pointer leaves. It follows each line of a
-   link that wraps. Links around an image are left alone. */
-:is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)) {
+   link that wraps. Links around an image are left alone.
+   .vt-underline-link gives one element the same look, e.g. a <span> inside a
+   link-style <button>. */
+:is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)),
+.vt-underline-link {
   color: inherit;
   text-decoration: none;
   background-image: linear-gradient(currentColor, currentColor);
@@ -457,18 +460,21 @@ body {
   transition: background-size 0.3s ease-in-out;
 }
 
-[dir='rtl'] :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)) {
+[dir='rtl'] :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)),
+[dir='rtl'] .vt-underline-link {
   background-position: 100% 100%;
 }
 
 @media (hover: hover) {
-  :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)):hover {
+  :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)):hover,
+  .vt-underline-link:hover {
     background-size: 0 1px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)) {
+  :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)),
+  .vt-underline-link {
     transition: none;
   }
 }

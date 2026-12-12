@@ -10,6 +10,9 @@
  *   </dialog>
  *
  * - Closes on a backdrop click and on any [data-vt-modal-close].
+ * - open({ modal: false }) shows it without a backdrop (dialog.show()): the
+ *   page stays usable, focus stays where it is, and Esc closes it while focus
+ *   is inside. Used by the popup's corner positions (.vt-modal--corner).
  * - Adds the round close control outside the box: with a mouse it replaces the
  *   pointer over the backdrop and follows it; on touch it is a static button
  *   above the sheet. It is aria-hidden: the box's own close button serves
@@ -82,12 +85,35 @@ export function setupModal(dialog) {
   dialog.addEventListener('pointerleave', () => cursor.classList.remove('is-visible'));
   dialog.addEventListener('close', () => cursor.classList.remove('is-visible'));
 
+  // A non-modal dialog doesn't close on Esc by itself
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dialog.open && !dialog.matches(':modal')) {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
+
   const api = {
     /**
-     * @param {{ pointer?: { x: number, y: number } }} [options] where the click
-     *   that opened the modal happened, so the cursor shows before the mouse moves
+     * @param {{ pointer?: { x: number, y: number }, modal?: boolean }} [options]
+     *   pointer: where the click that opened the modal happened, so the cursor
+     *   shows before the mouse moves. modal: false for no backdrop (see above).
      */
-    open({ pointer } = {}) {
+    open({ pointer, modal = true } = {}) {
+      if (!modal) {
+        dialog.classList.remove('is-cursor');
+        cursor.remove();
+        if (!dialog.open) {
+          // show() moves focus into the dialog like showModal(); without a
+          // backdrop the visitor may be busy on the page, so put it back
+          const previous = document.activeElement;
+          dialog.show();
+          if (previous && previous !== document.body) previous.focus({ preventScroll: true });
+          else document.activeElement?.blur();
+        }
+        return;
+      }
+
       // Same icon as the box's close button
       const icon = panel.querySelector('.vt-modal__close svg');
       cursor.replaceChildren(...(icon ? [icon.cloneNode(true)] : []));
