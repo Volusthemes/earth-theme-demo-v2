@@ -1,7 +1,7 @@
 {%- comment -%}
   Section: Carousel
   - Static intro stack (heading, paragraph...)
-  - Card or Image card blocks as the slides of a Swiper carousel (assets/theme-slider.js),
+  - Card or Image card blocks as the slides of a Swiper carousel (assets/slider.js),
     like the Slideshow section but without tabs. Presets: Testimonials, Image carousel
   - Card width is a share of the page width (slidesPerView 'auto'), so the cards keep
     their size whichever Slide style is chosen; arrows from 990px, swipe below
@@ -90,7 +90,7 @@
 </div>
 
 {% stylesheet %}
-  /* Carousel: Swiper and arrows come from theme-slider.js and theme.css (SLIDER ARROWS,
+  /* Carousel: Swiper and arrows come from slider.js and theme.css (SLIDER ARROWS,
      ALIGN WITH PAGE). --vt-carousel-bleed-*: how far the carousel runs past the content
      on each side. Card width = (carousel width - both bleeds) x Card width %, a share
      of the page. */
@@ -108,7 +108,7 @@
   .vt-carousel__swiper {
     position: relative;
     overflow: hidden;
-    /* No layout effect on a block box; theme-slider.js reads it as the resolved px gap */
+    /* No layout effect on a block box; slider.js reads it as the resolved px gap */
     column-gap: var(--vt-carousel-gap);
     width: auto;
     margin-inline: calc(var(--vt-carousel-bleed-start) * -1) calc(var(--vt-carousel-bleed-end) * -1);

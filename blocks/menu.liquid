@@ -4,7 +4,7 @@
   from a menu, or from the store policies set in Settings > Policies.
 
   "Collapse on mobile" turns it into a disclosure below 750px: the heading opens
-  and closes the links, animated by assets/theme-accordion.js (the accordion's
+  and closes the links, animated by assets/accordion.js (the accordion's
   data-static-from mode keeps it open and fixed from 750px up). The markup ships
   open, so the links stay reachable without JavaScript.
 
@@ -131,7 +131,7 @@
 </nav>
 
 {%- if is_collapsible -%}
-  <script src="{{ 'theme-accordion.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'accordion.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {%- if link_face -%}

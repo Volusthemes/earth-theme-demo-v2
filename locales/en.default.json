@@ -244,6 +244,12 @@
     },
     "menu": {
       "editor_notice": "Choose a menu with links to show it here."
+    },
+    "badge": {
+      "editor_notice": "Badge: add text, or connect a metafield that has a value for this page."
+    },
+    "impact_meter": {
+      "editor_notice": "Impact meter: add a value, or connect a metafield that has a value for this page."
     }
   }
 }

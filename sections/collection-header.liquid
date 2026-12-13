@@ -1,0 +1,363 @@
+{% comment %}
+  Collection header: the top of the collection page. Merchants build it from
+  blocks (breadcrumbs, heading, paragraph, stack, badge, impact meter…). The
+  template connects the title and description to the collection being viewed
+  ({{ closest.collection.title }} / {{ closest.collection.description }}).
+
+  The section adds one thing blocks can't: the collection's own image
+  (collection.image), beside the blocks, when "Show collection image" is on.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+{% endcomment %}
+
+{%- liquid
+  assign vt_image = nil
+  if section.settings.show_image and collection.image != blank
+    assign vt_image = collection.image
+  endif
+
+  assign inner_classes = 'vt-section__inner'
+  if section.settings.make_section_page_width
+    assign inner_classes = inner_classes | append: ' vt-page-width'
+  endif
+
+  assign vt_ratio = section.settings.image_ratio
+  if vt_ratio == 'adapt'
+    assign vt_ratio = vt_image.aspect_ratio | default: 1
+  endif
+-%}
+
+{% render 'section-styles', section: section %}
+
+<div class="vt-section vt-collection-header" {{ section.shopify_attributes }}>
+  <div
+    class="{{ inner_classes }}{% if vt_image %} vt-collection-header__layout{% endif %}"
+    {% if vt_image %}
+      style="--vt-collection-header-image-width: {{ section.settings.image_width }}%; --vt-collection-header-ratio: {{ vt_ratio }};"
+    {% endif %}
+  >
+    {%- if vt_image -%}<div class="vt-collection-header__content">{%- endif -%}
+    {% content_for 'blocks' %}
+    {%- if vt_image -%}
+      </div>
+      <div class="vt-collection-header__media">
+        {%- comment -%} Above the fold: loaded right away, the browser picks the width {%- endcomment -%}
+        {{
+          vt_image
+          | image_url: width: 1600
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            widths: '375,550,750,1000,1300,1600',
+            sizes: '(min-width: 750px) 40vw, 100vw',
+            class: 'vt-collection-header__image',
+            alt: vt_image.alt
+        }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  /* With the collection image: blocks and image side by side from 750px */
+  .vt-collection-header__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--vt-section-gap, 0);
+    min-width: 0;
+  }
+
+  .vt-collection-header__media {
+    overflow: hidden;
+    aspect-ratio: var(--vt-collection-header-ratio);
+  }
+
+  .vt-collection-header__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-collection-header__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--vt-collection-header-image-width);
+      align-items: center;
+      gap: var(--vt-section-gap, 2rem) clamp(2rem, 4vw, 4rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collection header",
+  "tag": "section",
+  "class": "collection-header-section",
+  "enabled_on": {
+    "templates": [
+      "collection"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Breadcrumbs, title, description, badges and impact meter for the collection being viewed. To show different badges or numbers on each collection, connect their text to collection metafields."
+    },
+    {
+      "type": "header",
+      "content": "Collection image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show collection image",
+      "info": "Uses the image added to the collection in Shopify admin. Collections without an image show the text only.",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait (4:5)"
+        }
+      ],
+      "default": "4 / 3",
+      "visible_if": "{{ section.settings.show_image }}"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Image width (desktop)",
+      "min": 25,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "default": 40,
+      "visible_if": "{{ section.settings.show_image }}"
+    },
+    {
+      "type": "header",
+      "content": "Section gap"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24,
+      "label": "Gap (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 16,
+      "label": "Gap (mobile)"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "gradient",
+          "label": "Gradient"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Leave empty to use the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'solid' }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Leave empty to use colors from the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'gradient' }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "color",
+      "id": "paragraph_color",
+      "label": "Paragraph",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50,
+      "label": "Top (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 40,
+      "label": "Bottom (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Left (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Right (desktop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_mobile_padding",
+      "default": true,
+      "label": "Custom for mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24,
+      "label": "Top (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24,
+      "label": "Bottom (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Left (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Right (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "make_section_page_width",
+      "default": true,
+      "label": "Apply max width"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection header",
+      "blocks": {
+        "breadcrumbs": {
+          "type": "breadcrumbs",
+          "settings": {
+            "show_home": false
+          }
+        },
+        "title": {
+          "type": "heading",
+          "settings": {
+            "heading": "{{ closest.collection.title }}",
+            "heading_size": "vt-heading-h1",
+            "heading_tag": "h1"
+          }
+        },
+        "description": {
+          "type": "paragraph",
+          "settings": {
+            "text": "{{ closest.collection.description }}"
+          }
+        }
+      },
+      "block_order": [
+        "breadcrumbs",
+        "title",
+        "description"
+      ]
+    }
+  ]
+}
+{% endschema %}

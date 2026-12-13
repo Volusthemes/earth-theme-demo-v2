@@ -32,7 +32,8 @@
     vt-stack--wrap-{{ block.settings.wrap_content }}
     vt-stack--width-{{ block.settings.width }}
     vt-stack--height-{{ block.settings.height }}
-    {% if block.settings.position_type != 'default' %}vt-stack--{{ block.settings.position_type }}{% endif %}"  
+    {% if block.settings.position_type != 'default' %}vt-stack--{{ block.settings.position_type }}{% endif %}
+    {% unless request.design_mode %}vt-stack--hide-empty{% endunless %}"  
   style="
     --vt-stack-gap: {% render 'fluid-clamp', min_px: gap_mobile_px, max_px: gap_desktop_px %};
     {%- if block.settings.width == 'custom' -%}
@@ -66,6 +67,14 @@
     padding-block-end: var(--vt-padding-block-end, 0);
     padding-inline-start: var(--vt-padding-inline-start, 0);
     padding-inline-end: var(--vt-padding-inline-end, 0);
+  }
+
+  /* Storefront: nothing to show (its blocks are empty, for example badges whose
+     metafield has no value on this page), so no box and no gap. Kept in the
+     theme editor so an empty stack can still be selected, and with a custom
+     height, as it may be used as a spacer. */
+  .vt-stack--hide-empty:not(.vt-stack--height-custom):not(:has(:not(.vt-stack))) {
+    display: none;
   }
 
   /* Alignment context: text-align plus inherited custom properties, so
@@ -337,7 +346,7 @@
   }
 
   /* Sticky: stays under the sticky header and glides with it as it hides and
-     comes back (--vt-header-offset, set by assets/theme-header.js) */
+     comes back (--vt-header-offset, set by assets/header.js) */
   .vt-stack--sticky {
     position: sticky;
     top: calc(var(--vt-header-offset, 0px) + var(--vt-stack-sticky-gap, 0px));

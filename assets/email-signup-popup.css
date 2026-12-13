@@ -310,18 +310,25 @@
     padding-inline-end: 3rem;
   }
 
-  .vt-popup__field {
-    grid-template-areas:
-      'input button'
-      'error error';
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 0.5rem;
+  /* Field and button side by side, measured on the form's own width below */
+  .vt-popup__form {
+    container-type: inline-size;
   }
 
-  .vt-popup__submit {
-    width: auto;
-    margin-block-start: 0;
-    padding-inline: 1rem;
+  @container (min-width: 20.75rem) {
+    .vt-popup__field {
+      grid-template-areas:
+        'input button'
+        'error error';
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 0.5rem;
+    }
+
+    .vt-popup__submit {
+      width: auto;
+      margin-block-start: 0;
+      padding-inline: 1rem;
+    }
   }
 
   .vt-popup__note {

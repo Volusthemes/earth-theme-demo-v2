@@ -3,7 +3,7 @@
  * Custom Element: <vt-announcement-bar>
  * Desktop: the chosen effect with autoplay. Mobile: a slide carousel moved by the
  * visitor. Swiper can't switch effects at a breakpoint, so the carousel is rebuilt
- * with assets/theme-slider.js whenever the viewport crosses it.
+ * with assets/slider.js whenever the viewport crosses it.
  */
 
 if (!customElements.get('vt-announcement-bar')) {

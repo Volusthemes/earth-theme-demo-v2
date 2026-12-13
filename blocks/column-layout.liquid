@@ -9,7 +9,7 @@
   When "Swipeable columns" is enabled, the columns turn into a Swiper.js
   carousel on mobile and tablet only (below 1024px). Desktop always keeps the
   CSS Grid layout. Swiper's CSS/JS are loaded globally in layout/theme.liquid.
-  Autoplay uses the same options as assets/theme-slider.js.
+  Autoplay uses the same options as assets/slider.js.
 
   @example
   {% content_for 'block', type: 'column-layout', id: 'column-layout' %}
@@ -77,7 +77,7 @@
 >
   {%- comment -%}
     The viewport becomes Swiper's ".swiper" and the list becomes its
-    ".swiper-wrapper" only while the carousel is active (see assets/theme-column-layout.js).
+    ".swiper-wrapper" only while the carousel is active (see assets/column-layout.js).
     Padding lives on the outer element so Swiper's own "padding: 0" never
     overrides it.
   {%- endcomment -%}
@@ -103,7 +103,7 @@
 </vt-column-layout>
 
 {%- if is_swipeable -%}
-  <script src="{{ 'theme-column-layout.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'column-layout.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {% stylesheet %}

@@ -1,0 +1,251 @@
+{% doc %}
+  Impact meter: a label, a value and an optional progress bar, for example
+  "Collection impact · 2,700 L water saved" with the bar at 75%.
+
+  The value and the progress can be connected to metafields (dynamic sources),
+  so each collection or product shows its own numbers. With neither filled in,
+  nothing is shown on the storefront and the theme editor shows a short notice.
+  Without a progress value only the text row is shown.
+  Self-contained: callers must leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'impact-meter', id: 'impact-meter' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_label = block.settings.label | strip
+  assign vt_value = block.settings.value | strip
+
+  # Progress: any number (a connected metafield may be decimal), kept to 0–100
+  assign vt_has_bar = false
+  if block.settings.progress != blank
+    assign vt_has_bar = true
+    assign vt_progress = block.settings.progress | plus: 0 | at_least: 0 | at_most: 100 | round
+  endif
+
+  assign vt_label_id = 'ImpactMeterLabel-' | append: block.id
+
+  # Empty colors follow the color palette
+  assign vt_fill = block.settings.fill_color | default: 'var(--vt-color-primary)'
+  assign vt_track = block.settings.track_color | default: 'var(--vt-color-secondary)'
+
+  assign vt_animate = false
+  if settings.enable_scroll_animations and request.visual_preview_mode == false
+    assign vt_animate = true
+  endif
+-%}
+
+{%- if vt_value != blank or vt_has_bar -%}
+  <div
+    class="vt-impact-meter {{ block.settings.text_size }}{% if vt_animate %} vt-impact-meter--animate{% endif %}"
+    style="
+      --vt-impact-width: {{ block.settings.width_desktop | divided_by: 16.0 }}rem;
+      --vt-impact-bar-height: {{ block.settings.bar_height | divided_by: 16.0 }}rem;
+      --vt-impact-fill: {{ vt_fill }};
+      --vt-impact-track: {{ vt_track }};
+      {%- if vt_has_bar -%}--vt-impact-progress: {{ vt_progress }}%;{%- endif -%}
+    "
+    {{ block.shopify_attributes }}
+  >
+    <p class="vt-impact-meter__row">
+      {%- if vt_label != blank -%}
+        <span id="{{ vt_label_id }}" class="vt-impact-meter__label">{{ vt_label | escape }}</span>
+      {%- endif -%}
+      {%- if vt_value != blank -%}
+        <span class="vt-impact-meter__value">{{ vt_value | escape }}</span>
+      {%- endif -%}
+    </p>
+
+    {%- if vt_has_bar -%}
+      {%- comment -%}
+        role="meter": screen readers read the label, then the value text (or the
+        percentage when there is no value)
+      {%- endcomment -%}
+      <div
+        class="vt-impact-meter__bar"
+        role="meter"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="{{ vt_progress }}"
+        {% if vt_value != blank %}
+          aria-valuetext="{{ vt_value | escape }}, {{ vt_progress }}%"
+        {% endif %}
+        {% if vt_label != blank %}
+          aria-labelledby="{{ vt_label_id }}"
+        {% else %}
+          aria-label="{{ vt_value | default: vt_progress | escape }}"
+        {% endif %}
+      >
+        <span class="vt-impact-meter__fill"></span>
+      </div>
+    {%- endif -%}
+  </div>
+{%- elsif request.design_mode -%}
+  <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
+    {{- 'general.impact_meter.editor_notice' | t -}}
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .vt-impact-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Beside other blocks (a row): its own width, and it may shrink */
+  @media screen and (min-width: 750px) {
+    .vt-impact-meter {
+      flex: 0 1 var(--vt-impact-width);
+      width: var(--vt-impact-width);
+      max-width: 100%;
+    }
+  }
+
+  .vt-impact-meter__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 0;
+  }
+
+  .vt-impact-meter__value {
+    margin-inline-start: auto;
+    opacity: 0.7;
+    text-align: end;
+  }
+
+  .vt-impact-meter__bar {
+    overflow: hidden;
+    height: var(--vt-impact-bar-height, 0.375rem);
+    border-radius: 999px;
+    background: var(--vt-impact-track);
+  }
+
+  .vt-impact-meter__fill {
+    display: block;
+    width: var(--vt-impact-progress, 0%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--vt-impact-fill);
+    transform-origin: left center;
+  }
+
+  [dir='rtl'] .vt-impact-meter__fill {
+    transform-origin: right center;
+  }
+
+  /* The bar fills once when the page opens (transform only, no layout work) */
+  @media (prefers-reduced-motion: no-preference) {
+    .vt-impact-meter--animate .vt-impact-meter__fill {
+      animation: vt-impact-fill 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+  }
+
+  @keyframes vt-impact-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .vt-impact-meter__bar {
+      border: 1px solid CanvasText;
+    }
+
+    .vt-impact-meter__fill {
+      background: CanvasText;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Impact meter",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "To show different numbers on each collection, connect Value and Progress to collection metafields. Empty values are hidden."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Collection impact"
+    },
+    {
+      "type": "text",
+      "id": "value",
+      "label": "Value",
+      "placeholder": "2,700 L water saved"
+    },
+    {
+      "type": "number",
+      "id": "progress",
+      "label": "Progress (%)",
+      "info": "From 0 to 100. Leave empty to hide the bar.",
+      "placeholder": "75"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        { "value": "vt-paragraph-small", "label": "Small" },
+        { "value": "vt-paragraph-medium", "label": "Medium" },
+        { "value": "vt-paragraph-large", "label": "Large" }
+      ],
+      "default": "vt-paragraph-medium"
+    },
+    {
+      "type": "range",
+      "id": "width_desktop",
+      "label": "Width (desktop)",
+      "info": "On mobile it takes the full width.",
+      "min": 240,
+      "max": 640,
+      "step": 8,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "label": "Bar thickness",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "color",
+      "id": "fill_color",
+      "label": "Progress color",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "color",
+      "id": "track_color",
+      "label": "Bar background",
+      "info": "Leave empty to use the color palette."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Impact meter",
+      "category": "t:general.categories.basic"
+    }
+  ]
+}
+{% endschema %}

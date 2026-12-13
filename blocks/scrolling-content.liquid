@@ -3,7 +3,7 @@
   own (Scrolling content section) or inside any section that accepts theme
   blocks, for example a Stack beside an Image.
 
-  Motion is a CSS transform animation. assets/theme-marquee.js copies the content
+  Motion is a CSS transform animation. assets/scrolling-content.js copies the content
   as many times as the row needs (copies are aria-hidden and inert) and turns the
   Speed setting into a duration. Without JavaScript, or with reduced motion, the
   row stays still and scrolls sideways.
@@ -57,7 +57,7 @@
 
 </vt-marquee>
 
-<script src="{{ 'theme-marquee.js' | asset_url }}" type="module"></script>
+<script src="{{ 'scrolling-content.js' | asset_url }}" type="module"></script>
 
 {% stylesheet %}
   .vt-marquee {

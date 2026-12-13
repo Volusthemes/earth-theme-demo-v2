@@ -1,18 +1,13 @@
 {%- doc -%}
   @param {object} product - The product
-  @param {string} type - sale | new | best_seller | sold_out | impact | water | carbon | metafield | tag | custom
-  @param {string} [label] - Custom text (sale, new, best_seller, sold_out, tag, custom)
+  @param {string} type - sale | new | best_seller | sold_out | impact | water | carbon | metafield | tag
   @param {number} [new_days] - New: days since creation (default 30); products tagged "New" always qualify
   @param {string} [tag_match] - Best seller / tag: product tag to match
   @param {string} [metafield_namespace] - Metafield badge namespace
   @param {string} [metafield_key] - Metafield badge key
   @param {string} [metaobject_field] - Metaobject field to show (default: label, name or title)
   @param {string} [icon] - auto (default) | none | icon key
-  @param {string} [text_size] - vt-paragraph-* class (default vt-paragraph-small)
-  @param {string} [bg_color] - Background override (default: color palette per type)
-  @param {string} [text_color] - Text color override
   @param {string} [variant] - "inline": plain text + icon, no pill (used under the image on mobile)
-  @param {string} [attributes] - Extra attributes for the first pill
 
   @example
   {% render 'card-badge', product: product, type: 'sale' %}
@@ -29,10 +24,7 @@
     case badge_type
       when 'sale'
         if product.compare_at_price > product.price
-          assign vt_texts = label | default: ''
-          if vt_texts == blank
-            assign vt_texts = 'products.badges.sale' | t
-          endif
+          assign vt_texts = 'products.badges.sale' | t
         endif
 
       when 'new'
@@ -55,10 +47,7 @@
           endif
         endunless
         if vt_is_new
-          assign vt_texts = label | default: ''
-          if vt_texts == blank
-            assign vt_texts = 'products.badges.new' | t
-          endif
+          assign vt_texts = 'products.badges.new' | t
         endif
 
       when 'best_seller', 'tag'
@@ -69,12 +58,9 @@
             assign vt_tag_handle = vt_tag | handle
             if vt_tag_handle == vt_match
               if badge_type == 'tag'
-                assign vt_texts = label | default: vt_tag
+                assign vt_texts = vt_tag
               else
-                assign vt_texts = label | default: ''
-                if vt_texts == blank
-                  assign vt_texts = 'products.badges.best_seller' | t
-                endif
+                assign vt_texts = 'products.badges.best_seller' | t
               endif
               break
             endif
@@ -83,10 +69,7 @@
 
       when 'sold_out'
         unless product.available
-          assign vt_texts = label | default: ''
-          if vt_texts == blank
-            assign vt_texts = 'products.product.sold_out' | t
-          endif
+          assign vt_texts = 'products.product.sold_out' | t
         endunless
 
       when 'impact'
@@ -145,9 +128,6 @@
             endif
           endif
         endif
-
-      when 'custom'
-        assign vt_texts = label
     endcase
     
     assign vt_icon = icon | default: 'auto'
@@ -170,16 +150,7 @@
   {%- for vt_text in vt_badge_list -%}
     {%- if vt_text != blank -%}     
       <span
-        class="vt-product-badge vt-product-badge--{{ badge_type }}{% if variant == 'inline' %} vt-product-badge--inline{% endif %} {{ text_size | default: 'vt-paragraph-extra-small' }}"
-        {% if bg_color != blank or text_color != blank %}
-          style="
-            {%- if bg_color != blank %}--vt-badge-bg: {{ bg_color }};{% endif -%}
-            {%- if text_color != blank %}--vt-badge-fg: {{ text_color }};{% endif -%}
-          "
-        {% endif %}
-        {% if forloop.first %}
-          {{ attributes }}
-        {% endif %}
+        class="vt-product-badge vt-product-badge--{{ badge_type }}{% if variant == 'inline' %} vt-product-badge--inline{% endif %} vt-paragraph-extra-small"
       >
         {%- if vt_icon != 'none' -%}
           <span class="vt-product-badge__icon" aria-hidden="true">

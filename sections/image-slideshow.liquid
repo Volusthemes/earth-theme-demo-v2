@@ -1,6 +1,6 @@
 {%- comment -%}
   Section: Image slideshow
-  - Image blocks in a Swiper carousel (assets/theme-slider.js), one image per slide
+  - Image blocks in a Swiper carousel (assets/slider.js), one image per slide
   - Slide style: Offset (current slides start a % from the left), Center (current
     slide in the middle, both sides show equally) or Align with page (runs to the
     screen edges, first and last slides on the page content; assets/theme.css)
@@ -131,7 +131,7 @@
 </div>
 
 {% stylesheet %}
-  /* Carousel: Swiper and arrows come from theme-slider.js and theme.css (SLIDER ARROWS) */
+  /* Carousel: Swiper and arrows come from slider.js and theme.css (SLIDER ARROWS) */
   .vt-image-slideshow {
     --vt-image-slideshow-slides: var(--vt-image-slideshow-slides-mobile, 1.18);
   }
@@ -140,7 +140,7 @@
     position: relative;
     overflow: hidden;
     width: 100%;
-    /* No layout effect on a block box; theme-slider.js reads it as the resolved px gap */
+    /* No layout effect on a block box; slider.js reads it as the resolved px gap */
     column-gap: var(--vt-image-slideshow-gap);
   }
 

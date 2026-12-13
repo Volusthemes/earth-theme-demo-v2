@@ -1,26 +1,13 @@
 {%- doc -%}
 
   @param {object} product - The product
-  @param {string} [bg_color] - Button background override (default: color palette)
-  @param {string} [icon_color] - Icon color override
-  @param {string} [attributes] - Extra attributes for the wrapper
 
   @example
   {% render 'card-add-to-cart', product: product %}
 {%- enddoc -%}
 
 {%- if product != blank -%}
-  {%- liquid
-    assign vt_style = ''
-    if bg_color != blank
-      assign vt_style = vt_style | append: '--vt-card-action-bg: ' | append: bg_color | append: ';'
-    endif
-    if icon_color != blank
-      assign vt_style = vt_style | append: '--vt-card-action-fg: ' | append: icon_color | append: ';'
-    endif
-  -%}
-
-  <div class="vt-product-atc" {% if vt_style != blank %}style="{{ vt_style }}"{% endif %} {{ attributes }}>
+  <div class="vt-product-atc">
     {%- if product.available == false -%}
       {%- assign vt_label = 'products.product.sold_out' | t -%}
       {%- assign vt_aria = 'products.product.sold_out_label' | t: title: product.title -%}

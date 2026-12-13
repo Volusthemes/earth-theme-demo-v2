@@ -36,7 +36,7 @@
     {%- endif -%}
   </vt-localization>
 
-  <script src="{{ 'theme-localization.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'localization.js' | asset_url }}" type="module"></script>
 {%- elsif request.design_mode -%}
   <p class="vt-paragraph-small opacity-70" {{ block.shopify_attributes }}>
     {{- 'general.localization.editor_notice' | t -}}

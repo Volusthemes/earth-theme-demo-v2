@@ -3,7 +3,7 @@
 
   Each item is a native <details>/<summary>, so it opens and closes without
   JavaScript, is announced as an expandable button, and opens on find-in-page.
-  assets/theme-accordion.js only adds the smooth expand effect and closes the
+  assets/accordion.js only adds the smooth expand effect and closes the
   other items when "Open one answer at a time" is on.
 
   Child blocks can't read this block's settings, so the shared item attributes
@@ -162,7 +162,7 @@
 >
   {{ items }}
 </vt-accordion>
-<script src="{{ 'theme-accordion.js' | asset_url }}" type="module"></script>
+<script src="{{ 'accordion.js' | asset_url }}" type="module"></script>
 
 {% stylesheet %}
   .vt-accordion {

@@ -501,7 +501,7 @@
       // the carousel alone can't tell which of them was asked for
       let pending = null;
 
-      // Tab swipe once the tabs don't fit: edge fade and keeping the current tab in view (assets/theme-tabs-scroller.js)
+      // Tab swipe once the tabs don't fit: edge fade and keeping the current tab in view (assets/tabs-scroller.js)
       const tabsScroller = window.vtTabsScroller?.init(sectionEl.querySelector('[data-tabs-scroller]'), tabsEl);
       const scrollTabIntoView = (tab) => tabsScroller?.scrollIntoView(tab);
 
@@ -596,7 +596,7 @@
       root.querySelectorAll('.vt-slideshow').forEach(initSection);
     };    
 
-    // theme-slider.js loads deferred; wait for it when this runs first
+    // slider.js loads deferred; wait for it when this runs first
     const start = () => (window.vtSlider ? boot() : window.addEventListener('load', () => boot(), { once: true }));
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', start);

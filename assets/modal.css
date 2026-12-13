@@ -216,6 +216,14 @@
   }
 }
 
+/* Short screens (phones held sideways): the box needs every pixel, and the
+   square close button is still there */
+@media screen and (max-height: 31.25rem) {
+  .vt-modal:not(.is-cursor) .vt-modal__cursor {
+    display: none;
+  }
+}
+
 @media (forced-colors: active) {
   .vt-modal__panel,
   .vt-modal__cursor {

@@ -2,6 +2,11 @@
   Renders a pill badge with custom text, background/text color, size presets,
   and scroll-in animation (disabled in the theme editor preview).
 
+  Icon: pick one in the Icon setting (a short list that suits badges), or add an
+  Icon block inside for more icons and styles. The text can be connected to a
+  metafield (dynamic source); a badge with no text isn't shown, and in the theme
+  editor a short notice takes its place.
+
   @example
   {% content_for 'block', type: 'badge', id: 'badge' %}
 {% enddoc %}
@@ -129,9 +134,16 @@
     "
     {{ block.shopify_attributes }}
   >
+    {%- if block.settings.icon != blank and block.settings.icon != 'none' -%}
+      <span class="vt-badge__icon" aria-hidden="true">{% render 'icons', icon: block.settings.icon %}</span>
+    {%- endif -%}
     {% content_for 'blocks' %}
     {{ block.settings.text }}
   </div>
+{%- elsif request.design_mode -%}
+  <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
+    {{- 'general.badge.editor_notice' | t -}}
+  </p>
 {%- endif -%}
 
 {% schema %}
@@ -146,7 +158,31 @@
       "type": "inline_richtext",
       "id": "text",
       "label": "Content",
+      "info": "Connect a metafield to show different text on each collection or product. Empty badges are hidden.",
       "default": "Badge label"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "get-dressed", "label": "Clothing" },
+        { "value": "products-care", "label": "Organic clothing" },
+        { "value": "certificate-regulation", "label": "Certified" },
+        { "value": "quality", "label": "Quality" },
+        { "value": "sprout", "label": "Sprout" },
+        { "value": "tree", "label": "Tree" },
+        { "value": "leaf", "label": "Leaf" },
+        { "value": "organic-cotton", "label": "Organic cotton" },
+        { "value": "recycled-materials", "label": "Recycled" },
+        { "value": "drop", "label": "Water" },
+        { "value": "zero-emissions", "label": "Zero emissions" },
+        { "value": "vegan-cruelty-free", "label": "Vegan" },
+        { "value": "handshake", "label": "Fair trade" },
+        { "value": "location", "label": "Made locally" }
+      ],
+      "default": "none"
     },
     {
       "type": "select",

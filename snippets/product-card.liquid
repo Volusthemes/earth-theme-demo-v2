@@ -2,7 +2,6 @@
 
   @param {object} [product] - Product to render. Leave blank for a placeholder card.
   @param {number} [placeholder_index] - 1-based index, picks a different placeholder image
-  @param {string} [card_style] - Extra classes for the card
 
   @example
   {% render 'product-card', product: product %}
@@ -11,7 +10,6 @@
 
 {%- liquid
   assign s = settings
-  assign card_style = card_style | default: ''
 -%}
 
 {%- if product == blank -%}
@@ -30,7 +28,7 @@
   {%- endcomment -%}
 
   <article
-    class="vt-products-card vt-product-card vt-product-card--placeholder {{ card_style }}"
+    class="vt-products-card vt-product-card vt-product-card--placeholder"
     style="--vt-card-gap: {% render 'fluid-clamp', min_px: s.card_gap_mobile, max_px: s.card_gap_desktop %}; --vt-badge-gap: {% render 'fluid-clamp', min_px: s.badge_group_gap, max_px: s.badge_group_gap %};"
   >
     <div class="vt-product-media" style="--vt-media-radius: {% render 'fluid-clamp', min_px: s.card_image_radius, max_px: s.card_image_radius %};">
@@ -89,7 +87,7 @@
   -%}
 
   <article
-    class="vt-products-card vt-product-card{% if vt_sold_out %} vt-products-card--sold-out{% endif %} {{ card_style }}"
+    class="vt-products-card vt-product-card{% if vt_sold_out %} vt-products-card--sold-out{% endif %}"
     data-product-id="{{ product.id }}"
     style="--vt-card-gap: {% render 'fluid-clamp', min_px: s.card_gap_mobile, max_px: s.card_gap_desktop %}; --vt-badge-gap: {% render 'fluid-clamp', min_px: s.badge_group_gap, max_px: s.badge_group_gap %};"
   >

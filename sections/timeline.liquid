@@ -4,7 +4,7 @@
     three stay in view (sticky) while the cards scroll past.
   - Right: one Timeline item per milestone. Each item is a card that takes any
     theme block (image, sub-heading, heading, paragraph...).
-  - assets/theme-timeline.js builds the badge list from the cards (their "Badge label",
+  - assets/timeline.js builds the badge list from the cards (their "Badge label",
     or their heading), so it never goes out of sync, and highlights the badge of the
     card in view. Liquid can't read theme block settings from section.blocks, so the
     list can't be built here.
@@ -74,7 +74,7 @@
 </div>
 
 {%- if items.size > 0 -%}
-  <script src="{{ 'theme-timeline.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'timeline.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {% stylesheet %}

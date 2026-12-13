@@ -977,7 +977,7 @@ body {
   ALIGN WITH PAGE (Slide style, desktop)
   Carousels with data-slide-style="page" run to both screen edges, while the first
   and last slides line up with the page content (a left-aligned heading above, for
-  example). theme-slider.js measures the exact edges; these values hold until it runs.
+  example). slider.js measures the exact edges; these values hold until it runs.
   Each section sets --vt-carousel-slide-width: a slide's share of the page width (%).
   ============================================================ */
 
@@ -1314,7 +1314,7 @@ body {
 
 /* ---- Country and language selectors ----
    Markup: snippets/localization-selector.liquid inside <vt-localization>
-   (assets/theme-localization.js). Link style by default; the Country and
+   (assets/localization.js). Link style by default; the Country and
    language block adds Box style and opening above. */
 .vt-localization {
   position: relative;
@@ -1553,6 +1553,19 @@ body {
 
 .vt-badge--border {
   border-width: var(--vt-badge-border-width, 1px);
+}
+
+/* Icon picked in the badge's Icon setting: sized with the badge text */
+.vt-badge__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 1.125em;
+  height: 1.125em;
+}
+
+.vt-badge__icon svg {
+  width: 100%;
+  height: 100%;
 }
 /* ==========================================================================
    Form fields: Theme settings > Inputs (variables in snippets/css-variables.liquid)

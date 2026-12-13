@@ -1,6 +1,6 @@
 /**
  * Header: sticky behavior, hamburger state and cart count.
- * Country and language popovers: assets/theme-localization.js.
+ * Country and language popovers: assets/localization.js.
  */
 // Pixels to scroll in one direction before the sticky header hides or comes back
 const HIDE_DISTANCE = 8;

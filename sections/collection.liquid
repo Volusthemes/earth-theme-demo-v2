@@ -1,12 +1,11 @@
 {% comment %}
-  Collection page (e.g. /collections/all): title, products grid and pagination.
+  Collection page (e.g. /collections/all): products grid and pagination.
+  The title, description and image come from the Collection header section.
   The grid and pagination are static blocks; the section owns pagination and
   passes the current page of products to the products-list block.
 
   https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
-
-<h1>{{ collection.title }}</h1>
 
 {%- assign vt_products_per_page = section.settings.products_per_page | default: 24 -%}
 

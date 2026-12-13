@@ -1477,7 +1477,6 @@
                                         "icon": "leaf",
                                         "icon_color": "{{ settings.color_palette.foreground }}",
                                         "icon_size_desktop": 40,
-                                        "hide_icon_mobile": true,
                                         "animation_type": "slide",
                                         "animation_direction": "from-bottom",
                                         "animation_duration": 1,
@@ -1542,7 +1541,6 @@
                                         "button_label": "Shop Collection",
                                         "button_link": "/collections/all",
                                         "button_style": "link",
-                                        "button_size": "vt-button-medium",
                                         "animation_type": "slide",
                                         "animation_direction": "from-bottom",
                                         "animation_duration": 1,
@@ -1578,8 +1576,6 @@
                             "type": "_collection-card",
                             "settings": {
                                 "collection": "",
-                                "show_index": true,
-                                "cta_text": "<span>Shop now</span>",
                                 "position": "content-between",
                                 "alignment": "justify-items-start",
                                 "aspect_ratio_desktop": "landscape",
@@ -1702,8 +1698,6 @@
                             "type": "_collection-card",
                             "settings": {
                                 "collection": "",
-                                "show_index": true,
-                                "cta_text": "<span>Shop now</span>",
                                 "position": "content-between",
                                 "alignment": "justify-items-start",
                                 "aspect_ratio_desktop": "portrait",
@@ -1826,8 +1820,6 @@
                             "type": "_collection-card",
                             "settings": {
                                 "collection": "",
-                                "show_index": true,
-                                "cta_text": "<span>Shop now</span>",
                                 "position": "content-between",
                                 "alignment": "justify-items-start",
                                 "aspect_ratio_desktop": "portrait",
@@ -1950,8 +1942,6 @@
                             "type": "_collection-card",
                             "settings": {
                                 "collection": "",
-                                "show_index": true,
-                                "cta_text": "<span>Shop now</span>",
                                 "position": "content-between",
                                 "alignment": "justify-items-start",
                                 "aspect_ratio_desktop": "landscape",
