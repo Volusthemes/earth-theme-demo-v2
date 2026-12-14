@@ -1,0 +1,266 @@
+{% doc %}
+  Filter and sort form for collection and search results, shown in the
+  filters drawer. It is a plain GET form, so it also works without
+  JavaScript; assets/facets.js applies each change at once instead.
+
+  Filters come from the Search & Discovery app (Online Store > Navigation >
+  Collection and search filters). Each one is shown by its type:
+  - Availability: an "In stock only" switch
+  - Price: a range slider with From / To fields
+  - Swatch or image filters (e.g. color): swatches
+  - Groups named in tag_groups (e.g. "Certification, Values"): pills, whatever
+    the filter's source (product tags, metafields, options)
+  - Everything else: checkboxes
+  An option with no matching products is disabled, unless it is selected,
+  so it can always be removed.
+
+  @param {object} results - The collection or search object
+  @param {string} section_id - The section ID, for unique element IDs
+  @param {boolean} [show_sort] - Show sort options in the form
+  @param {string} [tag_groups] - Comma-separated filter labels shown as pills
+
+  @example
+  {% render 'facets-form', results: collection, section_id: section.id, show_sort: true, tag_groups: section.settings.filter_tag_groups %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_prefix = 'Facet-' | append: section_id
+  assign vt_sort_by = results.sort_by | default: results.default_sort_by
+
+  # "Certification, Values" → normalized names to compare filter labels against
+  assign vt_tag_groups = tag_groups | downcase | split: ','
+  assign vt_tag_names = ''
+  for vt_group_name in vt_tag_groups
+    assign vt_tag_name = vt_group_name | strip
+    if vt_tag_name != blank
+      assign vt_tag_names = vt_tag_names | append: '|' | append: vt_tag_name
+    endif
+  endfor
+  assign vt_tag_names = vt_tag_names | append: '|'
+-%}
+
+<form class="vt-facets__form" action="{{ results.url }}" method="get" id="{{ vt_prefix }}-form" data-vt-facets-form data-default-sort="{{ results.default_sort_by | escape }}">
+  {%- if show_sort and results.sort_options.size > 0 -%}
+    {%- liquid
+      assign vt_sort_name = ''
+      for vt_option in results.sort_options
+        if vt_option.value == vt_sort_by
+          assign vt_sort_name = vt_option.name
+        endif
+      endfor
+    -%}
+    <details class="vt-facets__group" id="{{ vt_prefix }}-sort">
+      <summary class="vt-facets__summary">
+        <span class="vt-facets__name">{{ 'collections.sort_by' | t }}</span>
+        <span class="vt-facets__summary-value" data-vt-facets-sync="{{ vt_prefix }}-sort-value">{{ vt_sort_name | escape }}</span>
+        <span class="vt-facets__caret" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+      </summary>
+      <fieldset class="vt-facets__fieldset">
+        <legend class="vt-visually-hidden">{{ 'collections.sort_by' | t }}</legend>
+        <ul class="vt-facets__list" role="list">
+          {%- for vt_option in results.sort_options -%}
+            {%- assign vt_id = vt_prefix | append: '-sort-' | append: forloop.index -%}
+            <li class="vt-facets__item">
+              <input
+                class="vt-facets__radio"
+                type="radio"
+                id="{{ vt_id }}"
+                name="sort_by"
+                value="{{ vt_option.value | escape }}"
+                data-label="{{ vt_option.name | escape }}"
+                {% if vt_option.value == vt_sort_by %}
+                  checked
+                {% endif %}
+              >
+              <label class="vt-facets__option" for="{{ vt_id }}">{{ vt_option.name | escape }}</label>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </fieldset>
+    </details>
+  {%- elsif results.sort_by != blank -%}
+    <input type="hidden" name="sort_by" value="{{ results.sort_by | escape }}">
+  {%- endif -%}
+
+  {%- for vt_filter in results.filters -%}
+    {%- liquid
+      assign vt_group_id = vt_prefix | append: '-' | append: forloop.index
+
+      assign vt_kind = 'list'
+      assign vt_label_key = vt_filter.label | downcase | strip | prepend: '|' | append: '|'
+      if vt_filter.type == 'price_range'
+        assign vt_kind = 'price'
+      elsif vt_filter.param_name == 'filter.v.availability'
+        assign vt_kind = 'availability'
+      elsif vt_filter.presentation == 'swatch'
+        assign vt_kind = 'swatch'
+      elsif vt_filter.presentation == 'image'
+        assign vt_kind = 'image'
+      elsif vt_tag_names contains vt_label_key
+        assign vt_kind = 'tags'
+      endif
+
+      assign vt_active_count = vt_filter.active_values.size
+      if vt_kind == 'price'
+        assign vt_active_count = 0
+        if vt_filter.min_value.value != nil or vt_filter.max_value.value != nil
+          assign vt_active_count = 1
+        endif
+      endif
+    -%}
+
+    {%- if vt_kind == 'availability' -%}
+      {%- comment -%} The "In stock" value only, as a switch {%- endcomment -%}
+      {%- for vt_value in vt_filter.values -%}
+        {%- if vt_value.value == '1' -%}
+          {%- assign vt_id = vt_group_id | append: '-1' -%}
+          <div class="vt-facets__group vt-facets__group--switch">
+            <label class="vt-facets__switch-label" for="{{ vt_id }}">{{ 'collections.filters.in_stock_only' | t }}</label>
+            <input
+              class="vt-facets__switch"
+              type="checkbox"
+              role="switch"
+              id="{{ vt_id }}"
+              name="{{ vt_value.param_name }}"
+              value="{{ vt_value.value | escape }}"
+              {% if vt_value.active %}
+                checked
+              {% elsif vt_value.count == 0 %}
+                disabled
+              {% endif %}
+            >
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- continue -%}
+    {%- endif -%}
+
+    <details class="vt-facets__group" id="{{ vt_group_id }}" open>
+      <summary class="vt-facets__summary">
+        <span class="vt-facets__name">{{ vt_filter.label | escape }}</span>
+        <span class="vt-facets__summary-value" data-vt-facets-sync="{{ vt_group_id }}-active">
+          {%- if vt_active_count > 0 and vt_kind != 'price' %}({{ vt_active_count }}){% endif -%}
+        </span>
+        <span class="vt-facets__caret" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+      </summary>
+
+      <fieldset class="vt-facets__fieldset">
+        <legend class="vt-visually-hidden">{{ vt_filter.label | escape }}</legend>
+
+        {%- if vt_kind == 'price' -%}
+          {%- liquid
+            # Whole currency units: the URL takes them, and the fields step by 1
+            assign vt_max = vt_filter.range_max | divided_by: 100.0 | ceil
+            assign vt_min_value = ''
+            if vt_filter.min_value.value != nil
+              assign vt_min_value = vt_filter.min_value.value | divided_by: 100
+            endif
+            assign vt_max_value = ''
+            if vt_filter.max_value.value != nil
+              assign vt_max_value = vt_filter.max_value.value | divided_by: 100.0 | ceil
+            endif
+          -%}
+          <div class="vt-facets__price" data-vt-facets-price data-max="{{ vt_max }}">
+            {%- comment -%}
+              The slider is a pointer shortcut for the From / To fields below,
+              which are the form values and serve keyboard and screen reader users
+            {%- endcomment -%}
+            <div class="vt-facets__range" aria-hidden="true">
+              <input class="vt-facets__range-input" type="range" min="0" max="{{ vt_max }}" step="1" value="{{ vt_min_value | default: 0 }}" tabindex="-1" data-vt-facets-range="min">
+              <input class="vt-facets__range-input" type="range" min="0" max="{{ vt_max }}" step="1" value="{{ vt_max_value | default: vt_max }}" tabindex="-1" data-vt-facets-range="max">
+            </div>
+
+            <div class="vt-facets__price-fields">
+              <div class="vt-facets__price-field">
+                <label class="vt-paragraph-extra-small" for="{{ vt_group_id }}-min">{{ 'collections.filters.price_from' | t }}</label>
+                <span class="vt-facets__price-input">
+                  <span class="vt-facets__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
+                  <input
+                    class="vt-input"
+                    type="number"
+                    inputmode="numeric"
+                    id="{{ vt_group_id }}-min"
+                    name="{{ vt_filter.min_value.param_name }}"
+                    value="{{ vt_min_value }}"
+                    placeholder="0"
+                    min="0"
+                    max="{{ vt_max }}"
+                    step="1"
+                    data-vt-facets-price-input="min"
+                  >
+                </span>
+              </div>
+              <div class="vt-facets__price-field">
+                <label class="vt-paragraph-extra-small" for="{{ vt_group_id }}-max">{{ 'collections.filters.price_to' | t }}</label>
+                <span class="vt-facets__price-input">
+                  <span class="vt-facets__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
+                  <input
+                    class="vt-input"
+                    type="number"
+                    inputmode="numeric"
+                    id="{{ vt_group_id }}-max"
+                    name="{{ vt_filter.max_value.param_name }}"
+                    value="{{ vt_max_value }}"
+                    placeholder="{{ vt_max }}"
+                    min="0"
+                    max="{{ vt_max }}"
+                    step="1"
+                    data-vt-facets-price-input="max"
+                  >
+                </span>
+              </div>
+            </div>
+
+            {%- assign vt_highest = vt_filter.range_max | money -%}
+            <p class="vt-facets__note vt-paragraph-extra-small">
+              {{- 'collections.filters.highest_price' | t: price: vt_highest -}}
+            </p>
+          </div>
+        {%- else -%}
+          <ul class="vt-facets__list vt-facets__list--{{ vt_kind }}" role="list">
+            {%- for vt_value in vt_filter.values -%}
+              {%- assign vt_id = vt_group_id | append: '-' | append: forloop.index -%}
+              <li class="vt-facets__item">
+                <input
+                  class="vt-facets__checkbox"
+                  type="checkbox"
+                  id="{{ vt_id }}"
+                  name="{{ vt_value.param_name }}"
+                  value="{{ vt_value.value | escape }}"
+                  {% if vt_value.active %}
+                    checked
+                  {% elsif vt_value.count == 0 %}
+                    disabled
+                  {% endif %}
+                >
+                <label class="vt-facets__option" for="{{ vt_id }}">
+                  {%- case vt_kind -%}
+                    {%- when 'swatch' -%}
+                      {%- liquid
+                        assign vt_swatch_style = ''
+                        if vt_value.swatch.image
+                          assign vt_swatch_url = vt_value.swatch.image | image_url: width: 72
+                          assign vt_swatch_style = 'background-image: url(' | append: vt_swatch_url | append: ');'
+                        elsif vt_value.swatch.color
+                          assign vt_swatch_style = 'background-color: ' | append: vt_value.swatch.color | append: ';'
+                        endif
+                      -%}
+                      <span class="vt-facets__swatch" style="{{ vt_swatch_style }}" aria-hidden="true"></span>
+                    {%- when 'image' -%}
+                      <span class="vt-facets__image" aria-hidden="true">
+                        {%- if vt_value.image -%}
+                          {{ vt_value.image | image_url: width: 96 | image_tag: alt: '', loading: 'lazy', width: 48, height: 48 }}
+                        {%- endif -%}
+                      </span>
+                  {%- endcase -%}
+                  <span class="vt-facets__option-label">{{ vt_value.label | escape }}</span>
+                  <span class="vt-facets__option-count" data-vt-facets-sync="{{ vt_id }}-count">({{ vt_value.count }})</span>
+                </label>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </fieldset>
+    </details>
+  {%- endfor -%}
+</form>

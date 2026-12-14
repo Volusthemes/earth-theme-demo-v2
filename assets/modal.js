@@ -1,6 +1,7 @@
 /**
- * Modal shell shared by Quick add (assets/quick-add.js) and the Email signup
- * popup (assets/email-signup-popup.js). Styles: assets/modal.css.
+ * Modal shell shared by Quick add (assets/quick-add.js), the Email signup
+ * popup (assets/email-signup-popup.js) and drawers (assets/drawer.css, e.g.
+ * the collection filters in assets/facets.js). Styles: assets/modal.css.
  *
  * Markup:
  *   <dialog class="vt-modal">
@@ -64,7 +65,9 @@ export function setupModal(dialog) {
   cursor.setAttribute('aria-hidden', 'true');
   cursor.dataset.vtModalClose = '';
 
+  let last = { x: 0, y: 0 };
   const moveCursor = (x, y) => {
+    last = { x, y };
     cursor.style.setProperty('--vt-modal-x', `${x}px`);
     cursor.style.setProperty('--vt-modal-y', `${y}px`);
   };
@@ -114,8 +117,11 @@ export function setupModal(dialog) {
         return;
       }
 
-      // Same icon as the box's close button
-      const icon = panel.querySelector('.vt-modal__close svg');
+      // Same icon as the box's close button. A close button that shows text
+      // instead (drawers) supplies the icon in <template data-vt-modal-icon>.
+      const icon =
+        panel.querySelector('.vt-modal__close svg') ||
+        panel.querySelector('template[data-vt-modal-icon]')?.content.querySelector('svg');
       cursor.replaceChildren(...(icon ? [icon.cloneNode(true)] : []));
 
       if (!dialog.open) dialog.showModal();
@@ -127,7 +133,11 @@ export function setupModal(dialog) {
         dialog.append(cursor);
         if (pointer) {
           moveCursor(pointer.x, pointer.y);
-          cursor.classList.toggle('is-visible', !panel.contains(document.elementFromPoint(pointer.x, pointer.y)));
+          const check = () =>
+            cursor.classList.toggle('is-visible', !panel.contains(document.elementFromPoint(last.x, last.y)));
+          check();
+          // The box is still sliding in: check again once it is in place (drawers)
+          sheet.addEventListener('animationend', check, { once: true });
         }
       } else {
         sheet.prepend(cursor);

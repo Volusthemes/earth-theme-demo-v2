@@ -1,0 +1,249 @@
+/* ==========================================================================
+   Drawer shell: a panel along the start or end edge, for every drawer in the
+   theme (filters, and later cart, product details…). Builds on the modal
+   shell (assets/modal.css + assets/modal.js): same backdrop, close fade, Esc,
+   focus handling and round close control outside the panel.
+
+   <dialog class="vt-modal vt-drawer vt-drawer--start">   --start: left (right in RTL)
+     .vt-modal__sheet                                      --end:   right (left in RTL)
+       .vt-modal__panel.vt-drawer__panel
+         .vt-drawer__header   title, spinner, close        (snippets/drawer-header.liquid)
+         .vt-drawer__body     scrolls
+         .vt-drawer__footer   stays at the bottom (optional)
+
+   Variables: --vt-drawer-width, --vt-drawer-padding, --vt-drawer-inset
+   Floating (Theme settings > Drawers > Style): .vt-modal--floating from
+   modal.css keeps it away from the screen edges and makes it rise into view
+   instead of sliding in.
+   Round close outside the panel:
+   - mouse: follows the pointer over the backdrop (modal.js)
+   - touch: a 48px button in the strip of backdrop beside the panel, level with
+     the header. Phones up to 375px get a full-width drawer and no strip.
+   ========================================================================== */
+
+.vt-drawer {
+  --vt-drawer-inset: 0px;
+  --vt-drawer-width: 26.25rem;
+  --vt-drawer-padding: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);
+  --vt-drawer-strip: 4rem;
+}
+
+.vt-drawer[open] {
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+.vt-drawer--end[open] {
+  justify-content: flex-end;
+}
+
+.vt-modal.vt-drawer .vt-modal__sheet {
+  position: relative;
+  align-items: stretch;
+  gap: 0;
+  width: min(var(--vt-drawer-width), 100% - var(--vt-drawer-strip));
+  height: 100%;
+  max-height: none;
+}
+
+/* Slides in from its own edge (the modal's rise and bottom sheet don't apply;
+   .vt-modal is repeated to outrank them whatever order the files load in).
+   A floating drawer rises instead (modal.css). */
+.vt-modal.vt-drawer:not(.vt-modal--floating)[open] .vt-modal__sheet {
+  animation: vt-drawer-in-start 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vt-modal.vt-drawer--end:not(.vt-modal--floating)[open] .vt-modal__sheet {
+  animation: vt-drawer-in-end 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vt-drawer-in-start {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes vt-drawer-in-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+[dir='rtl'] .vt-modal.vt-drawer--start:not(.vt-modal--floating)[open] .vt-modal__sheet {
+  animation-name: vt-drawer-in-end;
+}
+
+[dir='rtl'] .vt-modal.vt-drawer--end:not(.vt-modal--floating)[open] .vt-modal__sheet {
+  animation-name: vt-drawer-in-start;
+}
+
+.vt-drawer__panel.vt-modal__panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  /* clip, not hidden: a hidden box can still be scrolled by the browser
+     (scrollIntoView, focus), which would push the header out of view */
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* ---------- Header ---------- */
+
+.vt-drawer__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  margin-inline: var(--vt-drawer-padding);
+  padding-block: 1.25rem 1rem;
+  border-block-end: 1px solid currentColor;
+}
+
+.vt-drawer__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Loading spinner beside the close button (facets and other async drawers).
+   Shown through [data-loading] on the dialog; the close button stays usable. */
+.vt-drawer__spinner {
+  display: block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.vt-drawer__spinner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: vt-drawer-spin 0.7s linear infinite;
+  animation-play-state: paused;
+}
+
+.vt-drawer[data-loading] .vt-drawer__spinner {
+  opacity: 1;
+}
+
+.vt-drawer[data-loading] .vt-drawer__spinner svg {
+  animation-play-state: running;
+}
+
+@keyframes vt-drawer-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Close: text (default) or the accent square with ×, from Theme settings > Drawers */
+.vt-drawer__close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-inline-end: -0.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vt-drawer__close--icon {
+  margin-inline-end: 0;
+  padding: 0;
+  background: var(--vt-color-accent);
+  color: var(--vt-foreground-color);
+  transition: background-color 0.2s ease-out;
+}
+
+.vt-drawer__close--icon:hover {
+  background: color-mix(in srgb, var(--vt-color-accent) 85%, var(--vt-foreground-color));
+}
+
+.vt-drawer__close--icon svg {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.vt-drawer__close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ---------- Body and footer ---------- */
+
+.vt-drawer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-inline: var(--vt-drawer-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Buttons side by side; when their text doesn't fit (a narrow or floating
+   drawer, a longer translation) they wrap and each takes the full width */
+.vt-drawer__footer {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 0.75rem;
+  padding: 1rem var(--vt-drawer-padding) 1.25rem;
+  background: var(--vt-background-color);
+}
+
+.vt-drawer__footer > * {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 1rem;
+  white-space: nowrap;
+}
+
+/* ---------- Round close on touch: in the strip beside the panel ---------- */
+
+.vt-drawer:not(.is-cursor) .vt-modal__cursor {
+  position: absolute;
+  /* Level with the header's close button */
+  top: calc(1.25rem + (2.75rem - var(--vt-modal-circle)) / 2);
+  /* Centered in the backdrop beside the panel: the strip, plus the inset of a floating drawer */
+  inset-inline-start: calc(100% + (var(--vt-drawer-strip) + var(--vt-drawer-inset) - var(--vt-modal-circle)) / 2);
+}
+
+.vt-drawer--end:not(.is-cursor) .vt-modal__cursor {
+  inset-inline: auto calc(100% + (var(--vt-drawer-strip) + var(--vt-drawer-inset) - var(--vt-modal-circle)) / 2);
+}
+
+/* Up to 375px: the drawer takes the whole screen, no strip and no round close */
+@media screen and (max-width: 23.4375rem) {
+  .vt-modal.vt-drawer .vt-modal__sheet {
+    width: 100%;
+  }
+
+  .vt-drawer:not(.is-cursor) .vt-modal__cursor {
+    display: none;
+  }
+}
+
+/* Floating: the inset from modal.css, for the round close position above */
+.vt-drawer.vt-modal--floating {
+  --vt-drawer-inset: var(--vt-modal-inset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* :is(*, [dir]) matches the RTL rules' weight, so this wins in RTL too */
+  :is(*, [dir='rtl']) .vt-modal.vt-drawer[open] .vt-modal__sheet {
+    animation: none;
+  }
+
+  /* No spinning: the spinner just shows */
+  .vt-drawer__spinner svg {
+    animation: none;
+  }
+}

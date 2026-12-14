@@ -1,0 +1,66 @@
+{% doc %}
+  Applied filters as removable chips, plus "Clear all". Plain links, so they
+  work without JavaScript; assets/facets.js loads them without a page reload.
+  Nothing is output when no filter is applied.
+
+  @param {object} results - The collection or search object
+  @param {string} clear_url - URL with every filter removed (keeps the sort order)
+
+  @example
+  {% render 'facets-active', results: collection, clear_url: collection.url %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_has_active = false
+  for vt_filter in results.filters
+    if vt_filter.type == 'price_range'
+      if vt_filter.min_value.value != nil or vt_filter.max_value.value != nil
+        assign vt_has_active = true
+      endif
+    elsif vt_filter.active_values.size > 0
+      assign vt_has_active = true
+    endif
+  endfor
+-%}
+
+{%- if vt_has_active -%}
+  <div class="vt-facets__active vt-paragraph-small">
+    <ul class="vt-facets__chips" role="list" aria-label="{{ 'collections.filters.active_label' | t }}">
+      {%- for vt_filter in results.filters -%}
+        {%- if vt_filter.type == 'price_range' -%}
+          {%- if vt_filter.min_value.value != nil or vt_filter.max_value.value != nil -%}
+            {%- liquid
+              assign vt_min = vt_filter.min_value.value | default: 0 | money
+              assign vt_max = vt_filter.max_value.value | default: vt_filter.range_max | money
+              assign vt_label = 'collections.filters.price_range' | t: min: vt_min, max: vt_max
+            -%}
+            <li>
+              <a class="vt-facets__chip" href="{{ vt_filter.url_to_remove }}" aria-label="{{ 'collections.filters.remove' | t: label: vt_label | escape }}">
+                <span>{{ vt_label }}</span>
+                <span class="vt-facets__chip-icon" aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
+              </a>
+            </li>
+          {%- endif -%}
+        {%- else -%}
+          {%- for vt_value in vt_filter.active_values -%}
+            {%- liquid
+              assign vt_label = vt_value.label
+              if vt_filter.param_name == 'filter.v.availability' and vt_value.value == '1'
+                assign vt_label = 'collections.filters.in_stock_only' | t
+              endif
+            -%}
+            <li>
+              <a class="vt-facets__chip" href="{{ vt_value.url_to_remove }}" aria-label="{{ 'collections.filters.remove' | t: label: vt_label | escape }}">
+                <span>{{ vt_label | escape }}</span>
+                <span class="vt-facets__chip-icon" aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+    <a class="vt-facets__clear vt-link" href="{{ clear_url }}" data-vt-facets-clear>
+      <span class="vt-link-label">{{ 'collections.filters.clear_all' | t }}</span>
+    </a>
+  </div>
+{%- endif -%}

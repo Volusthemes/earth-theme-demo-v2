@@ -653,46 +653,10 @@
   }
 }
 
-/* Tooltip above the button, with an arrow */
-.vt-card-action__tooltip {
-  position: absolute;
-  bottom: calc(100% + 0.75rem);
-  left: 50%;
-  padding: 0.375rem 0.75rem;
-  border-radius: 0.25rem;
-  background: var(--vt-foreground-color);
-  color: var(--vt-color-accent);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, 0.25rem);
-  transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s ease-out;
-}
-
-.vt-card-action__tooltip::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  border: 0.375rem solid transparent;
-  border-top-color: var(--vt-foreground-color);
-  transform: translateX(-50%);
-}
-
-/* Only on devices that really hover, so touch screens never show a stuck tooltip */
-@media (hover: hover) {
-  .vt-card-action:hover .vt-card-action__tooltip,
-  .vt-card-action:focus-visible .vt-card-action__tooltip {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(-50%, 0);
-  }
-}
+/* The tooltip is the shared .vt-tooltip (assets/theme.css) */
 
 @media (prefers-reduced-motion: reduce) {
-  .vt-card-action,
-  .vt-card-action__tooltip {
+  .vt-card-action {
     transition: none;
   }
 }

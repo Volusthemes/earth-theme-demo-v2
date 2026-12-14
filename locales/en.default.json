@@ -114,7 +114,51 @@
     "pagination_label": "Collections pagination",
     "empty": "No collections found.",
     "products_label": "Products",
-    "no_products": "No products found in this collection."
+    "no_products": "No products found in this collection.",
+    "sort_by": "Sort by",
+    "sort_apply": "Sort",
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "columns": {
+      "label": "Products per row",
+      "option": "{{ count }} per row",
+      "tooltip": "{{ count }} per row"
+    },
+    "empty_title": "This collection is empty",
+    "empty_text": "New pieces are on the way. In the meantime, explore everything we make.",
+    "continue_shopping": "Continue shopping",
+    "no_results_title": "No products match these filters",
+    "no_results_text": "Try removing a filter, or clear them all to see every product.",
+    "clear_filters": "Clear all filters",
+    "filters": {
+      "title": "Filters",
+      "title_with_sort": "Filter and sort",
+      "open": "Filters",
+      "open_with_sort": "Filter and sort",
+      "active_count": {
+        "one": "{{ count }} filter applied",
+        "other": "{{ count }} filters applied"
+      },
+      "view_results": {
+        "one": "View {{ count }} result",
+        "other": "View {{ count }} results"
+      },
+      "clear_all": "Clear all",
+      "remove": "Remove filter: {{ label }}",
+      "active_label": "Applied filters",
+      "in_stock_only": "In stock only",
+      "price_from": "From",
+      "price_to": "To",
+      "price_min": "Minimum price",
+      "price_max": "Maximum price",
+      "price_range": "{{ min }} – {{ max }}",
+      "highest_price": "The highest price is {{ price }}",
+      "apply": "Apply",
+      "loading": "Loading products",
+      "value_count": "{{ label }} ({{ count }})"
+    }
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
@@ -244,6 +288,12 @@
     },
     "menu": {
       "editor_notice": "Choose a menu with links to show it here."
+    },
+    "drawer": {
+      "close": "Close"
+    },
+    "collection_filters": {
+      "editor_notice": "Filters: add filters in the Search & Discovery app to show the Filters button."
     },
     "badge": {
       "editor_notice": "Badge: add text, or connect a metafield that has a value for this page."

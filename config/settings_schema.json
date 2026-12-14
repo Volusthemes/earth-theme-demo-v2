@@ -1221,7 +1221,7 @@
 				"step": 0.5,
 				"unit": "px",
 				"default": 1.5,
-				"visible_if": "{{ settings.link_hover_effect == 'underline' }}"				
+				"visible_if": "{{ settings.link_hover_effect == 'underline' }}"
 			}
 		]
 	},
@@ -1687,7 +1687,7 @@
 				"id": "button_icon_link_light",
 				"default": "#003225",
 				"label": "t:general.buttons.colors.link_light.icon.label"
-			},	
+			},
 			{
 				"type": "header",
 				"content": "t:general.buttons.hover_effect.header"
@@ -1705,9 +1705,9 @@
 						"label": "t:general.buttons.hover_effect.options.none"
 					}
 				],
-				"default": "standard",				
+				"default": "standard",
 				"label": "t:general.buttons.hover_effect.label"
-			}			
+			}
 		]
 	},
 	{
@@ -1716,7 +1716,7 @@
 			{
 				"type": "header",
 				"content": "Arrow primary"
-			},		
+			},
 			{
 				"type": "color",
 				"id": "arrows_primary_background",
@@ -1744,7 +1744,7 @@
 			{
 				"type": "header",
 				"content": "Arrow secondary"
-			},			
+			},
 			{
 				"type": "color",
 				"id": "arrows_secondary_background",
@@ -1772,7 +1772,7 @@
 			{
 				"type": "header",
 				"content": "Arrows size"
-			},			
+			},
 			{
 				"type": "range",
 				"id": "arrow_size_desktop",
@@ -1812,7 +1812,7 @@
 				"unit": "px",
 				"label": "Arrow corner radius",
 				"default": 50
-			},			
+			},
 			{
 				"type": "header",
 				"content": "Hover"
@@ -1830,7 +1830,7 @@
 						"label": "None"
 					}
 				],
-				"default": "standard",				
+				"default": "standard",
 				"label": "Arrows hover effect"
 			}
 		]
@@ -1970,6 +1970,48 @@
 		]
 	},
 	{
+		"name": "Drawers",
+		"settings": [
+			{
+				"type": "paragraph",
+				"content": "Applies to panels that open over the page: collection filters and Quick add."
+			},
+			{
+				"type": "select",
+				"id": "drawer_style",
+				"label": "Style",
+				"options": [
+					{
+						"value": "edge",
+						"label": "Full height"
+					},
+					{
+						"value": "floating",
+						"label": "Floating"
+					}
+				],
+				"default": "floating",
+				"info": "Floating: filters and Quick add rise into view and sit a little away from the edges of the screen."
+			},
+			{
+				"type": "select",
+				"id": "drawer_close_style",
+				"label": "Close button",
+				"options": [
+					{
+						"value": "text",
+						"label": "Text"
+					},
+					{
+						"value": "icon",
+						"label": "Icon"
+					}
+				],
+				"default": "text"
+			}
+		]
+	},
+	{
 		"name": "Product cards",
 		"settings": [
 			{
@@ -2075,7 +2117,7 @@
 				"type": "checkbox",
 				"id": "badge_show_best_seller",
 				"label": "Best seller",
-				"default": true				
+				"default": true
 			},
 			{
 				"type": "text",
@@ -2134,7 +2176,7 @@
 				"id": "badge_metafield_key",
 				"label": "Metafield key",
 				"visible_if": "{{ settings.badge_show_metaobject }}",
-				"info": "From Settings > Metafields and metaobjects > Products"				
+				"info": "From Settings > Metafields and metaobjects > Products"
 			},
 			{
 				"type": "text",
@@ -2344,7 +2386,7 @@
 				"default": false
 			},
 			{
-				"type": "checkbox",	
+				"type": "checkbox",
 				"id": "show_tags",
 				"label": "Tags",
 				"default": true
@@ -2648,5 +2690,5 @@
 				"label": "LinkedIn"
 			}
 		]
-	}	
-]  
+	}
+]

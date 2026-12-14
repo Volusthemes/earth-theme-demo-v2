@@ -82,11 +82,19 @@
                   {% endif %}
                 >
                 {%- if vt_is_color -%}
+                  {%- liquid
+                    # Shopify swatch (Color linked to a metafield): its image wins, then its color.
+                    # Otherwise the color name itself ("Sage green" → sagegreen, works for CSS names like "Brown").
+                    assign vt_swatch_color = value.swatch.color
+                    if vt_swatch_color == blank
+                      assign vt_swatch_color = value | handle | replace: '-', ''
+                    endif
+                  -%}
                   {%- comment -%} Swatch color from Shopify swatches, else the color name itself {%- endcomment -%}
                   <label
                     for="{{ vt_input_id }}"
                     class="vt-quick-add__swatch"
-                    style="--vt-swatch: {{ value.swatch.color | default: value | handle | replace: '-', '' }};{% if value.swatch.image %} --vt-swatch-image: url({{ value.swatch.image | image_url: width: 64 }});{% endif %}"
+                    style="--vt-swatch: {{ vt_swatch_color }};{% if value.swatch.image %} --vt-swatch-image: url({{ value.swatch.image | image_url: width: 64 }});{% endif %}"
                     title="{{ value | escape }}"
                   >
                     <span class="vt-quick-add__sr">{{ value | escape }}</span>

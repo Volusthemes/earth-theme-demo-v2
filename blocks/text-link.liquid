@@ -111,9 +111,17 @@
 
 {% stylesheet %}
   .vt-text-link {
+    max-width: 100%;
     gap: var(--vt-text-link-gap, 0.5em);
     color: inherit;
     text-decoration: none;
+  }
+
+  /* A long word with no break point (an email address, a URL) wraps in a narrow
+     column instead of running past it; ordinary text wraps as usual */
+  .vt-text-link .vt-link-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   /* Icons block inside: decorative, sized from its own settings */

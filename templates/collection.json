@@ -162,7 +162,14 @@
         "products-list": {
           "type": "_products-list",
           "static": true,
-          "settings": {}
+          "settings": {
+            "columns_desktop": "3",
+            "columns_mobile": "2",
+            "gap_desktop": 32,
+            "gap_mobile": 16,
+            "gap_vertical_desktop": 48,
+            "gap_vertical_mobile": 32
+          }
         }
       }
     }

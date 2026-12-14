@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Modal shell shared by Quick add and the Email signup popup (assets/modal.js).
+   Modal shell shared by Quick add, the Email signup popup and drawers
+   (assets/drawer.css), opened through assets/modal.js.
 
    <dialog class="vt-modal">            covers the viewport, transparent
      .vt-modal__sheet                    positions the box (+ round close on touch)
@@ -9,6 +10,10 @@
 
    Modifiers and variables:
    .vt-modal--center      centered box (default: bottom inline-end corner)
+   .vt-modal--floating    away from the screen edges by --vt-modal-inset, and
+                          rises into view (Theme settings > Drawers > Style;
+                          used by drawers and Quick add on desktop, not by
+                          the popup; Quick add stays a bottom sheet on phones)
    --vt-modal-width       box width
    --vt-modal-padding     box padding
    --vt-modal-close-inset distance of the square close button from the corner
@@ -224,6 +229,34 @@
   }
 }
 
+/* ---------- Floating ---------- */
+
+/* 15px from the screen edges around the box */
+.vt-modal--floating {
+  --vt-modal-inset: 0.9375rem;
+}
+
+.vt-modal--floating[open] {
+  padding: var(--vt-modal-inset);
+}
+
+.vt-modal--floating .vt-modal__sheet {
+  width: min(var(--vt-modal-width), 100%);
+}
+
+/* Rises a little and fades in over the backdrop, on every screen size */
+.vt-modal.vt-modal--floating[open] .vt-modal__sheet {
+  /* Ease-out cubic: visibly rises, then settles, without feeling slow */
+  animation: vt-modal-float-in 0.45s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+@keyframes vt-modal-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.98);
+  }
+}
+
 @media (forced-colors: active) {
   .vt-modal__panel,
   .vt-modal__cursor {
@@ -232,7 +265,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vt-modal[open] .vt-modal__sheet {
+  .vt-modal[open] .vt-modal__sheet,
+  .vt-modal.vt-modal--floating[open] .vt-modal__sheet {
     animation: none;
   }
 

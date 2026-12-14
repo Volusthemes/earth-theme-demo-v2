@@ -20,12 +20,22 @@ let fetchController;
 
 /* ---------- Styles: loaded on first use only ---------- */
 
+/**
+ * Versioned URL from the import map (layout/theme.liquid), so a theme update
+ * never gets a stale cached stylesheet; the plain asset URL as a fallback.
+ * @param {string} file
+ */
+function styleUrl(file) {
+  try {
+    return import.meta.resolve(`@theme/${file}`);
+  } catch {
+    return new URL(file, import.meta.url).href;
+  }
+}
+
 function ensureStyles() {
   // modal.css: the shared dialog shell; quick-add.css: the content
-  return Promise.all([
-    loadStylesheet(new URL('modal.css', import.meta.url).href),
-    loadStylesheet(new URL('quick-add.css', import.meta.url).href),
-  ]);
+  return Promise.all([loadStylesheet(styleUrl('modal.css')), loadStylesheet(styleUrl('quick-add.css'))]);
 }
 
 /* ---------- Screen reader announcements for card buttons ---------- */
@@ -61,6 +71,8 @@ function getDialog() {
 
   dialog = document.createElement('dialog');
   dialog.className = 'vt-modal vt-quick-add';
+  // Theme settings > Drawers > Style: Floating applies here too (class set in layout/theme.liquid)
+  if (document.body.classList.contains('vt-panels-floating')) dialog.classList.add('vt-modal--floating');
   dialog.setAttribute('aria-labelledby', 'vt-quick-add-title');
 
   const sheet = document.createElement('div');

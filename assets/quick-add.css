@@ -6,11 +6,14 @@
   gap: 1.5rem;
 }
 
+/* Room for the close square (modal.css): it sits --vt-modal-close-inset from the
+   box edge, the content starts --vt-modal-padding from it; plus a 0.75rem gap
+   so a long title never runs up against the button */
 .vt-quick-add__header {
   display: flex;
   align-items: center;
   gap: clamp(1rem, 0.6rem + 1.7vw, 2rem);
-  padding-inline-end: 2.75rem;
+  padding-inline-end: max(0px, var(--vt-modal-close-inset) + 2.75rem + 0.75rem - var(--vt-modal-padding));
 }
 
 .vt-quick-add__media {
@@ -118,7 +121,13 @@
   height: 2.25rem;
   border: 0.125rem solid currentColor;
   border-radius: 50%;
-  background: var(--vt-swatch-image, none) center / cover, var(--vt-swatch, transparent);
+  /* Separate properties: a color name that isn't a CSS color (e.g. "oatmeal")
+     only drops the color, and the image still shows. In one background
+     shorthand, the whole declaration would be dropped. */
+  background-color: var(--vt-swatch, transparent);
+  background-image: var(--vt-swatch-image, none);
+  background-position: center;
+  background-size: cover;
   cursor: pointer;
 }
 
@@ -182,4 +191,27 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Phones: a bottom sheet across the full width even when Theme settings >
+   Drawers > Style is Floating. A floating box would narrow the content until
+   the image, title and close button crowd each other. */
+@media screen and (max-width: 749px) {
+  .vt-quick-add.vt-modal--floating[open] {
+    padding: 0;
+  }
+
+  .vt-quick-add.vt-modal--floating .vt-modal__sheet {
+    width: 100%;
+  }
+
+  .vt-modal.vt-quick-add.vt-modal--floating[open] .vt-modal__sheet {
+    animation: vt-modal-sheet-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media screen and (max-width: 749px) and (prefers-reduced-motion: reduce) {
+  .vt-modal.vt-quick-add.vt-modal--floating[open] .vt-modal__sheet {
+    animation: none;
+  }
 }

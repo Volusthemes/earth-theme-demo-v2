@@ -49,11 +49,17 @@
     {% # Tabs row that swipes when it doesn't fit (products-tab-carousel, slideshow) %}
     <script src="{{ 'tabs-scroller.js' | asset_url }}" defer="defer"></script>
 
-    {% # Shared JS modules: import '@theme/modal' resolves to the versioned asset URL %}
+    {%- comment -%}
+      Shared JS modules: import '@theme/modal' resolves to the versioned asset URL.
+      The .css entries are never imported: scripts read their versioned URL with
+      import.meta.resolve(), so a theme update never serves a cached stylesheet.
+    {%- endcomment -%}
     <script type="importmap">
       {
         "imports": {
-          "@theme/modal": "{{ 'modal.js' | asset_url }}"
+          "@theme/modal": "{{ 'modal.js' | asset_url }}",
+          "@theme/modal.css": "{{ 'modal.css' | asset_url }}",
+          "@theme/quick-add.css": "{{ 'quick-add.css' | asset_url }}"
         }
       }
     </script>
@@ -64,7 +70,7 @@
     {{ content_for_header }}
   </head>  
 
-  <body class="template-{{ request.page_type | handleize }} vt-link-hover--{{ settings.link_hover_effect }}{% if settings.enable_image_hover_effects %} vt-image-hover{% endif %}">
+  <body class="template-{{ request.page_type | handleize }} vt-link-hover--{{ settings.link_hover_effect }}{% if settings.enable_image_hover_effects %} vt-image-hover{% endif %}{% if settings.drawer_style == 'floating' %} vt-panels-floating{% endif %}">
     <a class="skip-to-content-link visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
