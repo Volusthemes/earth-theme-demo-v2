@@ -1,0 +1,549 @@
+{%- comment -%}
+  Section: Collection slider
+  - A Swiper row of collection cards, no heading (the page above introduces it)
+  - The cards come from the Collections setting. On the collection template, connect
+    it to a collection metafield (list of collections) so every collection shows its
+    own related collections. The collection being viewed is left out.
+  - One static Collection card block styles every card (like the Collections page)
+  - Carousel settings follow Products tab carousel: cards per view on desktop, 2 or 3
+    on tablet, 1 or 2 on mobile, with the next card peeking in below 990px
+  - Slide style: Standard (inside the page) or Align with page (runs to the screen
+    edges, first and last cards on the page content; shared CSS in assets/theme.css)
+  - Hidden on the storefront when there are no collections to show
+{%- endcomment -%}
+
+{%- liquid
+  assign inner_classes = 'vt-section__inner'
+  if section.settings.make_section_page_width
+    assign inner_classes = inner_classes | append: ' vt-page-width'
+  endif
+
+  # Tablet: Large = 2, Compact = 3; mobile: Large = 1, Compact = 2
+  assign vt_per_view_tablet = 3
+  if section.settings.tablet_card_size == 'large'
+    assign vt_per_view_tablet = 2
+  endif
+  assign vt_per_view_mobile = 1
+  if section.settings.mobile_card_size == 'compact'
+    assign vt_per_view_mobile = 2
+  endif
+
+  # Collections to show: the list without the collection being viewed
+  assign vt_slider_collections = section.settings.collections
+  assign vt_slider_count = 0
+  for vt_item in vt_slider_collections
+    unless vt_item.id == collection.id
+      assign vt_slider_count = vt_slider_count | plus: 1
+    endunless
+  endfor
+-%}
+
+{%- if vt_slider_count > 0 or request.design_mode -%}
+  {%- comment -%} Reusable section CSS variables (padding, gap, colors) {%- endcomment -%}
+  {% render 'section-styles', section: section %}
+
+  <div
+    class="vt-section vt-collection-slider"
+    style="
+      --vt-collection-slider-gap: {% render 'fluid-clamp', min_px: section.settings.space_between_mobile, max_px: section.settings.space_between_desktop %};
+      --vt-collection-slider-desktop: {{ section.settings.slides_per_view_desktop }};
+      --vt-collection-slider-tablet: {{ vt_per_view_tablet }};
+      --vt-collection-slider-mobile: {{ vt_per_view_mobile }};
+    "
+    {{ section.shopify_attributes }}
+  >
+    <div class="{{ inner_classes }}">
+      {%- if vt_slider_count > 0 -%}
+        <div
+          class="swiper vt-collection-slider__swiper"
+          role="region"
+          aria-roledescription="{{ 'accessibility.column_layout.carousel_role_description' | t }}"
+          aria-label="{{ 'accessibility.collection_slider' | t }}"
+          data-swiper
+          data-swiper-auto
+          data-slide-children="true"
+          data-slides-auto="true"
+          data-slide-role="listitem"
+          data-slide-style="{{ section.settings.slide_style }}"
+          data-desktop-drag="false"
+          data-arrows-media=".vt-collection-card__media"
+        >
+          <ul class="swiper-wrapper vt-collection-slider__list" role="list">
+            {%- for vt_item in vt_slider_collections -%}
+              {%- if vt_item.id == collection.id -%}{%- continue -%}{%- endif -%}
+              {% content_for 'block', type: '_collection-card', id: 'collection-slider-card', closest.collection: vt_item %}
+            {%- endfor -%}
+          </ul>
+
+          {%- if section.settings.show_arrows and vt_slider_count > 1 -%}
+            {%- liquid
+              assign vt_arrow_class = 'vt-arrow vt-arrow--' | append: section.settings.arrows_style
+              if settings.arrows_hover_effect == 'standard'
+                assign vt_arrow_class = vt_arrow_class | append: ' vt-arrow--hover-standard'
+              endif
+              assign vt_arrow_class = vt_arrow_class | append: ' vt-swiper-btn'
+              if section.settings.arrows_on_hover
+                assign vt_arrow_class = vt_arrow_class | append: ' vt-swiper-btn--hover-only'
+              endif
+            -%}
+            <button
+              type="button"
+              class="{{ vt_arrow_class }} vt-swiper-btn--prev"
+              aria-label="{{ 'content.pagination.previous' | t }}"
+              data-swiper-prev
+            >
+              <span class="vt-arrow__icon vt-arrow__icon--previous" aria-hidden="true">{% render 'icons', icon: 'arrow-previous' %}</span>
+            </button>
+            <button
+              type="button"
+              class="{{ vt_arrow_class }} vt-swiper-btn--next"
+              aria-label="{{ 'content.pagination.next' | t }}"
+              data-swiper-next
+            >
+              <span class="vt-arrow__icon vt-arrow__icon--next" aria-hidden="true">{% render 'icons', icon: 'arrow-next' %}</span>
+            </button>
+          {%- endif -%}
+        </div>
+      {%- else -%}
+        {%- comment -%} Theme editor only: nothing to show yet {%- endcomment -%}
+        <p class="vt-paragraph-small m-0 opacity-70">{{ 'general.collection_slider.editor_notice' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* Collection slider: Swiper and arrows come from slider.js and theme.css (SLIDER
+     ARROWS, ALIGN WITH PAGE). --vt-carousel-bleed-*: how far the row runs past the
+     page content on each side; slider.js measures it exactly for Align with page.
+     Below 990px: the set number of cards plus a peek of the next one fill the space
+     from the page margin to the screen edge (the row swipes in from that edge).
+     Desktop: the set number of cards fill the page content exactly. */
+  .vt-collection-slider {
+    --vt-collection-slider-per-view: var(--vt-collection-slider-mobile, 2);
+    /* Part of the next card that shows, and the gaps in the space the cards fill */
+    --vt-collection-slider-peek: 0.1;
+    --vt-collection-slider-gaps: var(--vt-collection-slider-per-view);
+    /* 1: the cards stop at the page content on the right; 0: they run to the screen edge */
+    --vt-collection-slider-to-content: 0;
+  }
+
+  .vt-collection-slider__swiper {
+    --vt-carousel-bleed-start: var(--vt-section-padding-inline-start, 0px);
+    --vt-carousel-bleed-end: var(--vt-section-padding-inline-end, 0px);
+    position: relative;
+    /* Clip the sides only, so focus rings and slide-in animations aren't cut off */
+    overflow-x: clip;
+    overflow-y: visible;
+    /* No layout effect on a block box; slider.js reads it as the resolved px gap */
+    column-gap: var(--vt-collection-slider-gap);
+    width: auto;
+    margin-inline: calc(var(--vt-carousel-bleed-start) * -1) calc(var(--vt-carousel-bleed-end) * -1);
+  }
+
+  .vt-page-width > .vt-collection-slider__swiper {
+    --vt-carousel-bleed-start: var(--vt-page-padding, 0px);
+    --vt-carousel-bleed-end: var(--vt-page-padding, 0px);
+  }
+
+  .vt-collection-slider__list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Also beats the Align with page slide width in theme.css */
+  .vt-collection-slider .vt-collection-slider__swiper[data-swiper] > .swiper-wrapper > .vt-collection-card {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    height: auto;
+    max-width: none;
+    width: calc(
+      (100% - var(--vt-carousel-bleed-start) - var(--vt-carousel-bleed-end) * var(--vt-collection-slider-to-content) -
+        var(--vt-collection-slider-gap) * var(--vt-collection-slider-gaps)) /
+        (var(--vt-collection-slider-per-view) + var(--vt-collection-slider-peek))
+    );
+  }
+
+  /* Before Swiper starts: the first card already sits on the page margin, so nothing jumps */
+  .vt-collection-slider__swiper:not(.swiper-initialized) .swiper-wrapper {
+    gap: var(--vt-collection-slider-gap);
+    box-sizing: content-box;
+    padding-inline-start: var(--vt-carousel-bleed-start);
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 989px) {
+    .vt-collection-slider {
+      --vt-collection-slider-per-view: var(--vt-collection-slider-tablet, 3);
+      --vt-collection-slider-peek: 0.2;
+    }
+  }
+
+  @media screen and (max-width: 989px) {
+    /* Swipe only: no arrows on touch-sized screens */
+    .vt-collection-slider__swiper .vt-swiper-btn {
+      display: none;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    /* Desktop: the cards fill the content exactly; arrows move them */
+    .vt-collection-slider {
+      --vt-collection-slider-per-view: var(--vt-collection-slider-desktop, 4);
+      --vt-collection-slider-peek: 0;
+      --vt-collection-slider-gaps: calc(var(--vt-collection-slider-per-view) - 1);
+      --vt-collection-slider-to-content: 1;
+    }
+
+    /* Standard stays inside the content; Align with page bleeds (theme.css + slider.js) */
+    .vt-collection-slider__swiper:not([data-slide-style='page']) {
+      --vt-carousel-bleed-start: 0px;
+      --vt-carousel-bleed-end: 0px;
+      margin-inline: 0;
+    }
+
+    .vt-collection-slider .vt-swiper-btn {
+      --vt-swiper-btn-inset: 1.5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collection slider",
+  "tag": "section",
+  "class": "collection-slider-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collections"
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "Collections",
+      "limit": 12,
+      "info": "On the collection template, connect this to a collection metafield (list of collections) so each collection shows its own. The collection being viewed is left out. Hidden when empty."
+    },
+    {
+      "type": "header",
+      "content": "Collection item gap"
+    },
+    {
+      "type": "range",
+      "id": "space_between_desktop",
+      "label": "Gap (desktop)",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "space_between_mobile",
+      "label": "Gap (mobile)",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "range",
+      "id": "slides_per_view_desktop",
+      "label": "Slides per view (desktop)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "tablet_card_size",
+      "label": "Collection item (tablet)",
+      "options": [
+        {
+          "value": "large",
+          "label": "2"
+        },
+        {
+          "value": "compact",
+          "label": "3"
+        }
+      ],
+      "default": "compact"
+    },
+    {
+      "type": "select",
+      "id": "mobile_card_size",
+      "label": "Collection item (mobile)",
+      "options": [
+        {
+          "value": "large",
+          "label": "1"
+        },
+        {
+          "value": "compact",
+          "label": "2"
+        }
+      ],
+      "default": "compact",
+      "info": "On tablet and mobile, part of the next collection shows so customers know they can swipe."
+    },
+    {
+      "type": "select",
+      "id": "slide_style",
+      "label": "Slide style",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "page",
+          "label": "Align with page"
+        }
+      ],
+      "default": "page",
+      "info": "Align with page: on desktop the row runs to the screen edges, with the first collection in line with the heading."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true,
+      "info": "Arrows show from 990px wide when there are more collections than fit. Smaller screens swipe."
+    },
+    {
+      "type": "select",
+      "id": "arrows_style",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ],
+      "default": "primary",
+      "label": "Arrows style",
+      "visible_if": "{{ section.settings.show_arrows }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "arrows_on_hover",
+      "label": "Show arrows only on hover",
+      "default": false,
+      "visible_if": "{{ section.settings.show_arrows }}"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "gradient",
+          "label": "Gradient"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Leave empty to use the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'solid' }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Leave empty to use colors from the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'gradient' }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "color",
+      "id": "paragraph_color",
+      "label": "Paragraph",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 60,
+      "label": "Top (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 60,
+      "label": "Bottom (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Left (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Right (desktop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_mobile_padding",
+      "default": true,
+      "label": "Custom for mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "label": "Top (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "label": "Bottom (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Left (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Right (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "make_section_page_width",
+      "default": true,
+      "label": "Apply max width"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection slider",
+      "category": "Collection",
+      "blocks": [
+        {
+          "type": "_collection-card",
+          "id": "collection-slider-card",
+          "static": true,
+          "settings": {
+            "collection": "{{ closest.collection }}",
+            "layout": "below",
+            "alignment": "justify-items-start",
+            "aspect_ratio_desktop": "photo",
+            "aspect_ratio_mobile": "photo",
+            "gap_desktop": 8,
+            "gap_mobile": 6,
+            "animation_type": "none",
+            "enable_hover": true
+          },
+          "blocks": [
+            {
+              "type": "_collection-card-content",
+              "settings": {
+                "gap_desktop": 8,
+                "gap_mobile": 6,
+                "width": "fill"
+              },
+              "blocks": [
+                {
+                  "type": "_collection-title",
+                  "settings": {
+                    "heading": "Collection title",
+                    "heading_size": "vt-heading-h5",
+                    "heading_alignment": "text-inherit",
+                    "heading_tag": "h3",
+                    "heading_width": "fill",
+                    "show_index": false,
+                    "show_product_count": true,
+                    "product_count_style": "below",
+                    "product_count_size": "vt-paragraph-medium",
+                    "link_title": true,
+                    "gap": 12,
+                    "gap_mobile": 8,
+                    "animation_type": "none"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

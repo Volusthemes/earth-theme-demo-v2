@@ -6,6 +6,10 @@
   slidesPerView 'auto'), for carousels whose slide width is a share of the page
   rather than of the carousel (e.g. a carousel that runs to the screen edge).
   data-swiper-block-select: the theme editor shows a slide when its block is selected.
+  data-slide-role="listitem": slides are <li> in a <ul class="swiper-wrapper">; keeps
+  their list role instead of Swiper's default "group".
+  data-arrows-media="<selector>": arrows sit at the middle of that element in the first
+  slide (for example the image of a card with text below it) instead of the carousel's middle.
   data-slide-style="page" (Align with page, desktop): the carousel runs to both screen
   edges while its first and last slides line up with the page content around it.
   Slide widths come from CSS (assets/theme.css, ALIGN WITH PAGE).
@@ -133,8 +137,16 @@
     };
     applyPageBleed();
 
-    // Arrows follow the same offset (CSS reads --vt-swiper-offset)
-    const setArrowOffset = () => container.style.setProperty('--vt-swiper-offset', `${getOffset()}px`);
+    // Arrows follow the same offset (CSS reads --vt-swiper-offset), and with
+    // data-arrows-media the middle of the slide's image (CSS reads --vt-swiper-btn-top)
+    const setArrowOffset = () => {
+      container.style.setProperty('--vt-swiper-offset', `${getOffset()}px`);
+      const media = data.arrowsMedia && container.querySelector(data.arrowsMedia);
+      if (!media) return;
+      const box = media.getBoundingClientRect();
+      const top = box.top - container.getBoundingClientRect().top + box.height / 2;
+      container.style.setProperty('--vt-swiper-btn-top', `${top}px`);
+    };
 
     const prevBtn = container.querySelector('[data-swiper-prev]');
     const nextBtn = container.querySelector('[data-swiper-next]');
@@ -169,6 +181,8 @@
       a11y: {
         prevSlideMessage: prevBtn?.getAttribute('aria-label') || '',
         nextSlideMessage: nextBtn?.getAttribute('aria-label') || '',
+        // Slides that are list items keep that role, so the list stays a list
+        slideRole: data.slideRole || 'group',
       },
       on: {
         beforeResize(s) {

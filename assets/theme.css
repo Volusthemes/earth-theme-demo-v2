@@ -919,7 +919,8 @@ body {
 .vt-swiper-btn {
   --vt-swiper-btn-inset: 1rem;
   position: absolute;
-  top: 50%;
+  /* slider.js sets --vt-swiper-btn-top for carousels with data-arrows-media */
+  top: var(--vt-swiper-btn-top, 50%);
   transform: translateY(-50%);
   z-index: 10;  
 }

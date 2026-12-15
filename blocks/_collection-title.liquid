@@ -29,6 +29,23 @@
     assign vt_product_count = closest.collection.products_count
   endif
 
+  # Beside the title (small number) or below it (a line such as "12 items")
+  assign vt_count_inline = false
+  assign vt_count_below = false
+  if vt_show_product_count and vt_product_count > 0
+    if block.settings.product_count_style == 'below'
+      assign vt_count_below = true
+    else
+      assign vt_count_inline = true
+    endif
+  endif
+
+  # Link to collection: only inside a collection card that has a collection
+  assign vt_link_url = blank
+  if block.settings.link_title and closest.collection != blank
+    assign vt_link_url = closest.collection.url
+  endif
+
   # Shared size class for both index and product count
   assign vt_meta_size = block.settings.product_count_size | default: 'vt-paragraph-medium'
 -%}
@@ -101,7 +118,7 @@
     | append: block.settings.heading_width
   -%}
 
-  <div id="vt-heading-{{ block.id }}"
+  <div
     class="{{ vt_wrapper_class }} flex"
     style="
       --vt-heading-gap-mobile: {% render 'fluid-clamp', min_px: block.settings.gap_mobile, max_px: block.settings.gap_mobile %};
@@ -115,50 +132,25 @@
       <span class="vt-heading__index {{ vt_meta_size }}" aria-hidden="true"></span>
     {%- endif -%}
 
-    {%- case heading_tag -%}
-      {%- when 'h1' -%}
-        <h1 class="{{ heading_class }} flex items-start"{% if vt_style != '' %}style="{{ vt_style | strip }}"{% endif %}>
-          {{ vt_heading_text }}
-          {%- if vt_show_product_count and vt_product_count > 0 -%}            
-            <span class="vt-heading__product-count {{ vt_meta_size }}" aria-label="{{ 'accessibility.items_with_count' | t: count: vt_product_count }}">{{ vt_product_count }}</span>
-          {%- endif -%}
-        </h1>
-      {%- when 'h2' -%}
-        <h2 class="{{ heading_class }} flex items-start"{% if vt_style != '' %}style="{{ vt_style | strip }}"{% endif %}>
-          {{ vt_heading_text }}
-          {%- if vt_show_product_count and vt_product_count > 0 -%}
-            <span class="vt-heading__product-count {{ vt_meta_size }}" aria-label="{{ 'accessibility.items_with_count' | t: count: vt_product_count }}">{{ vt_product_count }}</span>
-          {%- endif -%}
-        </h2>
-      {%- when 'h3' -%}
-        <h3 class="{{ heading_class }} flex items-start"{% if vt_style != '' %}style="{{ vt_style | strip }}"{% endif %}>
-          {{ vt_heading_text }}
-          {%- if vt_show_product_count and vt_product_count > 0 -%}
-            <span class="vt-heading__product-count {{ vt_meta_size }}" aria-label="{{ 'accessibility.items_with_count' | t: count: vt_product_count }}">{{ vt_product_count }}</span>
-          {%- endif -%}
-        </h3>
-      {%- when 'h4' -%}
-        <h4 class="{{ heading_class }} flex items-start"{% if vt_style != '' %}style="{{ vt_style | strip }}"{% endif %}>
-          {{ vt_heading_text }}
-          {%- if vt_show_product_count and vt_product_count > 0 -%}
-            <span class="vt-heading__product-count {{ vt_meta_size }}" aria-label="{{ 'accessibility.items_with_count' | t: count: vt_product_count }}">{{ vt_product_count }}</span>
-          {%- endif -%}
-        </h4>
-      {%- when 'h5' -%}
-        <h5 class="{{ heading_class }} flex items-start"{% if vt_style != '' %}style="{{ vt_style | strip }}"{% endif %}>
-          {{ vt_heading_text }}
-          {%- if vt_show_product_count and vt_product_count > 0 -%}
-            <span class="vt-heading__product-count {{ vt_meta_size }}" aria-label="{{ 'accessibility.items_with_count' | t: count: vt_product_count }}">{{ vt_product_count }}</span>
-          {%- endif -%}
-        </h5>
-      {%- when 'h6' -%}
-        <h6 class="{{ heading_class }} flex items-start"{% if vt_style != '' %}style="{{ vt_style | strip }}"{% endif %}>
-          {{ vt_heading_text }}
-          {%- if vt_show_product_count and vt_product_count > 0 -%}
-            <span class="vt-heading__product-count {{ vt_meta_size }}" aria-label="{{ 'accessibility.items_with_count' | t: count: vt_product_count }}">{{ vt_product_count }}</span>
-          {%- endif -%}
-        </h6>
-    {%- endcase -%}
+    {%- comment -%}
+      Count beside the title: a small number inside the heading (screen readers hear "12 items").
+      Count below the title: a line of text under the heading, outside it.
+      Link to collection: the title links to the collection, and its ::after covers the
+      whole card (assets/collection-card.css), so the card is one link named by the title.
+    {%- endcomment -%}
+    <{{ heading_tag }} class="{{ heading_class }} flex items-start"{% if vt_style != '' %} style="{{ vt_style | strip }}"{% endif %}>
+      {%- if vt_link_url != blank -%}
+        <a href="{{ vt_link_url }}" class="vt-collection-card__link">{{ vt_heading_text }}</a>
+      {%- else -%}
+        {{ vt_heading_text }}
+      {%- endif -%}
+      {%- if vt_count_inline -%}
+        <span class="vt-heading__product-count {{ vt_meta_size }}" aria-label="{{ 'accessibility.items_with_count' | t: count: vt_product_count }}">{{ vt_product_count }}</span>
+      {%- endif -%}
+    </{{ heading_tag }}>
+    {%- if vt_count_below -%}
+      <p class="vt-collection-card__count vt-paragraph {{ vt_meta_size }} m-0 {{ vt_anim_classes }}"{% if vt_style != '' %} style="{{ vt_style | strip }}"{% endif %}>{{ 'collections.items_count' | t: count: vt_product_count }}</p>
+    {%- endif -%}
   </div>
 {%- endif -%}
 
@@ -186,6 +178,25 @@
       "id": "show_product_count",
       "label": "Show product count",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "product_count_style",
+      "label": "Product count position",
+      "options": [
+        { "value": "inline", "label": "Beside the title" },
+        { "value": "below", "label": "Below the title" }
+      ],
+      "default": "inline",
+      "info": "Below the title shows it as text, for example \"12 items\".",
+      "visible_if": "{{ block.settings.show_product_count }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "link_title",
+      "label": "Link to collection",
+      "default": false,
+      "info": "Makes the whole card a link. Use it when the card has no button."
     },
     {
       "type": "header",

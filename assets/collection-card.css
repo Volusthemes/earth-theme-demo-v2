@@ -182,6 +182,96 @@
   }
 }
 
+/* -------------------------------------------------------------------
+   Layout: Text below image
+   The image keeps the card's aspect ratio; the text sits under it on the
+   section background and follows the section colors.
+------------------------------------------------------------------- */
+.vt-collection-card__item--below {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  color: var(--vt-section-color, var(--vt-foreground-color));
+}
+
+@media (min-width: 768px) {
+  .vt-collection-list--justified .vt-collection-card .vt-collection-card__item--below,
+  .vt-collection-card__item--below {
+    aspect-ratio: auto;
+  }
+}
+
+.vt-collection-card__item--below .vt-collection-card__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--vt-card-ratio-mobile, 3 / 2);
+}
+
+@media (min-width: 768px) {
+  .vt-collection-card__item--below .vt-collection-card__media {
+    aspect-ratio: var(--vt-card-ratio, 3 / 2);
+  }
+}
+
+.vt-collection-card__item--below .vt-collection-card__content {
+  /* Static, so a title link's ::after covers the whole card, image included */
+  position: static;
+  height: auto;
+  padding: 1rem 0 0;
+}
+
+@media (min-width: 768px) {
+  .vt-collection-card__item--below .vt-collection-card__content {
+    padding-block-start: 1.25rem;
+  }
+}
+
+.vt-collection-card__item--below .vt-paragraph {
+  color: var(--vt-section-paragraph-color, var(--vt-color-primary));
+}
+
+/* -------------------------------------------------------------------
+   Whole-card link (Collection title > Link to collection)
+   The title is the link and names it; ::after stretches it over the card.
+------------------------------------------------------------------- */
+.vt-collection-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vt-collection-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* The heading wrapper contains its layout (theme.css), which would keep ::after
+   inside the title; let the link reach the card instead */
+.vt-collection-card .vt-heading-wrapper:has(.vt-collection-card__link) {
+  contain: style;
+}
+
+/* Focus ring around the card rather than the title text. Text on image: drawn
+   inside the card (the list item clips anything outside it). Text below image:
+   the image clips its own zoom, so the list item can show a ring around the card. */
+.vt-collection-card__link:focus-visible {
+  outline: none;
+}
+
+.vt-collection-card__item:has(.vt-collection-card__link:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.vt-collection-card:has(> .vt-collection-card__item--below) {
+  overflow: visible;
+}
+
+.vt-collection-card__item--below:has(.vt-collection-card__link:focus-visible) {
+  outline-offset: 0.25rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vt-collection-card__item,
   .vt-collection-card__item--hover .vt-collection-card__image {

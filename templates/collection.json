@@ -155,6 +155,182 @@
         "image_width": 40
       }
     },
+    "related-collections": {
+      "type": "collection-slider",
+      "blocks": {
+        "collection-slider-card": {
+          "type": "_collection-card",
+          "static": true,
+          "settings": {
+            "collection": "{{ closest.collection }}",
+            "layout": "below",
+            "alignment": "justify-items-start",
+            "aspect_ratio_desktop": "photo",
+            "aspect_ratio_mobile": "photo",
+            "gap_desktop": 8,
+            "gap_mobile": 6,
+            "animation_type": "none",
+            "enable_hover": true
+          },
+          "blocks": {
+            "content": {
+              "type": "_collection-card-content",
+              "settings": {
+                "gap_desktop": 8,
+                "gap_mobile": 6,
+                "width": "fill"
+              },
+              "blocks": {
+                "title": {
+                  "type": "_collection-title",
+                  "settings": {
+                    "heading": "Collection title",
+                    "heading_size": "vt-heading-h5",
+                    "heading_alignment": "text-inherit",
+                    "heading_tag": "h3",
+                    "heading_width": "fill",
+                    "show_index": false,
+                    "show_product_count": true,
+                    "product_count_style": "below",
+                    "product_count_size": "vt-paragraph-medium",
+                    "link_title": true,
+                    "gap": 12,
+                    "gap_mobile": 8,
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "title"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "settings": {
+        "collections": [],
+        "space_between_desktop": 30,
+        "space_between_mobile": 16,
+        "slides_per_view_desktop": 4,
+        "tablet_card_size": "compact",
+        "mobile_card_size": "compact",
+        "slide_style": "page",
+        "show_arrows": true,
+        "arrows_style": "primary",
+        "arrows_on_hover": false,
+        "background_style": "solid",
+        "padding_top_desktop": 20,
+        "padding_bottom_desktop": 60,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 8,
+        "padding_bottom_mobile": 40,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      }
+    },
+    "trust-bar": {
+      "type": "scrolling-content",
+      "settings": {
+        "background_style": "solid",
+        "background_color": "{{ settings.color_palette.primary }}",
+        "heading_color": "{{ settings.color_palette.background }}",
+        "border": "none",
+        "border_width": 1,
+        "padding_top_desktop": 20,
+        "padding_bottom_desktop": 20,
+        "padding_left_desktop": 0,
+        "padding_right_desktop": 0,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 14,
+        "padding_bottom_mobile": 14,
+        "padding_left_mobile": 0,
+        "padding_right_mobile": 0,
+        "make_section_page_width": false
+      },
+      "blocks": {
+        "scrolling-content": {
+          "type": "scrolling-content",
+          "static": true,
+          "settings": {
+            "direction": "left",
+            "speed_desktop": 40,
+            "speed_mobile": 30,
+            "pause_on_hover": true,
+            "gap_desktop": 40,
+            "gap_mobile": 24,
+            "separator": "dot",
+            "separator_icon": "flower",
+            "separator_size_desktop": 8,
+            "separator_size_mobile": 8,
+            "separator_color": "{{ settings.color_palette.secondary }}",
+            "image_height_desktop": 48,
+            "image_height_mobile": 32
+          },
+          "blocks": {
+            "trust_1": {
+              "type": "heading",
+              "settings": {
+                "heading": "Certified organic fibers",
+                "heading_size": "vt-heading-h6",
+                "heading_tag": "p",
+                "uppercase": true,
+                "heading_alignment": "text-inherit",
+                "heading_width": "fit",
+                "animation_type": "none"
+              }
+            },
+            "trust_2": {
+              "type": "heading",
+              "settings": {
+                "heading": "Plastic-free packaging",
+                "heading_size": "vt-heading-h6",
+                "heading_tag": "p",
+                "uppercase": true,
+                "heading_alignment": "text-inherit",
+                "heading_width": "fit",
+                "animation_type": "none"
+              }
+            },
+            "trust_3": {
+              "type": "heading",
+              "settings": {
+                "heading": "Carbon-neutral delivery",
+                "heading_size": "vt-heading-h6",
+                "heading_tag": "p",
+                "uppercase": true,
+                "heading_alignment": "text-inherit",
+                "heading_width": "fit",
+                "animation_type": "none"
+              }
+            },
+            "trust_4": {
+              "type": "heading",
+              "settings": {
+                "heading": "Fair wages for every maker",
+                "heading_size": "vt-heading-h6",
+                "heading_tag": "p",
+                "uppercase": true,
+                "heading_alignment": "text-inherit",
+                "heading_width": "fit",
+                "animation_type": "none"
+              }
+            }
+          },
+          "block_order": [
+            "trust_1",
+            "trust_2",
+            "trust_3",
+            "trust_4"
+          ]
+        }
+      }
+    },
     "main": {
       "type": "collection",
       "settings": {},
@@ -176,6 +352,8 @@
   },
   "order": [
     "header",
+    "related-collections",
+    "trust-bar",
     "main"
   ]
 }

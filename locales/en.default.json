@@ -21,6 +21,7 @@
     "collection_aria_label": "Collection gallery",
     "view_collection": "View collection",
     "items_with_count": "{{ count }} items",
+    "collection_slider": "Related collections",
     "slideshow_tabs": "Choose a slide",
     "slideshow_slide": "Slide {{ number }}",
     "pause_slideshow": "Pause slideshow",
@@ -113,6 +114,10 @@
     "title": "Collections",
     "pagination_label": "Collections pagination",
     "empty": "No collections found.",
+    "items_count": {
+      "one": "{{ count }} item",
+      "other": "{{ count }} items"
+    },
     "products_label": "Products",
     "no_products": "No products found in this collection.",
     "sort_by": "Sort by",
@@ -291,6 +296,9 @@
     },
     "drawer": {
       "close": "Close"
+    },
+    "collection_slider": {
+      "editor_notice": "Collection slider: choose collections, or connect a collection metafield (list of collections). Hidden on the storefront when empty."
     },
     "collection_filters": {
       "editor_notice": "Filters: add filters in the Search & Discovery app to show the Filters button."
