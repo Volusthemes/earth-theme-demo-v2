@@ -9,6 +9,9 @@
  */ 
 {
   "accessibility": {
+    "comparison_yes": "Yes",
+    "comparison_no": "No",
+    "comparison_table": "Comparison of {{ first }} and {{ second }}",
     "announcement_bar": "Announcements",
     "previous_announcement": "Previous announcement",
     "next_announcement": "Next announcement",

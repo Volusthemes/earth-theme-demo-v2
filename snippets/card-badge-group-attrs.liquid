@@ -45,6 +45,4 @@
   assign vt_gap_d = gap_desktop | default: 8
   assign vt_gap_m = gap_mobile | default: 6
 -%}
-class="{{ vt_classes }}" style="--vt-badge-group-gap: {% render 'fluid-clamp', min_px: vt_gap_m, max_px: vt_gap_d %}; --vt-badge-group-inset: {% render 'fluid-clamp', min_px: 12, max_px: 24 %}; --vt-badge-group-max: {% render 'fluid-clamp', min_px: max_width, max_px: max_width %};"
-
-
+class="{{ vt_classes }}" style="--vt-badge-group-gap: {% render 'fluid-clamp', min_px: vt_gap_m, max_px: vt_gap_d %}; --vt-badge-group-max: {% render 'fluid-clamp', min_px: max_width, max_px: max_width %};"

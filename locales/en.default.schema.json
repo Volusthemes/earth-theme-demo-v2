@@ -1344,6 +1344,18 @@
 					},
 					"options__48": {
 						"label": "Clock"
+					},
+					"options__49": {
+						"label": "Organic certificate"
+					},
+					"options__50": {
+						"label": "Plastic-free package"
+					},
+					"options__51": {
+						"label": "Delivery truck"
+					},
+					"options__52": {
+						"label": "Garment take-back"
 					}
 				},
 				"icon_size_desktop": {

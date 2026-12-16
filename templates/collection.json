@@ -223,12 +223,12 @@
         "gap_mobile": 24,
         "background_style": "solid",
         "padding_top_desktop": 50,
-        "padding_bottom_desktop": 40,
+        "padding_bottom_desktop": 60,
         "padding_left_desktop": 34,
         "padding_right_desktop": 34,
         "enable_custom_mobile_padding": true,
         "padding_top_mobile": 24,
-        "padding_bottom_mobile": 24,
+        "padding_bottom_mobile": 40,
         "padding_left_mobile": 20,
         "padding_right_mobile": 20,
         "make_section_page_width": true
@@ -301,12 +301,12 @@
         "arrows_style": "primary",
         "arrows_on_hover": false,
         "background_style": "solid",
-        "padding_top_desktop": 20,
+        "padding_top_desktop": 0,
         "padding_bottom_desktop": 60,
         "padding_left_desktop": 34,
         "padding_right_desktop": 34,
         "enable_custom_mobile_padding": true,
-        "padding_top_mobile": 8,
+        "padding_top_mobile": 0,
         "padding_bottom_mobile": 40,
         "padding_left_mobile": 20,
         "padding_right_mobile": 20,
@@ -317,12 +317,15 @@
       "type": "scrolling-content",
       "settings": {
         "background_style": "solid",
-        "background_color": "{{ settings.color_palette.primary }}",
-        "heading_color": "{{ settings.color_palette.background }}",
-        "border": "none",
+        "background_color": "{{ settings.color_palette.background }}",
+        "heading_color": "{{ settings.color_palette.foreground }}",
+        "paragraph_color": "{{ settings.color_palette.primary }}",
+        "border": "both",
+        "border_color": "{{ settings.color_palette.foreground }}",
         "border_width": 1,
-        "padding_top_desktop": 20,
-        "padding_bottom_desktop": 20,
+        "border_opacity": 15,
+        "padding_top_desktop": 18,
+        "padding_bottom_desktop": 18,
         "padding_left_desktop": 0,
         "padding_right_desktop": 0,
         "enable_custom_mobile_padding": true,
@@ -330,75 +333,197 @@
         "padding_bottom_mobile": 14,
         "padding_left_mobile": 0,
         "padding_right_mobile": 0,
-        "make_section_page_width": false
+        "make_section_page_width": true
       },
       "blocks": {
         "scrolling-content": {
           "type": "scrolling-content",
           "static": true,
           "settings": {
+            "movement": "overflow",
             "direction": "left",
             "speed_desktop": 40,
             "speed_mobile": 30,
             "pause_on_hover": true,
-            "gap_desktop": 40,
+            "gap_desktop": 24,
             "gap_mobile": 24,
             "separator": "dot",
             "separator_icon": "flower",
-            "separator_size_desktop": 8,
-            "separator_size_mobile": 8,
-            "separator_color": "{{ settings.color_palette.secondary }}",
+            "separator_size_desktop": 16,
+            "separator_size_mobile": 16,
+            "separator_color": "{{ settings.color_palette.primary }}",
             "image_height_desktop": 48,
-            "image_height_mobile": 32
+            "image_height_mobile": 32,
+            "separator_opacity": 20
           },
           "blocks": {
             "trust_1": {
-              "type": "heading",
+              "type": "stack",
+              "name": "Certified organic fibers",
               "settings": {
-                "heading": "Certified organic fibers",
-                "heading_size": "vt-heading-h6",
-                "heading_tag": "p",
-                "uppercase": true,
-                "heading_alignment": "text-inherit",
-                "heading_width": "fit",
-                "animation_type": "none"
-              }
+                "layout_direction_desktop": "vt-stack--horizontal",
+                "layout_direction_tablet": "vt-stack--horizontal",
+                "layout_direction_mobile": "vt-stack--horizontal",
+                "alignment": "flex-start",
+                "position": "center",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 14,
+                "gap_mobile": 8,
+                "enable_padding": false
+              },
+              "blocks": {
+                "icon": {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "organic-fibers",
+                    "color_style": "text",
+                    "icon_size_desktop": 28,
+                    "icon_size_mobile": 20,
+                    "animation_type": "none"
+                  }
+                },
+                "text": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Certified organic fibers</p>",
+                    "paragraph_size": "vt-paragraph-small",
+                    "uppercase": true,
+                    "paragraph_width": "max-content",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "icon",
+                "text"
+              ]
             },
             "trust_2": {
-              "type": "heading",
+              "type": "stack",
+              "name": "100% plastic-free wraps",
               "settings": {
-                "heading": "Plastic-free packaging",
-                "heading_size": "vt-heading-h6",
-                "heading_tag": "p",
-                "uppercase": true,
-                "heading_alignment": "text-inherit",
-                "heading_width": "fit",
-                "animation_type": "none"
-              }
+                "layout_direction_desktop": "vt-stack--horizontal",
+                "layout_direction_tablet": "vt-stack--horizontal",
+                "layout_direction_mobile": "vt-stack--horizontal",
+                "alignment": "flex-start",
+                "position": "center",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 14,
+                "gap_mobile": 8,
+                "enable_padding": false
+              },
+              "blocks": {
+                "icon": {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "plastic-wraps",
+                    "color_style": "text",
+                    "icon_size_desktop": 24,
+                    "icon_size_mobile": 16,
+                    "animation_type": "none"
+                  }
+                },
+                "text": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>100% plastic-free wraps</p>",
+                    "paragraph_size": "vt-paragraph-small",
+                    "uppercase": true,
+                    "paragraph_width": "max-content",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "icon",
+                "text"
+              ]
             },
             "trust_3": {
-              "type": "heading",
+              "type": "stack",
+              "name": "Carbon-neutral transit",
               "settings": {
-                "heading": "Carbon-neutral delivery",
-                "heading_size": "vt-heading-h6",
-                "heading_tag": "p",
-                "uppercase": true,
-                "heading_alignment": "text-inherit",
-                "heading_width": "fit",
-                "animation_type": "none"
-              }
+                "layout_direction_desktop": "vt-stack--horizontal",
+                "layout_direction_tablet": "vt-stack--horizontal",
+                "layout_direction_mobile": "vt-stack--horizontal",
+                "alignment": "flex-start",
+                "position": "center",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 14,
+                "gap_mobile": 8,
+                "enable_padding": false
+              },
+              "blocks": {
+                "icon": {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "transit",
+                    "color_style": "text",
+                    "icon_size_desktop": 24,
+                    "icon_size_mobile": 16,
+                    "animation_type": "none"
+                  }
+                },
+                "text": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Carbon-neutral transit</p>",
+                    "paragraph_size": "vt-paragraph-small",
+                    "uppercase": true,
+                    "paragraph_width": "max-content",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "icon",
+                "text"
+              ]
             },
             "trust_4": {
-              "type": "heading",
+              "type": "stack",
+              "name": "Free circular take-back",
               "settings": {
-                "heading": "Fair wages for every maker",
-                "heading_size": "vt-heading-h6",
-                "heading_tag": "p",
-                "uppercase": true,
-                "heading_alignment": "text-inherit",
-                "heading_width": "fit",
-                "animation_type": "none"
-              }
+                "layout_direction_desktop": "vt-stack--horizontal",
+                "layout_direction_tablet": "vt-stack--horizontal",
+                "layout_direction_mobile": "vt-stack--horizontal",
+                "alignment": "flex-start",
+                "position": "center",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 14,
+                "gap_mobile": 8,
+                "enable_padding": false
+              },
+              "blocks": {
+                "icon": {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "take-back",
+                    "color_style": "text",
+                    "icon_size_desktop": 24,
+                    "icon_size_mobile": 16,
+                    "animation_type": "none"
+                  }
+                },
+                "text": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Free circular take-back</p>",
+                    "paragraph_size": "vt-paragraph-small",
+                    "uppercase": true,
+                    "paragraph_width": "max-content",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "icon",
+                "text"
+              ]
             }
           },
           "block_order": [
@@ -427,12 +552,522 @@
           }
         }
       }
+    },
+    "material-story": {
+      "type": "custom-section",
+      "name": "Material story",
+      "settings": {
+        "gap": 0,
+        "gap_mobile": 0,
+        "background_style": "gradient",
+        "background_gradient": "radial-gradient(30% 45% at 92% 10%, rgba(113, 204, 59, 0.35) 0%, rgba(113, 204, 59, 0) 100%), radial-gradient(28% 45% at 25% 92%, rgba(113, 204, 59, 0.35) 0%, rgba(113, 204, 59, 0) 100%), linear-gradient(180deg, #EAE060 0%, #EAE060 100%)",
+        "heading_color": "{{ settings.color_palette.foreground }}",
+        "paragraph_color": "{{ settings.color_palette.primary }}",
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      },
+      "blocks": {
+        "columns": {
+          "type": "column-layout",
+          "name": "Columns",
+          "settings": {
+            "desktop_column_count": 2,
+            "tablet_column_count": 2,
+            "mobile_column_count": 1,
+            "desktop_column_1_width": "lg:w-1/2|50",
+            "desktop_column_2_width": "lg:w-1/2|50",
+            "tablet_column_1_width": "md:w-1/2|50",
+            "tablet_column_2_width": "md:w-1/2|50",
+            "mobile_column_1_width": "w-full|100",
+            "swipe_columns_mobile": false,
+            "desktop_gap_x": "lg:gap-x-8",
+            "desktop_gap_y": "lg:gap-y-8",
+            "tablet_gap_x": "md:gap-x-8",
+            "tablet_gap_y": "md:gap-y-8",
+            "mobile_gap_x": "gap-x-4",
+            "mobile_gap_y": "gap-y-10",
+            "vertical_alignment": "center",
+            "alignment": "stretch"
+          },
+          "blocks": {
+            "text": {
+              "type": "stack",
+              "name": "Text",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "height": "fit",
+                "gap_desktop": 28,
+                "gap_mobile": 24,
+                "enable_padding": false
+              },
+              "blocks": {
+                "intro": {
+                  "type": "stack",
+                  "name": "Intro",
+                  "settings": {
+                    "layout_direction_desktop": "vt-stack--vertical",
+                    "layout_direction_tablet": "vt-stack--vertical",
+                    "layout_direction_mobile": "vt-stack--vertical",
+                    "alignment": "flex-start",
+                    "position": "flex-start",
+                    "position_type": "default",
+                    "wrap_content": "nowrap",
+                    "width": "fill",
+                    "height": "fit",
+                    "gap_desktop": 16,
+                    "gap_mobile": 10,
+                    "enable_padding": false
+                  },
+                  "blocks": {
+                    "label": {
+                      "type": "stack",
+                      "name": "Label",
+                      "settings": {
+                        "layout_direction_desktop": "vt-stack--horizontal",
+                        "layout_direction_tablet": "vt-stack--horizontal",
+                        "layout_direction_mobile": "vt-stack--horizontal",
+                        "alignment": "flex-start",
+                        "position": "center",
+                        "position_type": "default",
+                        "wrap_content": "nowrap",
+                        "width": "fit",
+                        "height": "fit",
+                        "gap_desktop": 8,
+                        "gap_mobile": 8,
+                        "enable_padding": false
+                      },
+                      "blocks": {
+                        "icon": {
+                          "type": "icons",
+                          "settings": {
+                            "icon": "sparkle",
+                            "icon_size_desktop": 16,
+                            "icon_size_mobile": 14,
+                            "show_box": false,
+                            "animation_type": "none"
+                          }
+                        },
+                        "text": {
+                          "type": "sub-heading",
+                          "settings": {
+                            "sub_heading": "Material story",
+                            "subheading_tag": "p",
+                            "subheading_alignment": "text-left",
+                            "animation_type": "none"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "icon",
+                        "text"
+                      ]
+                    },
+                    "heading": {
+                      "type": "heading-group",
+                      "name": "Heading",
+                      "settings": {
+                        "direction": "horizontal",
+                        "alignment": "left",
+                        "vertical_alignment": "center",
+                        "gap_desktop": 20,
+                        "gap_mobile": 12,
+                        "width": "fit",
+                        "hide_icon_mobile": true
+                      },
+                      "blocks": {
+                        "icon": {
+                          "type": "icons",
+                          "settings": {
+                            "icon": "leaf",
+                            "icon_size_desktop": 40,
+                            "icon_size_mobile": 32,
+                            "show_box": false,
+                            "animation_type": "slide",
+                            "animation_direction": "from-bottom",
+                            "animation_duration": 1.2,
+                            "animation_delay": 0.1,
+                            "animation_easing": "ease-out-sine"
+                          }
+                        },
+                        "heading": {
+                          "type": "heading",
+                          "settings": {
+                            "heading": "Why natural fibers last",
+                            "heading_size": "vt-heading-h2",
+                            "heading_tag": "h2",
+                            "heading_alignment": "text-inherit",
+                            "heading_width": "fit",
+                            "animation_type": "slide",
+                            "animation_direction": "from-bottom",
+                            "animation_duration": 1.2,
+                            "animation_delay": 0.2,
+                            "animation_easing": "ease-out-sine"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "icon",
+                        "heading"
+                      ]
+                    },
+                    "text": {
+                      "type": "paragraph",
+                      "settings": {
+                        "text": "<p>Natural fibers are strong, soften with every wash, and are made to be worn for years.</p>",
+                        "paragraph_size": "vt-paragraph-large",
+                        "paragraph_alignment": "text-inherit",
+                        "paragraph_width": "fit",
+                        "enable_max_width": true,
+                        "paragraph_max_width": 480,
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.3,
+                        "animation_easing": "ease-out-sine"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "label",
+                    "heading",
+                    "text"
+                  ]
+                },
+                "link": {
+                  "type": "button",
+                  "settings": {
+                    "button_label": "Read the thesis",
+                    "button_style": "link",
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.4,
+                    "animation_easing": "ease-out-sine"
+                  }
+                }
+              },
+              "block_order": [
+                "intro",
+                "link"
+              ]
+            },
+            "media": {
+              "type": "stack",
+              "name": "Image",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "height": "fit",
+                "gap_desktop": 0,
+                "gap_mobile": 0,
+                "enable_padding": false
+              },
+              "blocks": {
+                "image": {
+                  "type": "image",
+                  "settings": {
+                    "image_aspect_ratio": "landscape",
+                    "image_aspect_ratio_mobile": "same",
+                    "image_desktop_width": "fill",
+                    "image_mobile_width": "fill",
+                    "image_corner": 0,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.2,
+                    "animation_easing": "ease-out-sine"
+                  }
+                }
+              },
+              "block_order": [
+                "image"
+              ]
+            }
+          },
+          "block_order": [
+            "text",
+            "media"
+          ]
+        }
+      },
+      "block_order": [
+        "columns"
+      ]
+    },
+    "comparison": {
+      "type": "custom-section",
+      "name": "Comparison table",
+      "settings": {
+        "gap": 56,
+        "gap_mobile": 32,
+        "background_style": "solid",
+        "background_color": "{{ settings.color_palette.background }}",
+        "heading_color": "{{ settings.color_palette.foreground }}",
+        "paragraph_color": "{{ settings.color_palette.primary }}",
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      },
+      "blocks": {
+        "intro": {
+          "type": "stack",
+          "name": "Intro",
+          "settings": {
+            "layout_direction_desktop": "vt-stack--vertical",
+            "layout_direction_tablet": "vt-stack--vertical",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "alignment": "center",
+            "position": "flex-start",
+            "position_type": "default",
+            "wrap_content": "nowrap",
+            "width": "fill",
+            "height": "fit",
+            "gap_desktop": 16,
+            "gap_mobile": 10,
+            "enable_padding": false
+          },
+          "blocks": {
+            "label": {
+              "type": "stack",
+              "name": "Label",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--horizontal",
+                "layout_direction_tablet": "vt-stack--horizontal",
+                "layout_direction_mobile": "vt-stack--horizontal",
+                "alignment": "center",
+                "position": "center",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 8,
+                "gap_mobile": 8,
+                "enable_padding": false
+              },
+              "blocks": {
+                "icon": {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "sparkle",
+                    "icon_size_desktop": 16,
+                    "icon_size_mobile": 14,
+                    "show_box": false,
+                    "animation_type": "none",
+                    "icon_color": "{{ settings.color_palette.accent }}"
+                  }
+                },
+                "text": {
+                  "type": "sub-heading",
+                  "settings": {
+                    "sub_heading": "True value accounting",
+                    "subheading_tag": "p",
+                    "subheading_alignment": "text-center",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "icon",
+                "text"
+              ]
+            },
+            "heading": {
+              "type": "heading-group",
+              "name": "Heading",
+              "settings": {
+                "direction": "horizontal",
+                "alignment": "center",
+                "vertical_alignment": "center",
+                "gap_desktop": 20,
+                "gap_mobile": 12,
+                "width": "fit",
+                "hide_icon_mobile": true
+              },
+              "blocks": {
+                "icon": {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "leaf",
+                    "icon_size_desktop": 40,
+                    "icon_size_mobile": 32,
+                    "show_box": false,
+                    "icon_color": "{{ settings.color_palette.secondary }}",
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.1,
+                    "animation_easing": "ease-out-sine"
+                  }
+                },
+                "heading": {
+                  "type": "heading",
+                  "settings": {
+                    "heading": "Good for You. Better for Earth.",
+                    "heading_size": "vt-heading-h2",
+                    "heading_tag": "h2",
+                    "heading_alignment": "text-inherit",
+                    "heading_width": "fit",
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.2,
+                    "animation_easing": "ease-out-sine"
+                  }
+                },
+                "icon_end": {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "leaf",
+                    "icon_size_desktop": 40,
+                    "icon_size_mobile": 32,
+                    "show_box": false,
+                    "icon_color": "{{ settings.color_palette.secondary }}",
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.1,
+                    "animation_easing": "ease-out-sine"
+                  }
+                }
+              },
+              "block_order": [
+                "icon",
+                "heading",
+                "icon_end"
+              ]
+            },
+            "text": {
+              "type": "paragraph",
+              "settings": {
+                "text": "<p>Fast fashion harms ecosystems. Our lifecycle data reveals the true impact and longevity of each garment.</p>",
+                "paragraph_size": "vt-paragraph-large",
+                "paragraph_alignment": "text-inherit",
+                "paragraph_width": "fit",
+                "enable_max_width": true,
+                "paragraph_max_width": 700,
+                "animation_type": "slide",
+                "animation_direction": "from-bottom",
+                "animation_duration": 1.2,
+                "animation_delay": 0.3,
+                "animation_easing": "ease-out-sine"
+              }
+            }
+          },
+          "block_order": [
+            "label",
+            "heading",
+            "text"
+          ]
+        },
+        "table": {
+          "type": "comparison-table",
+          "settings": {
+            "first_heading": "Conventional fast fashion",
+            "second_heading": "Our organic garment",
+            "highlight": "second",
+            "max_width": 780
+          },
+          "blocks": {
+            "row_1": {
+              "type": "_comparison-row",
+              "settings": {
+                "heading": "Water footprint",
+                "first_value": "2,700 liters",
+                "first_icon": "none",
+                "second_value": "640 liters",
+                "second_icon": "none"
+              }
+            },
+            "row_2": {
+              "type": "_comparison-row",
+              "settings": {
+                "heading": "CO2 footprint",
+                "first_value": "12.8 kg",
+                "first_icon": "none",
+                "second_value": "3.2 kg",
+                "second_icon": "none"
+              }
+            },
+            "row_3": {
+              "type": "_comparison-row",
+              "settings": {
+                "heading": "Chemical additives",
+                "first_value": "Petroleum dyes & PFAS",
+                "first_icon": "none",
+                "second_value": "0 synthetic toxins",
+                "second_icon": "check-circle"
+              }
+            },
+            "row_4": {
+              "type": "_comparison-row",
+              "settings": {
+                "heading": "Average wears",
+                "first_value": "~30 wears",
+                "first_icon": "none",
+                "second_value": "150+ wears",
+                "second_icon": "none"
+              }
+            },
+            "row_5": {
+              "type": "_comparison-row",
+              "settings": {
+                "heading": "Real cost per wear",
+                "first_value": "$2.00 / wear",
+                "first_icon": "none",
+                "second_value": "$0.80 / wear",
+                "second_icon": "none"
+              }
+            }
+          },
+          "block_order": [
+            "row_1",
+            "row_2",
+            "row_3",
+            "row_4",
+            "row_5"
+          ]
+        }
+      },
+      "block_order": [
+        "intro",
+        "table"
+      ]
     }
   },
   "order": [
     "header",
     "related-collections",
     "trust-bar",
-    "main"
+    "main",
+    "material-story",
+    "comparison"
   ]
 }

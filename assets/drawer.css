@@ -86,6 +86,8 @@
      (scrollIntoView, focus), which would push the header out of view */
   overflow: hidden;
   overflow: clip;
+  /* cqi units in the body: the panel width, scrollbar included */
+  container-type: inline-size;
 }
 
 /* ---------- Header ---------- */
@@ -183,9 +185,36 @@
 .vt-drawer__body {
   flex: 1 1 auto;
   min-height: 0;
-  padding-inline: var(--vt-drawer-padding);
+  padding-inline-start: var(--vt-drawer-padding);
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Thin scrollbar in the palette color, no track behind it */
+  --vt-scrollbar-color: color-mix(in srgb, var(--vt-foreground-color) 50%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--vt-scrollbar-color) transparent;
+}
+
+/* A scrollbar that takes up space sits in the side padding, so the content keeps
+   lining up with the header and the footer buttons */
+.vt-drawer__body > * {
+  box-sizing: border-box;
+  width: calc(100cqi - var(--vt-drawer-padding) * 2);
+}
+
+/* Browsers without scrollbar-color (older Safari) */
+@supports not (scrollbar-color: auto) {
+  .vt-drawer__body::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+
+  .vt-drawer__body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .vt-drawer__body::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--vt-scrollbar-color);
+  }
 }
 
 /* Buttons side by side; when their text doesn't fit (a narrow or floating

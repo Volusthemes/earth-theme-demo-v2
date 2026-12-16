@@ -1,0 +1,114 @@
+{% doc %}
+  One row of a comparison table: a label and a value for each of the two options.
+  Only used inside blocks/comparison-table.liquid, which owns all the styles.
+
+  The label is the row header. The design shows it again beside the second value;
+  that copy is hidden from screen readers, which already announce the row header.
+  An icon without a value is read as Yes (check) or No (cross).
+
+  @example
+  {% content_for 'block', type: '_comparison-row', id: 'comparison-row' %}
+{% enddoc %}
+
+{%- liquid
+  assign row = block.settings
+-%}
+
+{%- if row.heading != blank or row.first_value != blank or row.second_value != blank -%}
+  <tr class="vt-comparison__row" {{ block.shopify_attributes }}>
+    <th scope="row" class="vt-comparison__label">{{ row.heading | escape }}</th>
+    <td class="vt-comparison__cell">
+      <span class="vt-comparison__value">
+        {%- if row.first_icon != 'none' -%}
+          <span class="vt-comparison__icon">{%- render 'icons', icon: row.first_icon -%}</span>
+        {%- endif -%}
+        {%- if row.first_value != blank -%}
+          <span>{{ row.first_value | escape }}</span>
+        {%- elsif row.first_icon == 'check-circle' -%}
+          <span class="vt-visually-hidden">{{ 'accessibility.comparison_yes' | t }}</span>
+        {%- elsif row.first_icon == 'close-circle' -%}
+          <span class="vt-visually-hidden">{{ 'accessibility.comparison_no' | t }}</span>
+        {%- endif -%}
+      </span>
+    </td>
+    <td class="vt-comparison__cell vt-comparison__cell--second">
+      <span class="vt-comparison__pair">
+        <span class="vt-comparison__label" aria-hidden="true">{{ row.heading | escape }}</span>
+        <span class="vt-comparison__value">
+          {%- if row.second_icon != 'none' -%}
+            <span class="vt-comparison__icon">{%- render 'icons', icon: row.second_icon -%}</span>
+          {%- endif -%}
+          {%- if row.second_value != blank -%}
+            <span>{{ row.second_value | escape }}</span>
+          {%- elsif row.second_icon == 'check-circle' -%}
+            <span class="vt-visually-hidden">{{ 'accessibility.comparison_yes' | t }}</span>
+          {%- elsif row.second_icon == 'close-circle' -%}
+            <span class="vt-visually-hidden">{{ 'accessibility.comparison_no' | t }}</span>
+          {%- endif -%}
+        </span>
+      </span>
+    </td>
+  </tr>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Label",
+      "default": "Add a label"
+    },
+    {
+      "type": "header",
+      "content": "First option"
+    },
+    {
+      "type": "text",
+      "id": "first_value",
+      "label": "Value",
+      "default": "First value"
+    },
+    {
+      "type": "select",
+      "id": "first_icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "check-circle", "label": "Check" },
+        { "value": "close-circle", "label": "Cross" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Second option"
+    },
+    {
+      "type": "text",
+      "id": "second_value",
+      "label": "Value",
+      "default": "Second value"
+    },
+    {
+      "type": "select",
+      "id": "second_icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "check-circle", "label": "Check" },
+        { "value": "close-circle", "label": "Cross" }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Row"
+    }
+  ]
+}
+{% endschema %}

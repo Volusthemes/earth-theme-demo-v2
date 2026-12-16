@@ -8,6 +8,12 @@
   Speed setting into a duration. Without JavaScript, or with reduced motion, the
   row stays still and scrolls sideways.
 
+  Movement "Only when items don't fit" (.vt-marquee--fit): while everything fits,
+  the row stays still and spreads its items across the width; it starts to move
+  when there is not enough room, for example on phones.
+
+  To pair an icon with its text, put both in a Stack: the Stack is one item.
+
   Items come from the block's child blocks: callers must leave the body empty.
 
   @example
@@ -16,8 +22,16 @@
 
 {%- liquid
   assign marquee_class = 'vt-marquee vt-marquee--' | append: block.settings.direction | append: ' vt-marquee--sep-' | append: block.settings.separator
+  if block.settings.movement == 'overflow'
+    assign marquee_class = marquee_class | append: ' vt-marquee--fit'
+  endif
   if block.settings.pause_on_hover
     assign marquee_class = marquee_class | append: ' vt-marquee--pause-hover'
+  endif
+
+  assign separator_color = block.settings.separator_color | default: 'var(--vt-color-secondary)'
+  if block.settings.separator_opacity < 100
+    assign separator_color = 'color-mix(in srgb, ' | append: separator_color | append: ' ' | append: block.settings.separator_opacity | append: '%, transparent)'
   endif
 -%}
 
@@ -39,7 +53,7 @@
     --vt-marquee-image-height: {% render 'fluid-clamp', min_px: block.settings.image_height_mobile, max_px: block.settings.image_height_desktop %};
     {%- if block.settings.separator != 'none' %}
     --vt-marquee-separator-size: {% render 'fluid-clamp', min_px: block.settings.separator_size_mobile, max_px: block.settings.separator_size_desktop %};
-    --vt-marquee-separator-color: {{ block.settings.separator_color | default: 'var(--vt-color-secondary)' }};
+    --vt-marquee-separator-color: {{ separator_color }};
     {%- endif %}
     {%- if separator_svg != blank %}
     --vt-marquee-separator-icon: url('data:image/svg+xml;base64,{{ separator_svg | strip | base64_encode }}');
@@ -146,6 +160,62 @@
     line-height: 1;
   }
 
+  /* A Stack adds its own gap before the separator too: take it back */
+  .vt-marquee:not(.vt-marquee--sep-none) .vt-marquee__group > .vt-stack::after {
+    margin-inline-start: calc(var(--vt-marquee-gap, 2.5rem) - var(--vt-stack-gap, 0px));
+  }
+
+  /*
+    Only when items don't fit. The separator's box includes the gap on both sides
+    and grows with the free space, so it always sits halfway between two items.
+    :not([data-ready]) = standing still, also before JavaScript runs.
+  */
+  .vt-marquee--fit:not([data-ready]) .vt-marquee__track {
+    min-width: 100%;
+  }
+
+  .vt-marquee--fit:not([data-ready]) .vt-marquee__group {
+    flex-grow: 1;
+    justify-content: space-between;
+  }
+
+  .vt-marquee--fit:not(.vt-marquee--sep-none) .vt-marquee__track,
+  .vt-marquee--fit:not(.vt-marquee--sep-none) .vt-marquee__group {
+    gap: 0;
+  }
+
+  .vt-marquee--fit:not(.vt-marquee--sep-none) .vt-marquee__group > :not(:last-child) {
+    flex-grow: 1;
+  }
+
+  .vt-marquee.vt-marquee--fit:not(.vt-marquee--sep-none) .vt-marquee__group > *::after {
+    flex-grow: 1;
+    width: calc(var(--vt-marquee-gap, 2.5rem) * 2 + var(--vt-marquee-separator-size, 2rem));
+    margin-inline-start: 0;
+    text-align: center;
+  }
+
+  .vt-marquee.vt-marquee--fit:not(.vt-marquee--sep-none) .vt-marquee__group > .vt-stack::after {
+    margin-inline-start: calc(var(--vt-stack-gap, 0px) * -1);
+  }
+
+  .vt-marquee.vt-marquee--fit.vt-marquee--sep-icon .vt-marquee__group > *::after {
+    mask-size: var(--vt-marquee-separator-size, 2rem);
+  }
+
+  .vt-marquee.vt-marquee--fit.vt-marquee--sep-dot .vt-marquee__group > *::after {
+    --vt-marquee-dot: calc(var(--vt-marquee-separator-size, 2rem) * 0.3);
+    width: calc(var(--vt-marquee-gap, 2.5rem) * 2 + var(--vt-marquee-dot));
+    height: var(--vt-marquee-dot);
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: radial-gradient(circle closest-side, currentColor 90%, transparent) center / var(--vt-marquee-dot) 100% no-repeat;
+  }
+
+  .vt-marquee.vt-marquee--fit:not([data-ready], .vt-marquee--sep-none) .vt-marquee__group > :last-child::after {
+    content: none;
+  }
+
   /* Images (logos…): one height for the whole row, width from the image */
   .vt-marquee .vt-image__media {
     height: var(--vt-marquee-image-height, 3rem);
@@ -185,16 +255,13 @@
 
   @keyframes vt-marquee {
     to {
-      transform: translate3d(calc(var(--vt-marquee-shift, 50%) * -1), 0, 0);
+      transform: translate3d(calc(var(--vt-marquee-shift, 50%) * var(--vt-marquee-sign, -1)), 0, 0);
     }
   }
 
+  /* Right-to-left languages: the copies extend to the left, so the row moves the other way */
   [dir='rtl'] .vt-marquee__track {
-    animation-direction: reverse;
-  }
-
-  [dir='rtl'] .vt-marquee--right .vt-marquee__track {
-    animation-direction: normal;
+    --vt-marquee-sign: 1;
   }
 {% endstylesheet %}
 
@@ -206,6 +273,23 @@
     {
       "type": "header",
       "content": "Motion"
+    },
+    {
+      "type": "select",
+      "id": "movement",
+      "label": "Movement",
+      "options": [
+        {
+          "value": "always",
+          "label": "Always"
+        },
+        {
+          "value": "overflow",
+          "label": "Only when items don't fit"
+        }
+      ],
+      "default": "always",
+      "info": "When items fit, they stay still and spread across the row."
     },
     {
       "type": "select",
@@ -486,6 +570,17 @@
       "visible_if": "{{ block.settings.separator != 'none' }}"
     },
     {
+      "type": "range",
+      "id": "separator_opacity",
+      "label": "Opacity",
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100,
+      "visible_if": "{{ block.settings.separator != 'none' }}"
+    },
+    {
       "type": "header",
       "content": "Images"
     },
@@ -526,6 +621,9 @@
     },
     {
       "type": "image"
+    },
+    {
+      "type": "stack"
     }
   ],
   "presets": [

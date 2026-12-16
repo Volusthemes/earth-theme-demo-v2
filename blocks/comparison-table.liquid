@@ -1,0 +1,273 @@
+{% doc %}
+  Compares two options side by side in a real HTML table. Each row is a child
+  block (blocks/_comparison-row.liquid).
+
+  Three table columns: row label, first value, second value. The first option's
+  heading spans the label and the first value, so both halves have equal widths.
+
+  @example
+  {% content_for 'block', type: 'comparison-table', id: 'comparison-table' %}
+{% enddoc %}
+
+{%- liquid
+  assign table = block.settings
+-%}
+
+{%- comment -%} Without rows the storefront shows nothing. The theme editor keeps the headings visible to add rows. {%- endcomment -%}
+{%- if block.blocks.size > 0 or request.design_mode -%}
+  <div
+    class="vt-comparison vt-comparison--highlight-{{ table.highlight }}"
+    style="
+      --vt-comparison-width: {{ table.max_width | divided_by: 16.0 }}rem;
+      --vt-comparison-highlight: {{ table.highlight_color | default: 'var(--vt-color-accent)' }};
+    "
+    {{ block.shopify_attributes }}
+  >
+    <table class="vt-comparison__table">
+      <caption class="vt-visually-hidden">
+        {{ 'accessibility.comparison_table' | t: first: table.first_heading, second: table.second_heading | escape }}
+      </caption>
+      <colgroup>
+        <col class="vt-comparison__col-label">
+        <col class="vt-comparison__col-value">
+        <col>
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col" colspan="2" class="vt-comparison__heading">{{ table.first_heading | escape }}</th>
+          <th scope="col" class="vt-comparison__heading vt-comparison__heading--second">{{ table.second_heading | escape }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% content_for 'blocks' %}
+      </tbody>
+    </table>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .vt-comparison {
+    --vt-comparison-tint: color-mix(in srgb, var(--vt-color-secondary) 15%, var(--vt-background-color));
+    --vt-comparison-surface: color-mix(in srgb, white 30%, var(--vt-background-color));
+    --vt-comparison-highlight-surface: color-mix(in srgb, var(--vt-comparison-highlight) 20%, var(--vt-background-color));
+    container-type: inline-size;
+    width: 100%;
+    max-width: var(--vt-comparison-width);
+    margin-inline: auto;
+  }
+
+  .vt-comparison__table {
+    --vt-comparison-label-share: 44%;
+    --vt-comparison-space: 0.625rem;
+    --vt-comparison-text: var(--vt-font-extra-small-size);
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border: 1px solid var(--vt-foreground-color);
+    color: var(--vt-foreground-color);
+    text-align: start;
+  }
+
+  .vt-comparison__col-label {
+    width: calc(var(--vt-comparison-label-share) / 2);
+  }
+
+  .vt-comparison__col-value {
+    width: calc(50% - var(--vt-comparison-label-share) / 2);
+  }
+
+  .vt-comparison__heading {
+    padding: 0.5rem var(--vt-comparison-space);
+    background-color: var(--vt-comparison-tint);
+    color: var(--vt-color-primary);
+    font-size: var(--vt-font-extra-small-size);
+    font-weight: var(--vt-font-body-weight);
+    line-height: 1.3;
+    text-align: start;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .vt-comparison__row {
+    border-block-start: 1px solid var(--vt-foreground-color);
+  }
+
+  .vt-comparison__row > * {
+    padding-block: 0.625rem;
+    background-color: var(--vt-comparison-surface);
+    vertical-align: middle;
+  }
+
+  .vt-comparison__heading--second,
+  .vt-comparison__cell--second {
+    border-inline-start: 1px solid var(--vt-foreground-color);
+  }
+
+  .vt-comparison__label {
+    padding-inline: var(--vt-comparison-space) 0;
+    color: var(--vt-color-primary);
+    font-size: var(--vt-comparison-text);
+    font-weight: var(--vt-font-body-weight);
+    line-height: 1.5;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .vt-comparison__cell {
+    padding-inline: 0;
+  }
+
+  /* Same split as the first half: label share, then value */
+  .vt-comparison__pair {
+    display: grid;
+    grid-template-columns: var(--vt-comparison-label-share) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .vt-comparison__value {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-inline: 0.5rem var(--vt-comparison-space);
+    font-size: var(--vt-comparison-text);
+    font-weight: var(--vt-font-heading-weight);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .vt-comparison__icon {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .vt-comparison__icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Narrow table: no room for an icon beside the text, so only icons without text show */
+  @container (max-width: 34rem) {
+    .vt-comparison__icon:not(:has(+ .vt-visually-hidden)) {
+      display: none;
+    }
+  }
+
+  /* Smallest phones: smaller text, so ordinary words are not split */
+  @container (max-width: 19rem) {
+    .vt-comparison__table {
+      --vt-comparison-space: 0.375rem;
+      --vt-comparison-text: 0.78125rem;
+    }
+
+    .vt-comparison__value {
+      padding-inline-start: 0.25rem;
+    }
+  }
+
+  /* Highlighted option */
+  .vt-comparison--highlight-first .vt-comparison__heading:not(.vt-comparison__heading--second),
+  .vt-comparison--highlight-second .vt-comparison__heading--second {
+    background-color: var(--vt-comparison-highlight);
+  }
+
+  .vt-comparison--highlight-first .vt-comparison__row > :not(.vt-comparison__cell--second),
+  .vt-comparison--highlight-second .vt-comparison__cell--second {
+    background-color: var(--vt-comparison-highlight-surface);
+  }
+
+  @container (min-width: 34rem) {
+    .vt-comparison__table {
+      --vt-comparison-label-share: 40%;
+      --vt-comparison-space: 1rem;
+    }
+
+    .vt-comparison__heading {
+      padding-block: 1.125rem;
+      text-align: center;
+    }
+
+    .vt-comparison__row > * {
+      padding-block: 0.9375rem;
+    }
+
+    .vt-comparison__value {
+      justify-content: flex-end;
+      padding-inline-start: 0;
+      font-size: var(--vt-font-heading-6-size);
+      text-align: end;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Comparison table",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "first_heading",
+      "label": "First option",
+      "default": "First option"
+    },
+    {
+      "type": "text",
+      "id": "second_heading",
+      "label": "Second option",
+      "default": "Second option"
+    },
+    {
+      "type": "header",
+      "content": "Highlight"
+    },
+    {
+      "type": "select",
+      "id": "highlight",
+      "label": "Highlighted option",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "first", "label": "First option" },
+        { "value": "second", "label": "Second option" }
+      ],
+      "default": "second"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight color",
+      "info": "Leave empty to use the color palette.",
+      "visible_if": "{{ block.settings.highlight != 'none' }}"
+    },
+    {
+      "type": "header",
+      "content": "Size"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Width limit",
+      "min": 400,
+      "max": 1200,
+      "step": 20,
+      "unit": "px",
+      "default": 780
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_comparison-row"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Comparison table",
+      "category": "t:general.categories.basic",
+      "blocks": [
+        { "type": "_comparison-row" },
+        { "type": "_comparison-row" },
+        { "type": "_comparison-row" }
+      ]
+    }
+  ]
+}
+{% endschema %}

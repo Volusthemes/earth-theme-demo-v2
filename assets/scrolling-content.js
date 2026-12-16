@@ -8,6 +8,7 @@ class VtMarquee extends HTMLElement {
   connectedCallback() {
     this.track = this.querySelector('[data-marquee-track]');
     this.group = this.querySelector('[data-marquee-group]');
+    this.viewport = this.track?.parentElement;
     if (!this.track || !this.group) return;
 
     this.frame = 0;
@@ -44,11 +45,17 @@ class VtMarquee extends HTMLElement {
 
   update(force) {
     const width = this.clientWidth;
-    const groupWidth = this.group.getBoundingClientRect().width;
+    let groupWidth = this.group.getBoundingClientRect().width;
     if (!width || !groupWidth) return;
 
     /* Ignore the observer callback that the new copies themselves cause */
     if (!force && width === this.width && groupWidth === this.groupWidth) return;
+
+    const moves = !reducedMotion.matches && this.needsMovement(width);
+    this.toggleAttribute('data-ready', moves);
+
+    /* Measured again: a moving row has one more separator, after its last item */
+    groupWidth = this.group.getBoundingClientRect().width;
     this.width = width;
     this.groupWidth = groupWidth;
 
@@ -57,13 +64,19 @@ class VtMarquee extends HTMLElement {
     const shift = groupWidth + gap;
 
     /* Enough copies that the row is still full after moving one group's width */
-    const copies = reducedMotion.matches ? 0 : Math.max(1, Math.ceil(width / shift));
+    const copies = moves ? Math.max(1, Math.ceil(this.viewport.clientWidth / shift)) : 0;
     this.renderCopies(copies);
 
     const speed = parseFloat(getComputedStyle(this).getPropertyValue('--vt-marquee-speed')) || 40;
     this.style.setProperty('--vt-marquee-shift', `${shift}px`);
     this.style.setProperty('--vt-marquee-duration', `${(shift / speed).toFixed(2)}s`);
-    this.toggleAttribute('data-ready', copies > 0);
+  }
+
+  /* "Only when items don't fit": compare the still row with the space it has */
+  needsMovement(width) {
+    if (!this.classList.contains('vt-marquee--fit')) return true;
+    this.removeAttribute('data-ready');
+    return this.group.getBoundingClientRect().width > width + 1;
   }
 
   renderCopies(count) {

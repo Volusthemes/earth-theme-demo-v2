@@ -1508,6 +1508,208 @@
       ]
     },
     {
+      "name": "Image with text",
+      "settings": {
+        "gap": 30,
+        "gap_mobile": 20,
+        "background_style": "solid",
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      },
+      "blocks": [
+        {
+          "type": "column-layout",
+          "name": "Columns",
+          "settings": {
+            "desktop_column_count": 2,
+            "tablet_column_count": 2,
+            "mobile_column_count": 1,
+            "desktop_column_1_width": "lg:w-1/2|50",
+            "desktop_column_2_width": "lg:w-1/2|50",
+            "tablet_column_1_width": "md:w-1/2|50",
+            "tablet_column_2_width": "md:w-1/2|50",
+            "mobile_column_1_width": "w-full|100",
+            "swipe_columns_mobile": false,
+            "desktop_gap_x": "lg:gap-x-8",
+            "desktop_gap_y": "lg:gap-y-8",
+            "tablet_gap_x": "md:gap-x-8",
+            "tablet_gap_y": "md:gap-y-8",
+            "mobile_gap_x": "gap-x-4",
+            "mobile_gap_y": "gap-y-10",
+            "vertical_alignment": "center",
+            "alignment": "stretch"
+          },
+          "blocks": [
+            {
+              "type": "stack",
+              "name": "Text",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "height": "fit",
+                "gap_desktop": 28,
+                "gap_mobile": 24,
+                "enable_padding": false
+              },
+              "blocks": [
+                {
+                  "type": "stack",
+                  "name": "Intro",
+                  "settings": {
+                    "layout_direction_desktop": "vt-stack--vertical",
+                    "layout_direction_tablet": "vt-stack--vertical",
+                    "layout_direction_mobile": "vt-stack--vertical",
+                    "alignment": "flex-start",
+                    "position": "flex-start",
+                    "position_type": "default",
+                    "wrap_content": "nowrap",
+                    "width": "fill",
+                    "height": "fit",
+                    "gap_desktop": 16,
+                    "gap_mobile": 10,
+                    "enable_padding": false
+                  },
+                  "blocks": [
+                    {
+                      "type": "stack",
+                      "name": "Label",
+                      "settings": {
+                        "layout_direction_desktop": "vt-stack--horizontal",
+                        "layout_direction_tablet": "vt-stack--horizontal",
+                        "layout_direction_mobile": "vt-stack--horizontal",
+                        "alignment": "flex-start",
+                        "position": "center",
+                        "position_type": "default",
+                        "wrap_content": "nowrap",
+                        "width": "fit",
+                        "height": "fit",
+                        "gap_desktop": 8,
+                        "gap_mobile": 8,
+                        "enable_padding": false
+                      },
+                      "blocks": [
+                        {
+                          "type": "icons",
+                          "settings": {
+                            "icon": "sparkle",
+                            "icon_size_desktop": 16,
+                            "icon_size_mobile": 14,
+                            "show_box": false,
+                            "animation_type": "none"
+                          }
+                        },
+                        {
+                          "type": "sub-heading",
+                          "settings": {
+                            "sub_heading": "Add a short label",
+                            "subheading_tag": "p",
+                            "subheading_alignment": "text-left",
+                            "animation_type": "none"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "Pair an image with text",
+                        "heading_size": "vt-heading-h2",
+                        "heading_tag": "h2",
+                        "heading_alignment": "text-inherit",
+                        "heading_width": "fit",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine"
+                      }
+                    },
+                    {
+                      "type": "paragraph",
+                      "settings": {
+                        "text": "<p>Share details about your brand, a material or a product, and use the image to show what you describe.</p>",
+                        "paragraph_size": "vt-paragraph-large",
+                        "paragraph_alignment": "text-inherit",
+                        "paragraph_width": "fit",
+                        "enable_max_width": true,
+                        "paragraph_max_width": 460,
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.3,
+                        "animation_easing": "ease-out-sine"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "button",
+                  "settings": {
+                    "button_label": "Button label",
+                    "button_style": "link",
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.4,
+                    "animation_easing": "ease-out-sine"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "stack",
+              "name": "Image",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "height": "fit",
+                "gap_desktop": 0,
+                "gap_mobile": 0,
+                "enable_padding": false
+              },
+              "blocks": [
+                {
+                  "type": "image",
+                  "settings": {
+                    "image_aspect_ratio": "landscape",
+                    "image_aspect_ratio_mobile": "same",
+                    "image_desktop_width": "fill",
+                    "image_mobile_width": "fill",
+                    "image_corner": 0,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.2,
+                    "animation_easing": "ease-out-sine"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Image with quote",
       "settings": {
         "gap": 30,
@@ -3440,6 +3642,200 @@
                   ]
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Comparison table",
+      "settings": {
+        "gap": 56,
+        "gap_mobile": 32,
+        "background_style": "solid",
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      },
+      "blocks": [
+        {
+          "type": "stack",
+          "name": "Intro",
+          "settings": {
+            "layout_direction_desktop": "vt-stack--vertical",
+            "layout_direction_tablet": "vt-stack--vertical",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "alignment": "center",
+            "position": "flex-start",
+            "position_type": "default",
+            "wrap_content": "nowrap",
+            "width": "fill",
+            "height": "fit",
+            "gap_desktop": 16,
+            "gap_mobile": 10,
+            "enable_padding": false
+          },
+          "blocks": [
+            {
+              "type": "stack",
+              "name": "Label",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--horizontal",
+                "layout_direction_tablet": "vt-stack--horizontal",
+                "layout_direction_mobile": "vt-stack--horizontal",
+                "alignment": "center",
+                "position": "center",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 8,
+                "gap_mobile": 8,
+                "enable_padding": false
+              },
+              "blocks": [
+                {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "sparkle",
+                    "icon_size_desktop": 16,
+                    "icon_size_mobile": 14,
+                    "show_box": false,
+                    "animation_type": "none"
+                  }
+                },
+                {
+                  "type": "sub-heading",
+                  "settings": {
+                    "sub_heading": "Add a short label",
+                    "subheading_tag": "p",
+                    "subheading_alignment": "text-center",
+                    "animation_type": "none"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "heading-group",
+              "name": "Heading",
+              "settings": {
+                "direction": "horizontal",
+                "alignment": "center",
+                "vertical_alignment": "center",
+                "gap_desktop": 20,
+                "gap_mobile": 12,
+                "width": "fit",
+                "hide_icon_mobile": true
+              },
+              "blocks": [
+                {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "leaf",
+                    "icon_size_desktop": 40,
+                    "icon_size_mobile": 32,
+                    "show_box": false,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.1,
+                    "animation_easing": "ease-out-sine"
+                  }
+                },
+                {
+                  "type": "heading",
+                  "settings": {
+                    "heading": "Compare two options",
+                    "heading_size": "vt-heading-h2",
+                    "heading_tag": "h2",
+                    "heading_alignment": "text-inherit",
+                    "heading_width": "fit",
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.2,
+                    "animation_easing": "ease-out-sine"
+                  }
+                },
+                {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "leaf",
+                    "icon_size_desktop": 40,
+                    "icon_size_mobile": 32,
+                    "show_box": false,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.1,
+                    "animation_easing": "ease-out-sine"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "settings": {
+                "text": "<p>Help customers choose by showing how your product differs from the alternative.</p>",
+                "paragraph_size": "vt-paragraph-large",
+                "paragraph_alignment": "text-inherit",
+                "paragraph_width": "fit",
+                "enable_max_width": true,
+                "paragraph_max_width": 700,
+                "animation_type": "slide",
+                "animation_direction": "from-bottom",
+                "animation_duration": 1.2,
+                "animation_delay": 0.3,
+                "animation_easing": "ease-out-sine"
+              }
+            }
+          ]
+        },
+        {
+          "type": "comparison-table",
+          "settings": {
+            "first_heading": "First option",
+            "second_heading": "Second option",
+            "highlight": "second",
+            "max_width": 780
+          },
+          "blocks": [
+            {
+              "type": "_comparison-row",
+              "settings": {
+                "heading": "Add a label",
+                "first_value": "First value",
+                "first_icon": "none",
+                "second_value": "Second value",
+                "second_icon": "none"
+              }
+            },
+            {
+              "type": "_comparison-row",
+              "settings": {
+                "heading": "Add a label",
+                "first_value": "First value",
+                "first_icon": "none",
+                "second_value": "Second value",
+                "second_icon": "none"
+              }
+            },
+            {
+              "type": "_comparison-row",
+              "settings": {
+                "heading": "Add a label",
+                "first_value": "First value",
+                "first_icon": "none",
+                "second_value": "Second value",
+                "second_icon": "check-circle"
+              }
             }
           ]
         }

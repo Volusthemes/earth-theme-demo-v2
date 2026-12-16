@@ -325,10 +325,13 @@
   ============================================================ */
 
 .vt-product-badge-group {
+  /* Space between the badges and the image edges */
+  --vt-badge-group-inset: 0.75rem;
+
   position: absolute;
   z-index: 2;
   gap: var(--vt-badge-group-gap, 0.5rem);
-  max-width: calc(100% - var(--vt-badge-group-inset, 1rem) * 2);
+  max-width: calc(100% - var(--vt-badge-group-inset) * 2);
   pointer-events: none;
   transition: opacity 0.25s ease-out, visibility 0.25s ease-out;
 }
@@ -340,20 +343,20 @@
 
 /* Vertical position on the image */
 .vt-product-badge-group--top {
-  top: var(--vt-badge-group-inset, 1rem);
+  top: var(--vt-badge-group-inset);
 }
 
 .vt-product-badge-group--bottom {
-  bottom: var(--vt-badge-group-inset, 1rem);
+  bottom: var(--vt-badge-group-inset);
 }
 
 /* Horizontal position on the image (logical, so it mirrors in RTL) */
 .vt-product-badge-group--left {
-  inset-inline-start: var(--vt-badge-group-inset, 1rem);
+  inset-inline-start: var(--vt-badge-group-inset);
 }
 
 .vt-product-badge-group--right {
-  inset-inline-end: var(--vt-badge-group-inset, 1rem);
+  inset-inline-end: var(--vt-badge-group-inset);
 }
 
 .vt-product-badge-group--center {
@@ -364,7 +367,7 @@
 /* Desktop: badges wrap within the max width set for this group */
 @media screen and (min-width: 990px) {
   .vt-product-badge-group {
-    max-width: min(var(--vt-badge-group-max, 15rem), calc(100% - var(--vt-badge-group-inset, 1rem) * 2));
+    max-width: min(var(--vt-badge-group-max, 15rem), calc(100% - var(--vt-badge-group-inset) * 2));
   }
 }
 
@@ -465,7 +468,10 @@
   --vt-badge-type-bg: var(--vt-color-secondary);
 }
 
-.vt-product-badge--new {
+.vt-product-badge--new,
+.vt-product-badge--best_seller,
+.vt-product-badge--water,
+.vt-product-badge--carbon {
   --vt-badge-type-bg: var(--vt-background-color);
 }
 

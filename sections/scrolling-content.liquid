@@ -4,7 +4,8 @@
     motion, separator and item settings, so the same marquee also works inside
     other sections (for example a Stack beside an Image)
   - The section adds colors, padding and an optional top/bottom border
-  - Full width by default (no side padding); "Apply max width" keeps it in the page
+  - "Apply max width" (on by default) keeps the row in the page width. On phones and
+    tablets the row still runs to the screen edges, so items are not cut at the gutter
 {%- endcomment -%}
 
 {%- liquid
@@ -22,6 +23,11 @@
   if section.settings.border == 'bottom' or section.settings.border == 'both'
     assign border_bottom = border_width
   endif
+
+  assign border_color = section.settings.border_color | default: 'var(--vt-foreground-color)'
+  if section.settings.border_opacity < 100
+    assign border_color = 'color-mix(in srgb, ' | append: border_color | append: ' ' | append: section.settings.border_opacity | append: '%, transparent)'
+  endif
 -%}
 
 {%- comment -%} Reusable section CSS variables (padding, colors) {%- endcomment -%}
@@ -32,7 +38,7 @@
   style="
     --vt-scrolling-border-top: {{ border_top }};
     --vt-scrolling-border-bottom: {{ border_bottom }};
-    --vt-scrolling-border-color: {{ section.settings.border_color | default: 'var(--vt-foreground-color)' }};
+    --vt-scrolling-border-color: {{ border_color }};
   "
   {{ section.shopify_attributes }}
 >
@@ -50,6 +56,13 @@
   /* Heading blocks in the row follow the section text color */
   .vt-scrolling-content .vt-heading {
     color: var(--vt-section-color, var(--vt-foreground-color));
+  }
+
+  @media screen and (max-width: 989px) {
+    .vt-scrolling-content .vt-page-width .vt-marquee__viewport {
+      margin-inline: calc(var(--vt-page-padding) * -1);
+      padding-inline: var(--vt-page-padding);
+    }
   }
 {% endstylesheet %}
 
@@ -152,6 +165,17 @@
       "visible_if": "{{ section.settings.border != 'none' }}"
     },
     {
+      "type": "range",
+      "id": "border_opacity",
+      "label": "Border opacity",
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100,
+      "visible_if": "{{ section.settings.border != 'none' }}"
+    },
+    {
       "type": "header",
       "content": "Padding"
     },
@@ -248,7 +272,7 @@
     {
       "type": "checkbox",
       "id": "make_section_page_width",
-      "default": false,
+      "default": true,
       "label": "Apply max width"
     }
   ],

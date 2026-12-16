@@ -45,6 +45,10 @@
   # -----------------------------------------------------------------------
   assign vt_class_list = 'vt-paragraph vt-underline-links ' | append: block.settings.paragraph_size | append: ' ' | append: block.settings.paragraph_alignment | append: ' vt-paragraph--width-' | append: block.settings.paragraph_width
 
+  if block.settings.uppercase
+    assign vt_class_list = vt_class_list | append: ' uppercase!'
+  endif
+
   if vt_anim_classes != blank
     assign vt_class_list = vt_class_list | append: ' ' | append: vt_anim_classes
   endif
@@ -142,7 +146,13 @@
             ],
             "default": "vt-paragraph-medium",
             "label": "t:blocks.paragraph.settings.paragraph_size.label"
-        },        
+        },
+        {
+            "type": "checkbox",
+            "id": "uppercase",
+            "label": "Uppercase",
+            "default": false
+        },
         {
             "type": "select",
             "id": "paragraph_width",
