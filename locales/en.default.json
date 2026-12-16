@@ -306,6 +306,9 @@
     "badge": {
       "editor_notice": "Badge: add text, or connect a metafield that has a value for this page."
     },
+    "collection_image": {
+      "editor_notice": "Collection image: add an image to this collection in Shopify admin. Hidden on the storefront when empty."
+    },
     "impact_meter": {
       "editor_notice": "Impact meter: add a value, or connect a metafield that has a value for this page."
     }

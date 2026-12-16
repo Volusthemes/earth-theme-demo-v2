@@ -16,11 +16,14 @@
   assign vt_label = block.settings.label | strip
   assign vt_value = block.settings.value | strip
 
-  # Progress: any number (a connected metafield may be decimal), kept to 0–100
+  # Progress: a text setting, as number settings can't be connected to metafields.
+  # "75", "75%" and "75.5" all work; kept to 0–100. Text without a number: no bar.
   assign vt_has_bar = false
-  if block.settings.progress != blank
+  assign vt_progress_text = block.settings.progress | strip_html | remove: '%' | strip
+  assign vt_progress = vt_progress_text | plus: 0 | at_least: 0 | at_most: 100 | round
+  assign vt_progress_first = vt_progress_text | slice: 0
+  if vt_progress > 0 or vt_progress_first == '0'
     assign vt_has_bar = true
-    assign vt_progress = block.settings.progress | plus: 0 | at_least: 0 | at_most: 100 | round
   endif
 
   assign vt_label_id = 'ImpactMeterLabel-' | append: block.id
@@ -28,16 +31,11 @@
   # Empty colors follow the color palette
   assign vt_fill = block.settings.fill_color | default: 'var(--vt-color-primary)'
   assign vt_track = block.settings.track_color | default: 'var(--vt-color-secondary)'
-
-  assign vt_animate = false
-  if settings.enable_scroll_animations and request.visual_preview_mode == false
-    assign vt_animate = true
-  endif
 -%}
 
 {%- if vt_value != blank or vt_has_bar -%}
   <div
-    class="vt-impact-meter {{ block.settings.text_size }}{% if vt_animate %} vt-impact-meter--animate{% endif %}"
+    class="vt-impact-meter {{ block.settings.text_size }}"
     style="
       --vt-impact-width: {{ block.settings.width_desktop | divided_by: 16.0 }}rem;
       --vt-impact-bar-height: {{ block.settings.bar_height | divided_by: 16.0 }}rem;
@@ -59,10 +57,12 @@
     {%- if vt_has_bar -%}
       {%- comment -%}
         role="meter": screen readers read the label, then the value text (or the
-        percentage when there is no value)
+        percentage when there is no value).
+        vt-animate: the bar fills when it is scrolled into view (snippets/animate.liquid)
       {%- endcomment -%}
       <div
-        class="vt-impact-meter__bar"
+        class="vt-impact-meter__bar vt-animate"
+        style="--vt-delay: 0.2s;"
         role="meter"
         aria-valuemin="0"
         aria-valuemax="100"
@@ -96,10 +96,10 @@
     min-width: 0;
   }
 
-  /* Beside other blocks (a row): its own width, and it may shrink */
+  /* Its own width, never wider than its column; in a row it may shrink */
   @media screen and (min-width: 750px) {
     .vt-impact-meter {
-      flex: 0 1 var(--vt-impact-width);
+      flex: 0 1 auto;
       width: var(--vt-impact-width);
       max-width: 100%;
     }
@@ -140,17 +140,18 @@
     transform-origin: right center;
   }
 
-  /* The bar fills once when the page opens (transform only, no layout work) */
-  @media (prefers-reduced-motion: no-preference) {
-    .vt-impact-meter--animate .vt-impact-meter__fill {
-      animation: vt-impact-fill 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-    }
+  /*
+    The bar fills from 0 once, when it is scrolled into view (transform only, no
+    layout work). .vt-animations is only set when scroll animations are on and
+    reduced motion is off; otherwise the bar shows its value right away.
+  */
+  .vt-animations .vt-impact-meter__bar.vt-animate .vt-impact-meter__fill {
+    transform: scaleX(0);
   }
 
-  @keyframes vt-impact-fill {
-    from {
-      transform: scaleX(0);
-    }
+  .vt-animations .vt-impact-meter__bar.vt-animate.vt-in-view .vt-impact-meter__fill {
+    transform: scaleX(1);
+    transition: transform var(--vt-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--vt-delay);
   }
 
   @media (forced-colors: active) {
@@ -171,7 +172,7 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "To show different numbers on each collection, connect Value and Progress to collection metafields. Empty values are hidden."
+      "content": "Numbers typed here are the same on every collection. To show different numbers on each one, connect Value and Progress to collection metafields. Empty values are hidden."
     },
     {
       "type": "text",
@@ -186,7 +187,7 @@
       "placeholder": "2,700 L water saved"
     },
     {
-      "type": "number",
+      "type": "text",
       "id": "progress",
       "label": "Progress (%)",
       "info": "From 0 to 100. Leave empty to hide the bar.",
@@ -211,7 +212,7 @@
       "type": "range",
       "id": "width_desktop",
       "label": "Width (desktop)",
-      "info": "On mobile it takes the full width.",
+      "info": "Never wider than its column. On mobile it takes the full width.",
       "min": 240,
       "max": 640,
       "step": 8,

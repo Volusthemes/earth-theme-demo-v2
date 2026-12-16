@@ -1,93 +1,28 @@
 {% comment %}
   Collection header: the top of the collection page. Merchants build it from
-  blocks (breadcrumbs, heading, paragraph, stack, badge, impact meter…). The
-  template connects the title and description to the collection being viewed
-  ({{ closest.collection.title }} / {{ closest.collection.description }}).
-
-  The section adds one thing blocks can't: the collection's own image
-  (collection.image), beside the blocks, when "Show collection image" is on.
+  blocks (breadcrumbs, columns, heading, paragraph, collection image, badge,
+  impact meter…). The template connects the title and description to the
+  collection being viewed ({{ closest.collection.title }} /
+  {{ closest.collection.description }}); the Collection image block reads
+  collection.image. Blocks with nothing to show are hidden.
 
   https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
 
 {%- liquid
-  assign vt_image = nil
-  if section.settings.show_image and collection.image != blank
-    assign vt_image = collection.image
-  endif
-
   assign inner_classes = 'vt-section__inner'
   if section.settings.make_section_page_width
     assign inner_classes = inner_classes | append: ' vt-page-width'
-  endif
-
-  assign vt_ratio = section.settings.image_ratio
-  if vt_ratio == 'adapt'
-    assign vt_ratio = vt_image.aspect_ratio | default: 1
   endif
 -%}
 
 {% render 'section-styles', section: section %}
 
 <div class="vt-section vt-collection-header" {{ section.shopify_attributes }}>
-  <div
-    class="{{ inner_classes }}{% if vt_image %} vt-collection-header__layout{% endif %}"
-    {% if vt_image %}
-      style="--vt-collection-header-image-width: {{ section.settings.image_width }}%; --vt-collection-header-ratio: {{ vt_ratio }};"
-    {% endif %}
-  >
-    {%- if vt_image -%}<div class="vt-collection-header__content">{%- endif -%}
+  <div class="{{ inner_classes }}">
     {% content_for 'blocks' %}
-    {%- if vt_image -%}
-      </div>
-      <div class="vt-collection-header__media">
-        {%- comment -%} Above the fold: loaded right away, the browser picks the width {%- endcomment -%}
-        {{
-          vt_image
-          | image_url: width: 1600
-          | image_tag:
-            loading: 'eager',
-            fetchpriority: 'high',
-            widths: '375,550,750,1000,1300,1600',
-            sizes: '(min-width: 750px) 40vw, 100vw',
-            class: 'vt-collection-header__image',
-            alt: vt_image.alt
-        }}
-      </div>
-    {%- endif -%}
   </div>
 </div>
-
-{% stylesheet %}
-  /* With the collection image: blocks and image side by side from 750px */
-  .vt-collection-header__content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--vt-section-gap, 0);
-    min-width: 0;
-  }
-
-  .vt-collection-header__media {
-    overflow: hidden;
-    aspect-ratio: var(--vt-collection-header-ratio);
-  }
-
-  .vt-collection-header__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  @media screen and (min-width: 750px) {
-    .vt-collection-header__layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) var(--vt-collection-header-image-width);
-      align-items: center;
-      gap: var(--vt-section-gap, 2rem) clamp(2rem, 4vw, 4rem);
-    }
-  }
-{% endstylesheet %}
 
 {% schema %}
 {
@@ -107,54 +42,7 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "Breadcrumbs, title, description, badges and impact meter for the collection being viewed. To show different badges or numbers on each collection, connect their text to collection metafields."
-    },
-    {
-      "type": "header",
-      "content": "Collection image"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_image",
-      "label": "Show collection image",
-      "info": "Uses the image added to the collection in Shopify admin. Collections without an image show the text only.",
-      "default": false
-    },
-    {
-      "type": "select",
-      "id": "image_ratio",
-      "label": "Image ratio",
-      "options": [
-        {
-          "value": "adapt",
-          "label": "Adapt to image"
-        },
-        {
-          "value": "4 / 3",
-          "label": "Landscape (4:3)"
-        },
-        {
-          "value": "1 / 1",
-          "label": "Square (1:1)"
-        },
-        {
-          "value": "4 / 5",
-          "label": "Portrait (4:5)"
-        }
-      ],
-      "default": "4 / 3",
-      "visible_if": "{{ section.settings.show_image }}"
-    },
-    {
-      "type": "range",
-      "id": "image_width",
-      "label": "Image width (desktop)",
-      "min": 25,
-      "max": 60,
-      "step": 5,
-      "unit": "%",
-      "default": 40,
-      "visible_if": "{{ section.settings.show_image }}"
+      "content": "Breadcrumbs, title, description, collection image, badges and impact meter for the collection being viewed. To show different badges or numbers on each collection, connect their text to collection metafields."
     },
     {
       "type": "header",
@@ -167,7 +55,7 @@
       "max": 100,
       "step": 2,
       "unit": "px",
-      "default": 24,
+      "default": 32,
       "label": "Gap (desktop)"
     },
     {
@@ -177,7 +65,7 @@
       "max": 100,
       "step": 2,
       "unit": "px",
-      "default": 16,
+      "default": 24,
       "label": "Gap (mobile)"
     },
     {
@@ -334,28 +222,208 @@
         "breadcrumbs": {
           "type": "breadcrumbs",
           "settings": {
-            "show_home": false
+            "show_home": false,
+            "show_previous_icon": true,
+            "previous_icon": "arrow",
+            "show_separator_icon": true,
+            "separator_icon": "chevron",
+            "icon_size": 14,
+            "text_size": "vt-paragraph-medium",
+            "gap_desktop": 12,
+            "gap_mobile": 10,
+            "truncate_style": "mobile",
+            "max_width_mobile": 250,
+            "max_width_desktop": 600,
+            "animation_type": "none"
           }
         },
-        "title": {
-          "type": "heading",
+        "columns": {
+          "type": "column-layout",
           "settings": {
-            "heading": "{{ closest.collection.title }}",
-            "heading_size": "vt-heading-h1",
-            "heading_tag": "h1"
-          }
-        },
-        "description": {
-          "type": "paragraph",
-          "settings": {
-            "text": "{{ closest.collection.description }}"
-          }
+            "desktop_column_count": 2,
+            "tablet_column_count": 2,
+            "mobile_column_count": 1,
+            "desktop_column_1_width": "lg:w-3/5|60",
+            "desktop_column_2_width": "lg:w-2/5|40",
+            "tablet_column_1_width": "md:w-1/2|50",
+            "tablet_column_2_width": "md:w-1/2|50",
+            "mobile_column_1_width": "w-full|100",
+            "swipe_columns_mobile": false,
+            "desktop_gap_x": "lg:gap-x-8",
+            "desktop_gap_y": "lg:gap-y-8",
+            "tablet_gap_x": "md:gap-x-8",
+            "tablet_gap_y": "md:gap-y-8",
+            "mobile_gap_x": "gap-x-2",
+            "mobile_gap_y": "gap-y-6",
+            "vertical_alignment": "stretch",
+            "alignment": "stretch"
+          },
+          "blocks": {
+            "text": {
+              "type": "stack",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "alignment": "space-between",
+                "position": "flex-start",
+                "height": "fill",
+                "gap_desktop": 24,
+                "gap_mobile": 18,
+                "enable_padding": false
+              },
+              "blocks": {
+                "intro": {
+                  "type": "stack",
+                  "settings": {
+                    "layout_direction_desktop": "vt-stack--vertical",
+                    "layout_direction_tablet": "vt-stack--vertical",
+                    "layout_direction_mobile": "vt-stack--vertical",
+                    "wrap_content": "nowrap",
+                    "width": "fill",
+                    "alignment": "flex-start",
+                    "position": "flex-start",
+                    "height": "fit",
+                    "gap_desktop": 8,
+                    "gap_mobile": 14,
+                    "enable_padding": true,
+                    "padding_top_desktop": 28,
+                    "padding_top_mobile": 0
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "{{ closest.collection.title }}",
+                        "heading_size": "vt-heading-h1",
+                        "heading_alignment": "text-inherit",
+                        "heading_tag": "h1",
+                        "animation_type": "none"
+                      }
+                    },
+                    "description": {
+                      "type": "paragraph",
+                      "settings": {
+                        "text": "{{ closest.collection.description }}",
+                        "paragraph_size": "vt-paragraph-large",
+                        "paragraph_alignment": "text-inherit",
+                        "animation_type": "none",
+                        "enable_max_width": true,
+                        "paragraph_max_width": 520
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "description"
+                  ]
+                },
+                "badges": {
+                  "type": "stack",
+                  "settings": {
+                    "layout_direction_desktop": "vt-stack--horizontal",
+                    "layout_direction_tablet": "vt-stack--horizontal",
+                    "layout_direction_mobile": "vt-stack--horizontal",
+                    "alignment": "flex-start",
+                    "position": "center",
+                    "wrap_content": "wrap",
+                    "width": "fit",
+                    "height": "fit",
+                    "gap_desktop": 12,
+                    "gap_mobile": 8,
+                    "enable_padding": false
+                  },
+                  "blocks": {
+                    "badge_certified": {
+                      "type": "badge",
+                      "settings": {
+                        "text": "",
+                        "icon": "get-dressed",
+                        "badge_size": "vt-paragraph-extra-small",
+                        "radius": "3.125rem",
+                        "width": "fit",
+                        "gap": 4,
+                        "color_style": "accent",
+                        "animation_type": "none"
+                      }
+                    },
+                    "badge_trees": {
+                      "type": "badge",
+                      "settings": {
+                        "text": "",
+                        "icon": "sprout",
+                        "badge_size": "vt-paragraph-extra-small",
+                        "radius": "3.125rem",
+                        "width": "fit",
+                        "gap": 4,
+                        "color_style": "accent",
+                        "animation_type": "none"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "badge_certified",
+                    "badge_trees"
+                  ]
+                }
+              },
+              "block_order": [
+                "intro",
+                "badges"
+              ]
+            },
+            "media": {
+              "type": "stack",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "alignment": "flex-start",
+                "position": "flex-end",
+                "height": "fill",
+                "gap_desktop": 28,
+                "gap_mobile": 22,
+                "enable_padding": false
+              },
+              "blocks": {
+                "image": {
+                  "type": "collection-image",
+                  "settings": {
+                    "image_ratio": "4 / 5",
+                    "image_ratio_mobile": "4 / 5",
+                    "image_corner": 0
+                  }
+                },
+                "impact": {
+                  "type": "impact-meter",
+                  "settings": {
+                    "label": "Collection impact",
+                    "value": "",
+                    "text_size": "vt-paragraph-medium",
+                    "width_desktop": 640,
+                    "bar_height": 7
+                  }
+                }
+              },
+              "block_order": [
+                "image",
+                "impact"
+              ]
+            }
+          },
+          "block_order": [
+            "text",
+            "media"
+          ]
         }
       },
       "block_order": [
         "breadcrumbs",
-        "title",
-        "description"
+        "columns"
       ]
     }
   ]

@@ -1,0 +1,146 @@
+{% doc %}
+  Collection image: the image added to the collection in Shopify admin
+  (collection.image). It fills the column it is placed in.
+
+  Collections without an image show nothing on the storefront, so the other
+  blocks keep their place; the theme editor shows a short notice instead.
+  Self-contained: callers must leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'collection-image', id: 'collection-image' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_collection = closest.collection | default: collection
+  assign vt_image = vt_collection.image
+
+  assign vt_ratio = block.settings.image_ratio
+  if vt_ratio == 'adapt'
+    assign vt_ratio = vt_image.aspect_ratio | default: 1
+  endif
+
+  assign vt_ratio_mobile = block.settings.image_ratio_mobile
+  if vt_ratio_mobile == 'same'
+    assign vt_ratio_mobile = vt_ratio
+  elsif vt_ratio_mobile == 'adapt'
+    assign vt_ratio_mobile = vt_image.aspect_ratio | default: 1
+  endif
+
+  # Near the top of the page the image is loaded right away (it is often the
+  # Largest Contentful Paint)
+  assign vt_loading = 'lazy'
+  assign vt_priority = 'auto'
+  if section.location == 'template' and section.index <= 2
+    assign vt_loading = 'eager'
+    if section.index == 1
+      assign vt_priority = 'high'
+    endif
+  endif
+-%}
+
+{%- if vt_image != blank -%}
+  <div
+    class="vt-collection-image"
+    style="--vt-collection-image-ratio: {{ vt_ratio }}; --vt-collection-image-ratio-mobile: {{ vt_ratio_mobile }}; --vt-collection-image-radius: {{ block.settings.image_corner | divided_by: 16.0 }}rem;"
+    {{ block.shopify_attributes }}
+  >
+    {%- assign vt_alt = vt_image.alt | default: vt_collection.title -%}
+    {%- assign vt_focal = 'object-position: ' | append: vt_image.presentation.focal_point | append: ';' -%}
+    {{
+      vt_image
+      | image_url: width: 1600
+      | image_tag:
+        loading: vt_loading,
+        fetchpriority: vt_priority,
+        widths: '375,550,750,1000,1300,1600',
+        sizes: '(min-width: 768px) 45vw, 100vw',
+        class: 'vt-collection-image__img',
+        style: vt_focal,
+        alt: vt_alt
+    }}
+  </div>
+{%- elsif request.design_mode -%}
+  <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
+    {{- 'general.collection_image.editor_notice' | t -}}
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .vt-collection-image {
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: var(--vt-collection-image-ratio-mobile);
+    border-radius: var(--vt-collection-image-radius, 0);
+  }
+
+  @media screen and (min-width: 768px) {
+    .vt-collection-image {
+      aspect-ratio: var(--vt-collection-image-ratio);
+    }
+  }
+
+  .vt-collection-image__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collection image",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the image added to the collection in Shopify admin. Hidden on collections without an image."
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Aspect ratio (desktop)",
+      "options": [
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "16 / 9", "label": "Wide (16:9)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "5 / 4", "label": "Landscape (5:4)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio_mobile",
+      "label": "Aspect ratio (mobile)",
+      "options": [
+        { "value": "same", "label": "Same as desktop" },
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "16 / 9", "label": "Wide (16:9)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "9 / 10", "label": "Portrait (9:10)" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "range",
+      "id": "image_corner",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection image",
+      "category": "t:general.categories.basic"
+    }
+  ]
+}
+{% endschema %}
