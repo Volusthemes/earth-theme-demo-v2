@@ -1,0 +1,599 @@
+{% comment %}
+  Featured collection: a heading area and one collection as a carousel of product cards.    
+{% endcomment %}
+
+{%- liquid
+  assign s = section.settings
+
+  # Search page: shown only when a search finds nothing (always in the theme editor)
+  assign vt_hidden = false
+  if s.search_nothing_only and request.design_mode == false
+    assign vt_hidden = true
+    if template.name == 'search' and search.performed and search.terms != blank and search.results_count == 0
+      assign vt_hidden = false
+      for vt_filter in search.filters
+        if vt_filter.active_values.size > 0 or vt_filter.min_value.value != nil or vt_filter.max_value.value != nil
+          assign vt_hidden = true
+        endif
+      endfor
+    endif
+  endif
+  
+  assign inner_classes = 'vt-section__inner'
+  if s.make_section_page_width
+    assign inner_classes = inner_classes | append: ' vt-page-width'
+  endif
+
+  assign slides_per_view_desktop = s.slides_per_view_desktop | default: 4
+  # Tablet: Large = 2, Compact = 3; mobile: Large = 1, Compact = 2
+  assign slides_per_view_tablet = 3
+  if s.tablet_card_size == 'large'
+    assign slides_per_view_tablet = 2
+  endif
+  assign slides_per_view_mobile = 1
+  if s.mobile_card_size == 'compact'
+    assign slides_per_view_mobile = 2
+  endif
+
+  assign vt_tab_type = 'collection'
+  if s.collection == blank
+    assign vt_tab_type = 'all'
+  endif
+  assign vt_panel_id = section.id | append: '-products'
+-%}
+
+{%- unless vt_hidden -%}
+  {% render 'section-styles', section: section %}
+
+  <div
+    class="vt-section vt-featured-collection{% if s.slide_style == 'offset' %} vt-featured-collection--offset{% endif %}"
+    style="
+      --vt-products-gap: {% render 'fluid-clamp', min_px: s.space_between_mobile, max_px: s.space_between_desktop %};
+      --vt-slides-desktop: {{ slides_per_view_desktop }};
+      --vt-slides-tablet: {{ slides_per_view_tablet }};
+      --vt-slides-mobile: {{ slides_per_view_mobile }};
+      --vt-slide-offset: {{ s.slide_offset | default: 15 }}%;
+    "
+  >
+    <div class="{{ inner_classes }}">
+      <div class="vt-featured-collection__header">
+        {% content_for 'block', type: 'stack', id: 'featured-collection-header' %}
+      </div>
+
+      {% render 'products-tab-panel',
+        section: section,
+        panel_id: vt_panel_id,
+        tab_type: vt_tab_type,
+        collection: s.collection,
+        is_active: true,
+        is_tabpanel: false
+      %}
+    </div>
+  </div>
+{%- endunless -%}
+
+{% stylesheet %}
+  /* Carousel and cards: snippets/products-tab-panel, styled with the Products
+     tab carousel section. Here only what that styling reads from the section. */
+  .vt-featured-collection {
+    --vt-products-fg: var(--vt-section-color, var(--vt-foreground-color, currentColor));
+  }
+
+  /* Offset slide style (desktop): the first product sits a % of the carousel
+     width from the edge. A left-aligned heading area moves in by the same %, so
+     it lines up with that product; a centered one stays centered. */
+  @media screen and (min-width: 990px) {
+    .vt-featured-collection--offset .vt-featured-collection__header:not(:has(> .vt-stack--align-center)) {
+      padding-inline-start: var(--vt-slide-offset);
+    }
+  }
+
+  @media screen and (max-width: 989px) {
+    /* Side gutters the carousel bleeds through: section padding, or the page width padding */
+    .vt-featured-collection {
+      --vt-products-bleed-start: var(--vt-section-padding-inline-start, 0px);
+      --vt-products-bleed-end: var(--vt-section-padding-inline-end, 0px);
+      --vt-slides-peek: 0.3;
+    }
+
+    .vt-featured-collection .vt-page-width {
+      --vt-products-bleed-start: var(--vt-page-padding, 0px);
+      --vt-products-bleed-end: var(--vt-page-padding, 0px);
+    }
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 989px) {
+    .vt-featured-collection {
+      --vt-slides-peek: 0.5;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.vtFeaturedCollectionInit) return;
+    window.vtFeaturedCollectionInit = true;
+
+    const init = (root) => {
+      root?.querySelectorAll('[data-swiper]').forEach((element) => window.vtSlider?.init(element));
+    };
+
+    const boot = () => document.querySelectorAll('.vt-featured-collection').forEach(init);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+
+    document.addEventListener('shopify:section:load', (event) => {
+      init(event.target.querySelector?.('.vt-featured-collection'));
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "tag": "section",
+  "class": "featured-collection-section",
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Leave empty to show products from your whole store."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Product gap"
+    },
+    {
+      "type": "range",
+      "id": "space_between_desktop",
+      "label": "Gap (desktop)",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "space_between_mobile",
+      "label": "Gap (mobile)",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "range",
+      "id": "slides_per_view_desktop",
+      "label": "Slides per view (desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "tablet_card_size",
+      "label": "Product item (tablet)",
+      "options": [
+        {
+          "value": "large",
+          "label": "2"
+        },
+        {
+          "value": "compact",
+          "label": "3"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "mobile_card_size",
+      "label": "Product item (mobile)",
+      "options": [
+        {
+          "value": "large",
+          "label": "1"
+        },
+        {
+          "value": "compact",
+          "label": "2"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "slide_style",
+      "label": "Slide style",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "offset",
+          "label": "Offset"
+        }
+      ],
+      "default": "standard",
+      "info": "Offset keeps the current product a set distance from the left edge, with part of the previous product showing"
+    },
+    {
+      "type": "range",
+      "id": "slide_offset",
+      "label": "Offset from edge",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "default": 15,
+      "info": "Percentage of the carousel width, on desktop. On mobile and tablet the carousel swipes, with the first product on the page margin.",
+      "visible_if": "{{ section.settings.slide_style == 'offset' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "arrows_style",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ],
+      "default": "primary",
+      "label": "Arrows style",
+      "visible_if": "{{ section.settings.show_arrows == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "arrows_on_hover",
+      "label": "Show arrows only on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Loop slides",
+      "default": false,
+      "info": "Only active when there are more slides than visible"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Enable autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_delay",
+      "label": "Autoplay delay",
+      "min": 2000,
+      "max": 8000,
+      "step": 500,
+      "unit": "ms",
+      "default": 4000
+    },
+    {
+      "type": "header",
+      "content": "Search page"
+    },
+    {
+      "type": "checkbox",
+      "id": "search_nothing_only",
+      "label": "Only when a search finds nothing",
+      "info": "On the search page: products to explore instead of an empty page. Always shown in the theme editor.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section gap"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 48,
+      "label": "Gap (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 32,
+      "label": "Gap (mobile)"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "gradient",
+          "label": "Gradient"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Leave empty to use the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'solid' }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Leave empty to use colors from the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'gradient' }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "color",
+      "id": "paragraph_color",
+      "label": "Paragraph",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 100,
+      "label": "Top (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 100,
+      "label": "Bottom (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Left (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Right (desktop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_mobile_padding",
+      "default": true,
+      "label": "Custom for mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 60,
+      "label": "Top (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 60,
+      "label": "Bottom (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Left (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Right (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "make_section_page_width",
+      "default": true,
+      "label": "Apply max width"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection",
+      "blocks": [
+        {
+          "type": "stack",
+          "id": "featured-collection-header",
+          "static": true,
+          "settings": {
+            "layout_direction_desktop": "vt-stack--horizontal",
+            "layout_direction_tablet": "vt-stack--horizontal",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "alignment": "space-between",
+            "position": "flex-end",
+            "width": "fill",
+            "height": "fit",
+            "gap_desktop": 32,
+            "gap_mobile": 20
+          },
+          "blocks": [
+            {
+              "type": "stack",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 20,
+                "gap_mobile": 16
+              },
+              "blocks": [
+                {
+                  "type": "heading-group",
+                  "settings": {
+                    "direction": "vertical",
+                    "alignment": "left",
+                    "gap_desktop": 16,
+                    "gap_mobile": 12,
+                    "width": "fit",
+                    "hide_icon_mobile": false
+                  },
+                  "blocks": [
+                    {
+                      "type": "icons",
+                      "settings": {
+                        "icon": "leaf",
+                        "icon_size_desktop": 40,
+                        "icon_size_mobile": 24,
+                        "show_box": false,
+                        "box_size_desktop": 56,
+                        "box_size_mobile": 40,
+                        "box_radius": "50%",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5,
+                        "color_style": "secondary"
+                      }
+                    },
+                    {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "Add a section heading",
+                        "heading_size": "vt-heading-h2",
+                        "heading_alignment": "text-inherit",
+                        "heading_tag": "h2",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Tell customers what they will find in this collection.</p>",
+                    "paragraph_size": "vt-paragraph-large",
+                    "paragraph_alignment": "text-inherit",
+                    "paragraph_width": "fit",
+                    "enable_max_width": true,
+                    "paragraph_max_width": 600,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.2,
+                    "animation_easing": "ease-out-sine",
+                    "animation_blur_intensity": 5
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

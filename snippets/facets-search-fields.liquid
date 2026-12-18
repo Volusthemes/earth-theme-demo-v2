@@ -1,0 +1,12 @@
+{% doc %}
+  Hidden fields that keep the search words, and the type of results when the
+  URL asks for one, while customers filter or sort the search page.
+
+  @example
+  {% render 'facets-search-fields' %}
+{% enddoc %}
+
+<input type="hidden" name="q" value="{{ search.terms | escape }}">
+{%- if search.types.size < 3 -%}
+  <input type="hidden" name="type" value="{{ search.types | join: ',' | escape }}">
+{%- endif -%}

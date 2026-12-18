@@ -1,70 +1,1017 @@
 {% comment %}
-  This section is used in the search template to render search results for
-  products, articles, and pages.
+  Search page: title and search field, one tab per type of result, then the
+  results. Filters and sorting open in the drawer, like the collection page.
+
+  - Tabs are links to ?type=product, article or page: one type per page gives
+    full counts and correct pagination, which a mixed search doesn't.
+  - A search without a type (the search field, the header) goes on to the first
+    tab with results; with nothing found at all it shows the No results state.
+  - Products: toolbar, filters and grid from snippets/facets-*.liquid and
+    assets/facets.js. The root keeps the vt-collection class those styles and
+    assets/collection.js look for.
+  - assets/search.js fills in the other tabs' counts (sections/search-count).
+  - A Featured collection section set to "Only when a search finds nothing"
+    follows the No results state (templates/search.json).
 
   https://shopify.dev/docs/storefronts/themes/architecture/templates/search
 {% endcomment %}
 
-<h1>{{ 'search.title' | t }}</h1>
+{%- comment -%} Around the whole section: search.results_count is only right once the page size is known {%- endcomment -%}
+{%- assign vt_results_per_page = section.settings.products_per_page | default: 24 -%}
+{%- paginate search.results by vt_results_per_page -%}
+{%- liquid
+  assign s = section.settings
 
-<form action="{{ routes.search_url }}" method="get" role="search">
-  <input
-    type="search"
-    size="50"
-    name="q"
-    value="{{ search.terms | escape }}"
-    placeholder="{{ 'search.placeholder' | t }}"
-  >
-  <button type="submit">{{ 'search.submit' | t }}</button>
-</form>
+  assign inner_classes = 'vt-section__inner'
+  if s.make_section_page_width
+    assign inner_classes = inner_classes | append: ' vt-page-width'
+  endif
 
-{% if search.performed %}
-  {% if search.results_count == 0 %}
-    <p>{{ 'search.no_results_html' | t: terms: search.terms }}</p>
-  {% else %}
-    <p>{{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}</p>
+  assign vt_has_search = false
+  if search.performed and search.terms != blank
+    assign vt_has_search = true
+  endif
 
-    <div class="search-results">
-      {% paginate search.results by 20 %}
-        {% # Search result items may be an article, a page, or a product. %}
-        {% for result in search.results %}
-          <div class="search-result">
-            {% assign featured_image = result.featured_image | default: result.image %}
-            {% if featured_image %}
-              {% render 'image', class: 'search-result__image', image: featured_image, url: result.url, width: 400 %}
-            {% endif %}
-            <div class="search-result__content">
-              <p>
-                {{ result.title | link_to: result.url }}
-                {% if result.price %}
-                  {{ result.price | money_with_currency }}
-                {% endif %}
-              </p>
-            </div>
+  # The current tab; 'all' when the URL doesn't ask for one type
+  assign vt_tab = 'all'
+  if search.types.size == 1
+    assign vt_tab = search.types | first
+  endif
+
+  assign vt_active_filters = 0
+  for vt_filter in search.filters
+    if vt_filter.type == 'price_range'
+      if vt_filter.min_value.value != nil or vt_filter.max_value.value != nil
+        assign vt_active_filters = vt_active_filters | plus: 1
+      endif
+    else
+      assign vt_active_filters = vt_active_filters | plus: vt_filter.active_values.size
+    endif
+  endfor
+
+  # Which state: no search yet, results, no match for the filters, nothing in
+  # this tab, nothing found at all
+  assign vt_state = 'start'
+  if vt_has_search
+    assign vt_state = 'results'
+    if search.results_count == 0
+      if vt_active_filters > 0
+        assign vt_state = 'no_results'
+      elsif vt_tab == 'all'
+        assign vt_state = 'nothing'
+      else
+        assign vt_state = 'empty'
+      endif
+    endif
+  endif
+
+  # Where a search without a type goes on to
+  assign vt_first_tab = ''
+  if vt_tab == 'all' and vt_state == 'results'
+    assign vt_found_types = search.results | map: 'object_type'
+    if vt_found_types contains 'product'
+      assign vt_first_tab = 'product'
+    elsif vt_found_types contains 'article'
+      assign vt_first_tab = 'article'
+    else
+      assign vt_first_tab = 'page'
+    endif
+  endif
+
+  case vt_tab
+    when 'product'
+      assign vt_count_label = 'search.product_count' | t: count: search.results_count
+      assign vt_empty_title = 'search.empty_products_title' | t: terms: search.terms
+    when 'article'
+      assign vt_count_label = 'search.article_count' | t: count: search.results_count
+      assign vt_empty_title = 'search.empty_articles_title' | t: terms: search.terms
+    when 'page'
+      assign vt_count_label = 'search.page_count' | t: count: search.results_count
+      assign vt_empty_title = 'search.empty_pages_title' | t: terms: search.terms
+    else
+      assign vt_count_label = ''
+      assign vt_empty_title = 'search.empty_title' | t: terms: search.terms
+  endcase
+
+  assign vt_show_sort = false
+  assign vt_use_drawer = false
+  assign vt_show_toolbar = false
+  if vt_tab == 'product'
+    if vt_state == 'results' or vt_state == 'no_results'
+      if s.enable_sorting and search.sort_options.size > 0
+        assign vt_show_sort = true
+      endif
+      if s.enable_filtering and search.filters.size > 0
+        assign vt_use_drawer = true
+      endif
+      if vt_show_sort or vt_use_drawer or s.show_result_count or s.enable_column_switch
+        assign vt_show_toolbar = true
+      endif
+    endif
+  endif
+
+  assign vt_show_columns = false
+  if s.enable_column_switch and vt_tab == 'product' and vt_state == 'results'
+    assign vt_show_columns = true
+  endif
+
+  assign vt_show_tabs = false
+  if vt_has_search and vt_state != 'nothing'
+    assign vt_show_tabs = true
+  endif
+
+  assign vt_drawer_id = 'FacetsDrawer-' | append: section.id
+  assign vt_input_id = 'SearchInput-' | append: section.id
+  assign vt_types = 'product,article,page' | split: ','
+
+  assign vt_terms_param = search.terms | url_encode
+  assign vt_terms_url = routes.search_url | append: '?q=' | append: vt_terms_param
+
+  # Removes every filter, keeps the search words, the type and the sort order
+  assign vt_clear_url = vt_terms_url
+  if vt_tab != 'all'
+    assign vt_clear_url = vt_clear_url | append: '&type=' | append: vt_tab
+  endif
+  if search.sort_by != blank and search.sort_by != search.default_sort_by
+    assign vt_sort_param = search.sort_by | url_encode
+    assign vt_clear_url = vt_clear_url | append: '&sort_by=' | append: vt_sort_param
+  endif
+
+  # No results: "Need help?" goes to the link chosen, else the Contact page if there is one
+  assign vt_help_url = s.help_link
+  if vt_help_url == blank and pages.contact != empty
+    assign vt_help_url = pages.contact.url
+  endif
+
+  assign vt_button_hover = ''
+  if settings.buttons_hover_effect == 'standard'
+    assign vt_button_hover = ' vt-button--hover-standard'
+  endif
+-%}
+
+{%- if vt_first_tab != blank -%}
+  {%- comment -%} Before anything paints; the search words and any other parameters stay {%- endcomment -%}
+  <script>
+    (function () {
+      var url = new URL(window.location.href);
+      if (url.searchParams.has('type')) return;
+      url.searchParams.set('type', '{{ vt_first_tab }}');
+      url.searchParams.delete('page');
+      window.location.replace(url.href);
+    })();
+  </script>
+{%- endif -%}
+
+{%- comment -%} The search field, in the header or in the No results state. No type: the search goes to the first tab with results {%- endcomment -%}
+{%- capture vt_search_form -%}
+  <form class="vt-search__form" action="{{ routes.search_url }}" method="get" role="search">
+    <label class="vt-visually-hidden" for="{{ vt_input_id }}">{{ 'search.placeholder' | t }}</label>
+    <button class="vt-search__icon-button vt-search__submit" type="submit" aria-label="{{ 'search.submit' | t }}">
+      {% render 'icons', icon: 'search' %}
+    </button>
+    <input
+      class="vt-input vt-search__input"
+      type="search"
+      id="{{ vt_input_id }}"
+      name="q"
+      value="{{ search.terms | escape }}"
+      placeholder="{{ 'search.placeholder' | t }}"
+      autocomplete="off"
+      enterkeyhint="search"
+    >
+    {%- comment -%} Shown by assets/search.js, and only while there is text {%- endcomment -%}
+    <button class="vt-search__icon-button vt-search__clear" type="button" aria-label="{{ 'search.clear' | t }}" data-vt-search-clear hidden>
+      {% render 'icons', icon: 'close' %}
+    </button>
+  </form>
+{%- endcapture -%}
+
+{% render 'section-styles', section: section %}
+
+<div class="vt-section vt-collection vt-search{% if vt_state == 'nothing' %} vt-search--nothing{% endif %}" data-section-id="{{ section.id }}">
+  {%- if vt_show_columns -%}
+    {%- comment -%} The customer's column choice, shared with the collection page and applied before the grid paints {%- endcomment -%}
+    <script>
+      try {
+        var vtColumns = localStorage.getItem('vt-collection-columns');
+        if (vtColumns) document.currentScript.parentElement.dataset.columns = vtColumns;
+      } catch (error) {}
+    </script>
+  {%- endif -%}
+
+  <div class="{{ inner_classes }}">
+    {%- if vt_state == 'nothing' -%}
+      {%- comment -%} Nothing found in any type {%- endcomment -%}
+      <div class="vt-search__nothing">
+        <span class="vt-search__nothing-icon">{% render 'icons', icon: 'no-results' %}</span>
+        <h1 class="vt-heading-h2 vt-search__nothing-title">{{ vt_empty_title }}</h1>
+        <p class="vt-paragraph-medium vt-search__nothing-text">{{ 'search.empty_text' | t }}</p>
+        {{ vt_search_form }}
+
+        {%- assign vt_popular = s.popular_searches | split: ',' -%}
+        {%- if s.popular_searches != blank -%}
+          <div class="vt-search__popular">
+            <h2 class="vt-paragraph-small vt-search__popular-title" id="PopularSearches-{{ section.id }}">{{ 'search.popular_title' | t }}</h2>
+            <ul class="vt-search__popular-list" role="list" aria-labelledby="PopularSearches-{{ section.id }}">
+              {%- for vt_term in vt_popular -%}
+                {%- assign vt_term = vt_term | strip -%}
+                {%- if vt_term != blank -%}
+                  <li>
+                    <a class="vt-search__popular-link vt-paragraph-small" href="{{ routes.search_url }}?q={{ vt_term | url_encode }}">{{ vt_term | escape }}</a>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
           </div>
-        {% endfor %}
+        {%- endif -%}
 
-        {%- assign vt_pagination_label = 'search.pagination_label' | t -%}
-        {% content_for 'block', type: '_pagination', id: 'vt-pagination', paginate: paginate, aria_label: vt_pagination_label %}
-      {% endpaginate %}
-    </div>
-  {% endif %}
-{% endif %}
+        {%- if vt_help_url != blank -%}
+          <a class="vt-link vt-paragraph-medium vt-search__help" href="{{ vt_help_url }}">
+            <span class="vt-link-label">{{ 'search.help' | t }}</span>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <div class="vt-search__header">
+        <h1 class="vt-heading-h2 vt-search__title">
+          {%- if vt_has_search -%}
+            {{ 'search.results_title' | t: terms: search.terms }}
+          {%- else -%}
+            {{ 'search.title' | t }}
+          {%- endif -%}
+        </h1>
+        {{ vt_search_form }}
+      </div>
+    {%- endif -%}
+
+    {%- if vt_use_drawer -%}
+      <vt-facets
+        class="vt-facets"
+        data-section-id="{{ section.id }}"
+        data-styles="{{ 'modal.css' | asset_url }} {{ 'drawer.css' | asset_url }} {{ 'facets.css' | asset_url }}"
+      >
+    {%- endif -%}
+
+    {%- if vt_show_tabs -%}
+      <nav class="vt-search__tabs vt-tabs-scroller" aria-label="{{ 'search.tabs_label' | t }}" data-vt-search-tabs>
+        <ul class="vt-search__tab-list" role="list">
+          {%- for vt_type in vt_types -%}
+            <li>
+              <a
+                class="vt-search__tab vt-paragraph-large"
+                href="{{ vt_terms_url }}&type={{ vt_type }}"
+                {% if vt_type == vt_tab %}
+                  aria-current="page"
+                {% else %}
+                  data-vt-search-count="{{ vt_type }}"
+                {% endif %}
+              >
+                {%- case vt_type -%}
+                  {%- when 'product' -%}{{ 'search.products_tab' | t }}
+                  {%- when 'article' -%}{{ 'search.articles_tab' | t }}
+                  {%- else -%}{{ 'search.pages_tab' | t }}
+                {%- endcase %}
+                <span class="vt-search__tab-count"{% if vt_type == vt_tab %} data-vt-facets-region="tab-count"{% endif %}>
+                  {%- if vt_type == vt_tab -%}{{ 'search.tab_count' | t: count: search.results_count }}{%- endif -%}
+                </span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    {%- if s.enable_filtering and vt_tab == 'product' and vt_state == 'results' and search.filters.size == 0 and request.design_mode -%}
+      <p class="vt-paragraph-small m-0 opacity-70">{{ 'general.collection_filters.editor_notice' | t }}</p>
+    {%- endif -%}
+
+    {%- if vt_show_toolbar -%}
+      {%- render 'facets-toolbar',
+        results: search,
+        section_id: section.id,
+        action: routes.search_url,
+        count_label: vt_count_label,
+        drawer_id: vt_drawer_id,
+        active_count: vt_active_filters,
+        show_filters: vt_use_drawer,
+        show_sort: vt_show_sort,
+        show_count: s.show_result_count,
+        show_columns: vt_show_columns
+      -%}
+    {%- endif -%}
+
+    {%- if vt_use_drawer -%}
+      <div class="vt-collection__active" data-vt-facets-region="active">
+        {%- render 'facets-active', results: search, clear_url: vt_clear_url -%}
+      </div>
+    {%- endif -%}
+
+    {%- unless vt_state == 'nothing' or vt_state == 'start' -%}
+      <div class="vt-collection__results" data-vt-facets-region="results">
+        {%- case vt_state -%}
+          {%- when 'empty' -%}
+            <div class="vt-collection__empty">
+              <span class="vt-search__nothing-icon">{% render 'icons', icon: 'no-results' %}</span>
+              <h2 class="vt-heading-h3 vt-search__empty-title">{{ vt_empty_title }}</h2>
+              <p class="vt-paragraph-medium">{{ 'search.empty_text' | t }}</p>
+              {%- comment -%} "View 3 articles": shown by assets/search.js for the types that do have results {%- endcomment -%}
+              <div class="vt-search__suggestions" data-vt-search-suggestions hidden>
+                {%- for vt_type in vt_types -%}
+                  {%- if vt_type != vt_tab -%}
+                    <a class="vt-button vt-button--outline{{ vt_button_hover }}" href="{{ vt_terms_url }}&type={{ vt_type }}" data-type="{{ vt_type }}" hidden></a>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- when 'no_results' -%}
+            <div class="vt-collection__empty">
+              <h2 class="vt-heading-h3">{{ 'collections.no_results_title' | t }}</h2>
+              <p class="vt-paragraph-medium">{{ 'collections.no_results_text' | t }}</p>
+              <a class="vt-button vt-button--primary{{ vt_button_hover }}" href="{{ vt_clear_url }}" data-vt-facets-clear>{{ 'collections.clear_filters' | t }}</a>
+            </div>
+          {%- when 'results' -%}
+            {%- liquid
+              assign vt_products = search.results | where: 'object_type', 'product'
+              assign vt_has_content = false
+              for result in search.results
+                if result.object_type != 'product'
+                  assign vt_has_content = true
+                  break
+                endif
+              endfor
+            -%}
+
+            {%- if vt_products.size > 0 -%}
+              {%- assign vt_products_label = 'collections.products_label' | t -%}
+              <div class="vt-search__products">
+                <h2 class="vt-visually-hidden">{{ vt_products_label }}</h2>
+                {% content_for 'block',
+                  type: '_products-list',
+                  id: 'products-list',
+                  products: vt_products,
+                  aria_label: vt_products_label
+                %}
+              </div>
+            {%- endif -%}
+
+            {%- if vt_has_content -%}
+              <div class="vt-search__content">
+                <h2 class="vt-visually-hidden">
+                  {%- case vt_tab -%}
+                    {%- when 'article' -%}{{ 'search.articles_tab' | t }}
+                    {%- when 'page' -%}{{ 'search.pages_tab' | t }}
+                    {%- else -%}{{ 'search.content_title' | t }}
+                  {%- endcase -%}
+                </h2>
+                <ul class="vt-search__content-grid" role="list">
+                  {%- for result in search.results -%}
+                    {%- case result.object_type -%}
+                      {%- when 'article' -%}
+                        <li>
+                          {%- render 'article-card',
+                            article: result,
+                            heading_tag: 'h3',
+                            sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+                          -%}
+                        </li>
+                      {%- when 'page' -%}
+                        <li>
+                          <article class="vt-search__page">
+                            <p class="vt-search__page-type vt-paragraph-small">{{ 'search.page_label' | t }}</p>
+                            <h3 class="{{ settings.blog_card_heading_size }} vt-search__page-title">
+                              <a class="vt-search__page-link" href="{{ result.url }}">{{ result.title | escape }}</a>
+                            </h3>
+                            {%- assign vt_excerpt = result.content | strip_html | strip | truncatewords: 24 -%}
+                            {%- if vt_excerpt != blank -%}
+                              <p class="vt-search__page-text vt-paragraph-medium">{{ vt_excerpt }}</p>
+                            {%- endif -%}
+                          </article>
+                        </li>
+                    {%- endcase -%}
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            {%- assign vt_pagination_label = 'search.pagination_label' | t -%}
+            {% content_for 'block', type: '_pagination', id: 'vt-pagination', paginate: paginate, aria_label: vt_pagination_label %}
+        {%- endcase -%}
+      </div>
+    {%- endunless -%}
+
+    {%- if vt_use_drawer -%}
+      {%- render 'facets-drawer',
+        results: search,
+        section_id: section.id,
+        drawer_id: vt_drawer_id,
+        action: routes.search_url,
+        clear_url: vt_clear_url,
+        count: search.results_count,
+        count_label: vt_count_label,
+        show_sort: vt_show_sort,
+        tag_groups: s.filter_tag_groups
+      -%}
+      </vt-facets>
+    {%- endif -%}
+  </div>
+</div>
+
+<script src="{{ 'search.js' | asset_url }}" type="module"></script>
+{%- if vt_show_toolbar -%}
+  <script src="{{ 'collection.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+{%- if vt_use_drawer -%}
+  <script src="{{ 'facets.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+{%- endpaginate -%}
 
 {% stylesheet %}
-  .search-results {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  /* ---------- Title and search field ---------- */
+
+  .vt-search__header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
   }
-  /* The pagination spans the whole row under the results */
-  .search-results .vt-pagination {
-    grid-column: 1 / -1;
+
+  .vt-search__title {
+    min-width: 0;
+    margin: 0;
+    color: var(--vt-section-color, var(--vt-foreground-color));
+    overflow-wrap: anywhere;
+  }
+
+  .vt-search__form {
+    position: relative;
+    width: 100%;
+    margin: 0;
+  }
+
+  .vt-search__input {
+    padding-inline: 3rem;
+  }
+
+  .vt-search__input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .vt-search__icon-button {
+    position: absolute;
+    inset-block: 0;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .vt-search__icon-button[hidden],
+  .vt-search__input:placeholder-shown ~ .vt-search__clear {
+    display: none;
+  }
+
+  .vt-search__submit {
+    inset-inline-start: 0;
+  }
+
+  .vt-search__clear {
+    inset-inline-end: 0;
+  }
+
+  .vt-search__icon-button svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .vt-search__clear svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .vt-search__icon-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-search__header {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .vt-search__header .vt-search__form {
+      flex: none;
+      width: min(48%, 36rem);
+    }
+  }
+
+  /* ---------- Tabs ---------- */
+
+  .vt-search__tabs {
+    box-shadow: inset 0 -1px var(--vt-section-color, var(--vt-foreground-color));
+  }
+
+  .vt-search__tab-list {
+    display: flex;
+    gap: 1.5rem;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vt-search__tab {
+    position: relative;
+    display: block;
+    padding-block: 0.75rem 1rem;
+    padding-inline-end: 1.5rem;
+    color: var(--vt-section-paragraph-color, var(--vt-color-primary));
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+
+  .vt-search__tab::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 0.125rem;
+    background-color: var(--vt-color-secondary);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .vt-search__tab:hover {
+    color: var(--vt-section-color, var(--vt-foreground-color));
+  }
+
+  .vt-search__tab[aria-current='page'] {
+    color: var(--vt-section-color, var(--vt-foreground-color));
+    font-weight: 600;
+  }
+
+  .vt-search__tab[aria-current='page']::after {
+    opacity: 1;
+  }
+
+  .vt-search__tab:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  /* Keeps a place for the number until it loads, so the tabs barely move */
+  .vt-search__tab-count:empty {
+    display: inline-block;
+    min-width: 2.5em;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vt-search__tab-list {
+      gap: 0.75rem;
+    }
+
+    .vt-search__tab {
+      padding-inline-end: 0.75rem;
+    }
+  }
+
+  /* ---------- No results ---------- */
+
+  .vt-search--nothing {
+    border-block-end: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  }
+
+  .vt-search__nothing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    max-width: 50rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .vt-search__nothing > * {
+    margin: 0;
+  }
+
+  .vt-search__nothing-icon {
+    display: block;
+    color: var(--vt-section-color, var(--vt-foreground-color));
+  }
+
+  .vt-search__nothing-icon svg {
+    display: block;
+    width: clamp(3rem, 2.5rem + 1.5vw, 4.25rem);
+    height: auto;
+  }
+
+  .vt-search__nothing-title,
+  .vt-search__empty-title {
+    color: var(--vt-section-color, var(--vt-foreground-color));
+    overflow-wrap: anywhere;
+  }
+
+  .vt-search__nothing-text {
+    color: var(--vt-section-paragraph-color, var(--vt-color-primary));
+  }
+
+  .vt-search__nothing .vt-search__form {
+    max-width: 37.5rem;
+    margin-block-start: 1rem;
+  }
+
+  .vt-search__popular {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-start: 1rem;
+  }
+
+  .vt-search__popular-title {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .vt-search__popular-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Same look as the applied filter chips */
+  .vt-search__popular-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.25rem 1.25rem;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 999px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s ease-out;
+  }
+
+  .vt-search__popular-link:hover {
+    border-color: currentColor;
+  }
+
+  .vt-search__popular-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .vt-search__help {
+    margin-block-start: 0.5rem;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .vt-link-hover--underline .vt-search__help {
+    text-decoration: none;
+  }
+
+  .vt-search__suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .vt-search__suggestions[hidden],
+  .vt-search__suggestions [hidden] {
+    display: none;
+  }
+
+  /* ---------- Articles and pages ---------- */
+
+  .vt-search__content-grid {
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-search__content-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .vt-search__content-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Pages have no image: a bordered card, clickable as a whole */
+  .vt-search__page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 1.5rem;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    transition: border-color 0.2s ease-out;
+  }
+
+  .vt-search__page:hover {
+    border-color: currentColor;
+  }
+
+  .vt-search__page > * {
+    margin: 0;
+  }
+
+  .vt-search__page-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .vt-search__page-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .vt-search__page-link:focus-visible {
+    outline: none;
+  }
+
+  .vt-search__page-link:focus-visible::after {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .vt-search__page-text {
+    color: var(--vt-section-paragraph-color, var(--vt-color-primary));
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.search",
-  "settings": []
+  "name": "Search results",
+  "tag": "section",
+  "class": "search-results-section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Results per page",
+      "min": 4,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Filtering"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Enable filtering",
+      "info": "Filters open in a drawer. Choose them in the [Search & Discovery app](https://apps.shopify.com/search-and-discovery).",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "filter_tag_groups",
+      "label": "Filters shown as pills",
+      "info": "Filter names, separated by commas, to show as pill buttons instead of checkboxes. Works with any filter source (tags, metafields, options), except price, availability and color swatches. Example: Certification, Values",
+      "default": "Certification, Values",
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "header",
+      "content": "Toolbar"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Show sorting",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_result_count",
+      "label": "Show result count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_column_switch",
+      "label": "Let customers change columns",
+      "info": "Desktop only. Customers can show 2, 3 or 4 products per row; their choice is remembered. Default columns: Products grid block.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "No results"
+    },
+    {
+      "type": "text",
+      "id": "popular_searches",
+      "label": "Popular searches",
+      "info": "Search words shown as links when nothing is found, separated by commas. Example: Linen dress, Gift ideas"
+    },
+    {
+      "type": "url",
+      "id": "help_link",
+      "label": "Need help link",
+      "info": "Leave empty to use your Contact page."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "paragraph",
+      "content": "Space between the toolbar, the products and the pagination."
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 32,
+      "label": "Gap (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24,
+      "label": "Gap (mobile)"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "gradient",
+          "label": "Gradient"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Leave empty to use the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'solid' }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Leave empty to use colors from the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'gradient' }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "color",
+      "id": "paragraph_color",
+      "label": "Paragraph",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 60,
+      "label": "Top (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 80,
+      "label": "Bottom (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Left (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Right (desktop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_mobile_padding",
+      "default": true,
+      "label": "Custom for mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "label": "Top (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 56,
+      "label": "Bottom (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Left (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Right (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "make_section_page_width",
+      "default": true,
+      "label": "Apply max width"
+    }
+  ]
 }
 {% endschema %}

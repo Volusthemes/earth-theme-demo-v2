@@ -5,9 +5,11 @@
 
   - Sorting: a GET form, so it works without JavaScript; assets/collection.js
     submits it when the choice changes. Active filters are kept as hidden fields.
-  - Filtering: a drawer with snippets/facets-form.liquid and the applied
+  - Filtering: a drawer (snippets/facets-drawer.liquid) and the applied
     filters as chips (snippets/facets-active.liquid). assets/facets.js applies
     each change at once through the Section Rendering API, without a reload.
+  - The toolbar and the drawer are snippets shared with the search page
+    (facets-toolbar, facets-drawer). All styles are in facets-toolbar.
   - Columns (desktop): the customer's choice is stored in localStorage and
     applied by a tiny inline script before the grid paints (no layout shift).
   - Empty states (Theme Store): an empty collection, or filters with no match.
@@ -47,8 +49,12 @@
     endif
   endif
 
-  assign vt_sort_by = collection.sort_by | default: collection.default_sort_by
-  assign vt_sort_id = 'SortBy-' | append: section.id
+  assign vt_count_label = 'collections.product_count' | t: count: collection.products_count
+
+  assign vt_show_columns = false
+  if s.enable_column_switch and vt_state == 'products'
+    assign vt_show_columns = true
+  endif
 
   assign vt_show_sort = false
   if s.enable_sorting and collection.sort_options.size > 0
@@ -62,10 +68,6 @@
   endif
 
   assign vt_drawer_id = 'FacetsDrawer-' | append: section.id
-  assign vt_drawer_title_key = 'collections.filters.title'
-  if vt_show_sort
-    assign vt_drawer_title_key = 'collections.filters.title_with_sort'
-  endif
 
   # Removes every filter, keeps the sort order
   assign vt_clear_url = collection.url
@@ -120,108 +122,18 @@
     {%- endif -%}
 
     {%- if vt_show_toolbar -%}
-      <div class="vt-collection__toolbar vt-paragraph-small">
-        <div class="vt-collection__toolbar-start">
-        {%- if vt_use_drawer -%}
-          {%- liquid
-            assign vt_active_filters_label = ''
-            if vt_active_filters > 0
-              assign vt_active_filters_label = 'collections.filters.active_count' | t: count: vt_active_filters
-            endif
-          -%}
-          {%- comment -%} command/commandfor opens the drawer without JavaScript in supporting browsers {%- endcomment -%}
-          <button
-            type="button"
-            class="vt-collection__filter-button"
-            command="show-modal"
-            commandfor="{{ vt_drawer_id }}"
-            aria-haspopup="dialog"
-            data-vt-facets-open
-          >
-            <span class="vt-collection__filter-icon" aria-hidden="true">{% render 'icons', icon: 'filter' %}</span>
-            {%- if vt_show_sort -%}
-              <span class="vt-collection__filter-text vt-collection__filter-text--desktop">{{ 'collections.filters.open' | t }}</span>
-              <span class="vt-collection__filter-text vt-collection__filter-text--mobile">{{ 'collections.filters.open_with_sort' | t }}</span>
-            {%- else -%}
-              <span class="vt-collection__filter-text">{{ 'collections.filters.open' | t }}</span>
-            {%- endif -%}
-            <span class="vt-collection__filter-count" data-vt-facets-region="trigger-count">
-              {%- if vt_active_filters > 0 -%}
-                <span aria-hidden="true">{{ vt_active_filters }}</span>
-                <span class="vt-visually-hidden">, {{ vt_active_filters_label }}</span>
-              {%- endif -%}
-            </span>
-          </button>
-        {%- endif -%}
-
-        {%- if vt_show_sort -%}
-          <form class="vt-collection__sort{% if vt_use_drawer %} vt-collection__sort--desktop{% endif %}" action="{{ collection.url }}" method="get" data-vt-sort-form>
-            {%- comment -%} Keep the active filters when the sort order changes {%- endcomment -%}
-            {%- for vt_filter in collection.filters -%}
-              {%- if vt_filter.type == 'price_range' -%}
-                {%- if vt_filter.min_value.value != nil -%}
-                  <input type="hidden" name="{{ vt_filter.min_value.param_name }}" value="{{ vt_filter.min_value.value | money_without_currency | replace: ',', '' }}">
-                {%- endif -%}
-                {%- if vt_filter.max_value.value != nil -%}
-                  <input type="hidden" name="{{ vt_filter.max_value.param_name }}" value="{{ vt_filter.max_value.value | money_without_currency | replace: ',', '' }}">
-                {%- endif -%}
-              {%- else -%}
-                {%- for vt_value in vt_filter.active_values -%}
-                  <input type="hidden" name="{{ vt_value.param_name }}" value="{{ vt_value.value | escape }}">
-                {%- endfor -%}
-              {%- endif -%}
-            {%- endfor -%}
-
-            <label class="vt-collection__sort-label" for="{{ vt_sort_id }}">{{ 'collections.sort_by' | t }}</label>
-            <span class="vt-select vt-collection__select">
-              <select id="{{ vt_sort_id }}" class="vt-input" name="sort_by">
-                {%- for vt_option in collection.sort_options -%}
-                  <option value="{{ vt_option.value | escape }}"{% if vt_option.value == vt_sort_by %} selected{% endif %}>
-                    {{- vt_option.name | escape -}}
-                  </option>
-                {%- endfor -%}
-              </select>
-              <span class="vt-select__icon" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
-            </span>
-            <noscript>
-              <button type="submit" class="vt-button vt-button--outline{{ vt_button_hover }} vt-collection__sort-submit">{{ 'collections.sort_apply' | t }}</button>
-            </noscript>
-          </form>
-        {%- endif -%}
-        </div>
-
-        <div class="vt-collection__toolbar-end">
-          {%- if s.show_product_count -%}
-            <p class="vt-collection__count" id="ProductCount-{{ section.id }}" data-vt-facets-region="count">
-              {{- 'collections.product_count' | t: count: collection.products_count -}}
-            </p>
-          {%- endif -%}
-
-          {%- if s.enable_column_switch and vt_state == 'products' -%}
-            {%- comment -%} Hidden until assets/collection.js runs: without it the buttons would do nothing {%- endcomment -%}
-            <vt-collection-columns class="vt-collection__columns" role="group" aria-label="{{ 'collections.columns.label' | t }}" hidden>
-              {%- for vt_count in (2..4) -%}
-                <button
-                  type="button"
-                  class="vt-collection__columns-button"
-                  data-columns="{{ vt_count }}"
-                  aria-pressed="false"
-                  aria-label="{{ 'collections.columns.option' | t: count: vt_count }}"
-                >
-                  {%- case vt_count -%}
-                    {%- when 2 -%}{% render 'icons', icon: 'grid-two-column' %}
-                    {%- when 3 -%}{% render 'icons', icon: 'grid-three-column' %}
-                    {%- else -%}{% render 'icons', icon: 'grid-four-column' %}
-                  {%- endcase -%}
-                  <span class="vt-tooltip{% if forloop.last %} vt-tooltip--end{% endif %} vt-paragraph-extra-small" aria-hidden="true">
-                    {{- 'collections.columns.tooltip' | t: count: vt_count -}}
-                  </span>
-                </button>
-              {%- endfor -%}
-            </vt-collection-columns>
-          {%- endif -%}
-        </div>
-      </div>
+      {%- render 'facets-toolbar',
+        results: collection,
+        section_id: section.id,
+        action: collection.url,
+        count_label: vt_count_label,
+        drawer_id: vt_drawer_id,
+        active_count: vt_active_filters,
+        show_filters: vt_use_drawer,
+        show_sort: vt_show_sort,
+        show_count: s.show_product_count,
+        show_columns: vt_show_columns
+      -%}
     {%- endif -%}
 
     {%- if vt_use_drawer -%}
@@ -264,49 +176,17 @@
     </div>
 
     {%- if vt_use_drawer -%}
-      {%- liquid
-        assign vt_status = 'collections.product_count' | t: count: collection.products_count
-        assign vt_title_id = 'FacetsTitle-' | append: section.id
-        assign vt_drawer_title = vt_drawer_title_key | t
+      {%- render 'facets-drawer',
+        results: collection,
+        section_id: section.id,
+        drawer_id: vt_drawer_id,
+        action: collection.url,
+        clear_url: vt_clear_url,
+        count: collection.products_count,
+        count_label: vt_count_label,
+        show_sort: vt_show_sort,
+        tag_groups: s.filter_tag_groups
       -%}
-      {%- comment -%} Announces the new product count after a change (empty on load, filled by facets.js) {%- endcomment -%}
-      <p class="vt-visually-hidden" role="status" data-vt-facets-status data-vt-facets-region="status" data-text="{{ vt_status | escape }}"></p>
-
-      <dialog class="vt-modal vt-drawer vt-drawer--start{% if settings.drawer_style == 'floating' %} vt-modal--floating{% endif %}" id="{{ vt_drawer_id }}" aria-labelledby="{{ vt_title_id }}">
-        <div class="vt-modal__sheet">
-          <div class="vt-modal__panel vt-drawer__panel">
-            {%- render 'drawer-header', title: vt_drawer_title, title_id: vt_title_id -%}
-
-            <div class="vt-drawer__body">
-              {%- render 'facets-form',
-                results: collection,
-                section_id: section.id,
-                show_sort: vt_show_sort,
-                tag_groups: s.filter_tag_groups
-              -%}
-            </div>
-
-            <div class="vt-drawer__footer">
-              <a class="vt-button vt-button--outline{{ vt_button_hover }}" href="{{ vt_clear_url }}" data-vt-facets-clear>
-                {{- 'collections.filters.clear_all' | t -}}
-              </a>
-              <button type="submit" class="vt-button vt-button--primary{{ vt_button_hover }}" form="Facet-{{ section.id }}-form">
-                <span data-vt-facets-region="view-results">
-                  {{- 'collections.filters.view_results' | t: count: collection.products_count -}}
-                </span>
-              </button>
-            </div>
-
-            <p class="vt-visually-hidden" role="status" data-vt-facets-status></p>
-          </div>
-        </div>
-      </dialog>
-
-      <noscript>
-        {{ 'modal.css' | asset_url | stylesheet_tag }}
-        {{ 'drawer.css' | asset_url | stylesheet_tag }}
-        {{ 'facets.css' | asset_url | stylesheet_tag }}
-      </noscript>
       </vt-facets>
     {%- endif -%}
   </div>
@@ -316,326 +196,6 @@
 {%- if vt_use_drawer -%}
   <script src="{{ 'facets.js' | asset_url }}" type="module"></script>
 {%- endif -%}
-
-{% stylesheet %}
-  .vt-collection__toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 1.5rem;
-  }
-
-  .vt-collection__sort {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0;
-  }
-
-  .vt-collection__sort-label {
-    white-space: nowrap;
-  }
-
-  .vt-collection__select .vt-input {
-    --vt-input-height: 2.75rem;
-    width: auto;
-    min-width: 12rem;
-    font-size: inherit;
-  }
-
-  .vt-collection__toolbar-end {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    margin-inline-start: auto;
-  }
-
-  .vt-collection__count {
-    margin: 0;
-    white-space: nowrap;
-  }
-
-  /* ---------- Filters button, applied filters, results ---------- */
-
-  .vt-collection__toolbar-start {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1rem;
-  }
-
-  .vt-collection__filter-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    transition: border-color 0.2s ease-out;
-  }
-
-  .vt-collection__filter-button:hover {
-    border-color: currentColor;
-  }
-
-  .vt-collection__filter-button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  .vt-collection__filter-icon svg {
-    display: block;
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .vt-collection__filter-count:not(:empty) {
-    display: inline-grid;
-    place-items: center;
-    min-width: 1.375rem;
-    height: 1.375rem;
-    padding-inline: 0.25rem;
-    border-radius: 999px;
-    background: var(--vt-color-accent);
-    color: var(--vt-foreground-color);
-    font-size: 0.75rem;
-    line-height: 1;
-  }
-
-  .vt-collection__filter-text--mobile {
-    display: none;
-  }
-
-  @media screen and (max-width: 749px) {
-    .vt-collection__filter-text--desktop,
-    .vt-collection__sort--desktop {
-      display: none;
-    }
-
-    .vt-collection__filter-text--mobile {
-      display: inline;
-    }
-  }
-
-  /* The filters element and the results wrapper keep the section's own gap
-     between the toolbar, the products and the pagination */
-  .vt-facets {
-    display: contents;
-  }
-
-  .vt-collection__results {
-    display: flex;
-    flex-direction: column;
-    gap: var(--vt-section-gap, 0);
-  }
-
-  .vt-collection__active:empty {
-    display: none;
-  }
-
-  /* Applied filters sit close under the toolbar they belong to */
-  .vt-collection__active {
-    margin-block-start: calc(1rem - var(--vt-section-gap, 0px));
-  }
-
-  .vt-facets__active {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-  }
-
-  .vt-facets__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .vt-facets__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.25rem;
-    padding: 0.25rem 0.875rem;
-    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-    border-radius: 999px;
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
-  }
-
-  .vt-facets__chip:hover {
-    border-color: currentColor;
-  }
-
-  .vt-facets__chip:focus-visible,
-  .vt-facets__clear:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  .vt-facets__chip-icon svg {
-    display: block;
-    width: 0.625rem;
-    height: 0.625rem;
-  }
-
-  .vt-facets__clear {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.25rem;
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .vt-link-hover--underline .vt-facets__clear {
-    text-decoration: none;
-  }
-
-  /* Results dim while new ones load (only when it takes a moment) */
-  .vt-collection__results {
-    transition: opacity 0.2s ease-out;
-  }
-
-  .vt-collection__results:empty {
-    display: none;
-  }
-
-  .vt-collection__results[aria-busy='true'] {
-    opacity: 0.5;
-    transition-delay: 0.1s;
-  }
-
-  .vt-collection__toolbar {
-    scroll-margin-top: calc(var(--vt-header-height, 0px) + 1rem);
-  }
-
-  /* Column choice: desktop only, where the grid follows it */
-  /* The buttons keep their 44px tap area, but the last icon lines up with the
-     grid's edge: the group reaches past it by the space beside the icon,
-     half of (44px button - 16px icon). That space is the page margin. */
-  .vt-collection__columns {
-    display: none;
-    gap: 0;
-    margin-inline-end: calc((2.75rem - 1rem) / -2);
-  }
-
-  @media screen and (min-width: 990px) {
-    .vt-collection__columns:not([hidden]) {
-      display: flex;
-    }
-  }
-
-  .vt-collection__columns-button {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    cursor: pointer;
-  }
-
-  /* Icons are not square (2 bars are narrower than 4): same height, own width */
-  /* Unselected icons fade (still 4:1 on the default colors); the tooltip doesn't */
-  .vt-collection__columns-button svg {
-    width: auto;
-    height: 1rem;
-    opacity: 0.6;
-    transition: opacity 0.2s ease-out;
-  }
-
-  .vt-collection__columns-button:hover svg,
-  .vt-collection__columns-button[aria-pressed='true'] svg {
-    opacity: 1;
-  }
-
-  .vt-collection__columns-button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  @media screen and (min-width: 990px) {
-    .vt-collection[data-columns='2'] .vt-products-list__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .vt-collection[data-columns='3'] .vt-products-list__grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .vt-collection[data-columns='4'] .vt-products-list__grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  /* Column change animation (assets/collection.js): only the cards move */
-  .vt-collection-transition {
-    view-transition-name: none;
-  }
-
-  .vt-collection-transition::view-transition-group(*) {
-    animation-duration: 0.4s;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .vt-collection-transition::view-transition-old(*),
-  .vt-collection-transition::view-transition-new(*) {
-    animation-duration: 0.25s;
-  }
-
-  /* Phones: label hidden visually (the select names the order), field fills the row */
-  @media screen and (max-width: 749px) {
-    .vt-collection__sort-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-
-    .vt-collection__select .vt-input {
-      min-width: 0;
-      max-width: 13rem;
-    }
-  }
-
-  .vt-collection__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    padding-block: clamp(2rem, 1rem + 4vw, 5rem);
-    text-align: center;
-  }
-
-  .vt-collection__empty > * {
-    margin: 0;
-  }
-
-  .vt-collection__empty .vt-button {
-    margin-block-start: 0.5rem;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .vt-collection__columns-button {
-      transition: none;
-    }
-  }
-{% endstylesheet %}
 
 {% schema %}
 {

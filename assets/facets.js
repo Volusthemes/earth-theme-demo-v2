@@ -1,7 +1,6 @@
 /**
- * Filters drawer for collection (and later search) results.
- * Markup: sections/collection.liquid, snippets/facets-form.liquid,
- * snippets/facets-active.liquid. Styles: assets/modal.css, assets/drawer.css,
+ * Filters drawer for collection and search results.
+ * Markup: sections/collection.liquid, sections/search.liquid, snippets/facets-*.liquid. Styles: assets/modal.css, assets/drawer.css,
  * assets/facets.css (loaded when the drawer first opens).
  *
  * - Every change applies at once: the section is fetched through the Section

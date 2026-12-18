@@ -7,7 +7,6 @@
   @param {image} image - The image to be rendered
   @param {string} [url] - An optional destination URL for the image
   @param {string} [class] - Optional class to be added to the image wrapper
-  @param {number} [width] - The highest resolution width of the image to be rendered
 
   @example
   {% render 'image', image: product.featured_image %}
@@ -15,14 +14,11 @@
   {% render 'image',
     class: 'product__image',
     image: product.featured_image,
-    url: product.url,
-    width: 1200,
+    url: product.url
   %}
 {% enddoc %}
 
 {% liquid
-  assign width = width | default: image.width
-
   if url
     assign wrapper = 'a'
   else
@@ -36,7 +32,7 @@
     href="{{ url }}"
   {% endif %}
 >
-  {{ image | image_url: width: width | image_tag }}
+  {{ image | image_url: width: image.width | image_tag }}
 </{{ wrapper }}>
 
 {% stylesheet %}

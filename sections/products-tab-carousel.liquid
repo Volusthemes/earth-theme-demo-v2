@@ -21,6 +21,9 @@
 
   # Outer class list
   assign section_classes = 'vt-section vt-products-tab-carousel'
+  if section.settings.slide_style == 'offset'
+    assign section_classes = section_classes | append: ' vt-products-tab-carousel--offset'
+  endif
 
   # Inner class list
   assign inner_classes = 'vt-section__inner'
@@ -46,6 +49,7 @@
     --vt-slides-desktop: {{ slides_per_view_desktop }};
     --vt-slides-tablet: {{ slides_per_view_tablet }};
     --vt-slides-mobile: {{ slides_per_view_mobile }};
+    --vt-slide-offset: {{ section.settings.slide_offset | default: 15 }}%;
   "
   {{ section.shopify_attributes }}
 >
@@ -257,6 +261,15 @@
     .vt-products-swiper:not(.swiper-initialized) .vt-products-swiper__slide {
       --vt-slides: var(--vt-slides-desktop, 4);
       flex-shrink: 0;
+    }
+  }
+
+  /* Offset slide style (desktop): the first product sits a % of the carousel
+     width from the edge. A left-aligned heading area moves in by the same %, so
+     it lines up with that product; a centered one stays centered. */
+  @media screen and (min-width: 990px) {
+    .vt-products-tab-carousel--offset .vt-products-tab-carousel__header:not(:has(> .vt-stack--align-center)) {
+      padding-inline-start: var(--vt-slide-offset);
     }
   }
 

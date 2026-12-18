@@ -202,11 +202,49 @@
   },
   "search": {
     "title": "Search",
+    "results_title": "Results for “{{ terms }}”",
     "placeholder": "Search articles, pages, or products",
-    "pagination_label": "Search results pages",
     "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
+    "clear": "Clear search",
+    "tabs_label": "Result types",
+    "tab_count": "({{ count }})",
+    "popular_title": "Popular searches",
+    "help": "Need help? Contact us",
+    "products_tab": "Products",
+    "articles_tab": "Articles",
+    "pages_tab": "Pages",
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "article_count": {
+      "one": "{{ count }} article",
+      "other": "{{ count }} articles"
+    },
+    "page_count": {
+      "one": "{{ count }} page",
+      "other": "{{ count }} pages"
+    },
+    "view_products": {
+      "one": "View {{ count }} product",
+      "other": "View {{ count }} products"
+    },
+    "view_articles": {
+      "one": "View {{ count }} article",
+      "other": "View {{ count }} articles"
+    },
+    "view_pages": {
+      "one": "View {{ count }} page",
+      "other": "View {{ count }} pages"
+    },
+    "content_title": "Articles and pages",
+    "page_label": "Page",
+    "pagination_label": "Search results pages",
+    "empty_title": "No results for “{{ terms }}”",
+    "empty_products_title": "No products for “{{ terms }}”",
+    "empty_articles_title": "No articles for “{{ terms }}”",
+    "empty_pages_title": "No pages for “{{ terms }}”",
+    "empty_text": "Check the spelling or try a more general word."
   },
   "products": {
     "product": {

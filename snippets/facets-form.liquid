@@ -16,11 +16,12 @@
 
   @param {object} results - The collection or search object
   @param {string} section_id - The section ID, for unique element IDs
+  @param {string} action - URL the form is sent to
   @param {boolean} [show_sort] - Show sort options in the form
   @param {string} [tag_groups] - Comma-separated filter labels shown as pills
 
   @example
-  {% render 'facets-form', results: collection, section_id: section.id, show_sort: true, tag_groups: section.settings.filter_tag_groups %}
+  {% render 'facets-form', results: collection, section_id: section.id, action: collection.url, show_sort: true, tag_groups: section.settings.filter_tag_groups %}
 {% enddoc %}
 
 {%- liquid
@@ -39,7 +40,11 @@
   assign vt_tag_names = vt_tag_names | append: '|'
 -%}
 
-<form class="vt-facets__form" action="{{ results.url }}" method="get" id="{{ vt_prefix }}-form" data-vt-facets-form data-default-sort="{{ results.default_sort_by | escape }}">
+<form class="vt-facets__form" action="{{ action }}" method="get" id="{{ vt_prefix }}-form" data-vt-facets-form data-default-sort="{{ results.default_sort_by | escape }}">
+  {%- if results.terms != blank -%}
+    {%- render 'facets-search-fields' -%}
+  {%- endif -%}
+
   {%- if show_sort and results.sort_options.size > 0 -%}
     {%- liquid
       assign vt_sort_name = ''

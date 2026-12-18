@@ -11,10 +11,144 @@
   "sections": {
     "main": {
       "type": "search",
-      "settings": {}
+      "blocks": {
+        "products-list": {
+          "type": "_products-list",
+          "static": true,
+          "settings": {
+            "columns_desktop": "3",
+            "columns_mobile": "2",
+            "gap_desktop": 32,
+            "gap_mobile": 16,
+            "gap_vertical_desktop": 48,
+            "gap_vertical_mobile": 32
+          }
+        }
+      },
+      "settings": {
+        "popular_searches": "Linen dress, Organic tee, Gift ideas, Tote bag"
+      }
+    },
+    "recommendations": {
+      "type": "featured-collection",
+      "settings": {
+        "search_nothing_only": true,
+        "products_to_show": 8,
+        "space_between_desktop": 32,
+        "space_between_mobile": 16,
+        "slides_per_view_desktop": 3,
+        "tablet_card_size": "large",
+        "mobile_card_size": "large",
+        "slide_style": "standard",
+        "show_arrows": true,
+        "arrows_style": "primary",
+        "arrows_on_hover": true,
+        "loop": false,
+        "autoplay": false,
+        "gap": 48,
+        "gap_mobile": 32,
+        "padding_top_desktop": 100,
+        "padding_bottom_desktop": 100,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 60,
+        "padding_bottom_mobile": 60,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      },
+      "blocks": {
+        "featured-collection-header": {
+          "type": "stack",
+          "static": true,
+          "settings": {
+            "layout_direction_desktop": "vt-stack--horizontal",
+            "layout_direction_tablet": "vt-stack--horizontal",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "alignment": "space-between",
+            "position": "flex-end",
+            "width": "fill",
+            "height": "fit",
+            "gap_desktop": 32,
+            "gap_mobile": 20
+          },
+          "blocks": {
+            "heading_stack": {
+              "type": "stack",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 20,
+                "gap_mobile": 16
+              },
+              "blocks": {
+                "heading_group": {
+                  "type": "heading-group",
+                  "settings": {
+                    "direction": "vertical",
+                    "alignment": "left",
+                    "gap_desktop": 16,
+                    "gap_mobile": 12,
+                    "width": "fit",
+                    "hide_icon_mobile": false
+                  },
+                  "blocks": {
+                    "icon": {
+                      "type": "icons",
+                      "settings": {
+                        "icon": "leaf",
+                        "icon_color": "{{ settings.color_palette.secondary }}",
+                        "icon_size_desktop": 56,
+                        "icon_size_mobile": 40,
+                        "show_box": false
+                      }
+                    },
+                    "heading": {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "You might also like",
+                        "heading_size": "vt-heading-h2",
+                        "heading_alignment": "text-left",
+                        "heading_tag": "h2"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "icon",
+                    "heading"
+                  ]
+                },
+                "paragraph": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Take a moment to explore selections tailored just for you.</p>",
+                    "paragraph_size": "vt-paragraph-large",
+                    "paragraph_alignment": "text-left"
+                  }
+                }
+              },
+              "block_order": [
+                "heading_group",
+                "paragraph"
+              ]
+            }
+          },
+          "block_order": [
+            "heading_stack"
+          ]
+        }
+      },
+      "block_order": []
     }
   },
   "order": [
-    "main"
+    "main",
+    "recommendations"
   ]
 }

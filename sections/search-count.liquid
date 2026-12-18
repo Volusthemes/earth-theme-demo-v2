@@ -1,0 +1,30 @@
+{% comment %}
+  Number of results for one type, for the tabs of the search page. Not placed on
+  any page: assets/search.js requests it with the Section Rendering API,
+  /search?q=…&type=article&section_id=search-count
+{% endcomment %}
+
+{%- comment -%} search.results_count is only right inside paginate {%- endcomment -%}
+{%- paginate search.results by 1 -%}
+  {%- liquid
+    assign vt_type = search.types | first
+    case vt_type
+      when 'article'
+        assign vt_link_label = 'search.view_articles' | t: count: search.results_count
+      when 'page'
+        assign vt_link_label = 'search.view_pages' | t: count: search.results_count
+      else
+        assign vt_link_label = 'search.view_products' | t: count: search.results_count
+    endcase
+  -%}
+  <span data-count="{{ search.results_count }}" data-link-label="{{ vt_link_label | escape }}">
+    {{- 'search.tab_count' | t: count: search.results_count -}}
+  </span>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Search count",
+  "settings": []
+}
+{% endschema %}
