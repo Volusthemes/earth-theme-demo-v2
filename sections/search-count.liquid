@@ -1,7 +1,8 @@
 {% comment %}
-  Number of results for one type, for the tabs of the search page. Not placed on
-  any page: assets/search.js requests it with the Section Rendering API,
-  /search?q=…&type=article&section_id=search-count
+  Number of results for one type, for the tabs of the search page and the
+  "View all" link of the search suggestions. Not placed on any page:
+  assets/search.js and assets/search-suggestions.js request it with the
+  Section Rendering API, /search?q=…&type=article&section_id=search-count
 {% endcomment %}
 
 {%- comment -%} search.results_count is only right inside paginate {%- endcomment -%}
@@ -16,8 +17,9 @@
       else
         assign vt_link_label = 'search.view_products' | t: count: search.results_count
     endcase
+    assign vt_view_all = 'search.suggestions.view_all' | t: count: search.results_count, terms: search.terms
   -%}
-  <span data-count="{{ search.results_count }}" data-link-label="{{ vt_link_label | escape }}">
+  <span data-count="{{ search.results_count }}" data-link-label="{{ vt_link_label | escape }}" data-view-all="{{ vt_view_all | escape }}">
     {{- 'search.tab_count' | t: count: search.results_count -}}
   </span>
 {%- endpaginate -%}

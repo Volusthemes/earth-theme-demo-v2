@@ -73,23 +73,17 @@
 {%- endunless -%}
 
 {% stylesheet %}
-  /* Carousel and cards: snippets/products-tab-panel, styled with the Products
-     tab carousel section. Here only what that styling reads from the section. */
   .vt-featured-collection {
     --vt-products-fg: var(--vt-section-color, var(--vt-foreground-color, currentColor));
   }
 
-  /* Offset slide style (desktop): the first product sits a % of the carousel
-     width from the edge. A left-aligned heading area moves in by the same %, so
-     it lines up with that product; a centered one stays centered. */
   @media screen and (min-width: 990px) {
     .vt-featured-collection--offset .vt-featured-collection__header:not(:has(> .vt-stack--align-center)) {
       padding-inline-start: var(--vt-slide-offset);
     }
   }
 
-  @media screen and (max-width: 989px) {
-    /* Side gutters the carousel bleeds through: section padding, or the page width padding */
+  @media screen and (max-width: 989px) {    
     .vt-featured-collection {
       --vt-products-bleed-start: var(--vt-section-padding-inline-start, 0px);
       --vt-products-bleed-end: var(--vt-section-padding-inline-end, 0px);
@@ -400,7 +394,7 @@
       "max": 200,
       "step": 10,
       "unit": "px",
-      "default": 100,
+      "default": 110,
       "label": "Top (desktop)"
     },
     {
@@ -410,7 +404,7 @@
       "max": 200,
       "step": 10,
       "unit": "px",
-      "default": 100,
+      "default": 110,
       "label": "Bottom (desktop)"
     },
     {
@@ -446,7 +440,7 @@
       "max": 100,
       "step": 2,
       "unit": "px",
-      "default": 60,
+      "default": 80,
       "label": "Top (mobile)",
       "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
     },
@@ -457,7 +451,7 @@
       "max": 100,
       "step": 2,
       "unit": "px",
-      "default": 60,
+      "default": 80,
       "label": "Bottom (mobile)",
       "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
     },
@@ -532,7 +526,7 @@
                     "gap_desktop": 16,
                     "gap_mobile": 12,
                     "width": "fit",
-                    "hide_icon_mobile": false
+                    "hide_icon_mobile": true
                   },
                   "blocks": [
                     {

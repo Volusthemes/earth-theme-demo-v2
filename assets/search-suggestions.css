@@ -1,0 +1,573 @@
+/* ==========================================================================
+   Search suggestions (snippets/search-suggestions.liquid,
+   assets/search-suggestions.js). Loaded with assets/modal.css before the
+   dialog first opens, so the page itself doesn't pay for it.
+
+   Desktop: the dialog's field sits exactly over the page's field
+   (--vt-suggest-top / -left / -width, set by the script), the panel hangs
+   under it at the same width. Phones: field at the top of the screen and the
+   panel below it, with a Close button.
+   ========================================================================== */
+
+.vt-search-suggestions {
+  --vt-suggest-line: color-mix(in srgb, currentColor 15%, transparent);
+  --vt-suggest-active: color-mix(in srgb, var(--vt-color-secondary) 22%, var(--vt-background-color));
+  --vt-suggest-padding: 1.25rem;
+}
+
+.vt-search-suggestions[open] {
+  display: block;
+}
+
+.vt-search-suggestions .vt-modal__sheet {
+  position: absolute;
+  top: var(--vt-suggest-top, 0);
+  left: var(--vt-suggest-left, 0);
+  display: flex;
+  flex-direction: column;
+  width: var(--vt-suggest-width, 100%);
+  max-height: calc(100% - var(--vt-suggest-top, 0px) - 1.5rem);
+}
+
+.vt-search-suggestions[open] .vt-modal__sheet {
+  animation: vt-search-suggestions-in 0.2s ease-out;
+}
+
+@keyframes vt-search-suggestions-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-search-suggestions[open] .vt-modal__sheet {
+    animation: none;
+  }
+}
+
+.vt-search-suggestions .vt-modal__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 100%;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+/* The round close only follows the mouse; phones close with the × in the field */
+.vt-search-suggestions:not(.is-cursor) .vt-modal__cursor {
+  display: none;
+}
+
+/* ---------- Field: the same look as the search page's field ---------- */
+
+.vt-search-suggestions__form {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+}
+
+.vt-search-suggestions__field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--vt-background-color);
+}
+
+.vt-search-suggestions__input {
+  padding-inline: 3rem;
+}
+
+.vt-search-suggestions__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.vt-search-suggestions__icon-button {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.vt-search-suggestions__submit {
+  inset-inline-start: 0;
+}
+
+.vt-search-suggestions__clear {
+  inset-inline-end: 0;
+}
+
+.vt-search-suggestions__input:placeholder-shown ~ .vt-search-suggestions__clear {
+  display: none;
+}
+
+.vt-search-suggestions__icon-button svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.vt-search-suggestions__clear svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.vt-search-suggestions__close {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.vt-search-suggestions :is(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* ---------- Panel ---------- */
+
+.vt-search-suggestions__box {
+  min-height: 0;
+  padding-inline: var(--vt-suggest-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--vt-background-color);
+}
+
+.vt-search-suggestions__box[hidden],
+.vt-search-suggestions__start[hidden],
+.vt-search-suggestions__results[hidden],
+.vt-search-suggestions__group[hidden] {
+  display: none;
+}
+
+.vt-search-suggestions__group {
+  padding-block: 1.5rem;
+}
+
+.vt-search-suggestions__group:not([hidden]) ~ .vt-search-suggestions__group {
+  border-block-start: 1px solid var(--vt-suggest-line);
+}
+
+.vt-search-suggestions__group--queries {
+  padding-block-end: 1rem;
+}
+
+.vt-search-suggestions__group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 0.75rem;
+}
+
+.vt-search-suggestions__title {
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vt-search-suggestions__group-head .vt-search-suggestions__title {
+  margin: 0;
+}
+
+.vt-search-suggestions__clear-recent {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Rows: recent searches, "Search for", suggested searches ---------- */
+
+.vt-search-suggestions__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vt-search-suggestions__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+
+.vt-search-suggestions__row:hover,
+.vt-search-suggestions__row[aria-selected='true'] {
+  background: var(--vt-suggest-active);
+}
+
+.vt-search-suggestions__row-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.vt-search-suggestions__row-icon svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.vt-search-suggestions__row-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Suggested searches: the words typed stay regular, the rest is bold */
+.vt-search-suggestions__query {
+  font-weight: 700;
+}
+
+.vt-search-suggestions__query mark {
+  background: none;
+  color: inherit;
+  font-weight: 400;
+}
+
+.vt-search-suggestions__row-action,
+.vt-search-suggestions__row-fill {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.vt-search-suggestions__row-action svg {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* The arrow that puts the suggestion into the field points back at it */
+.vt-search-suggestions__row-fill svg {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  transform: rotate(180deg);
+}
+
+.vt-search-suggestions__key {
+  flex: none;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 0.25rem;
+  background: var(--vt-background-color);
+  font-family: inherit;
+}
+
+/* ---------- Collections ---------- */
+
+.vt-search-suggestions__collections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vt-search-suggestions__collection {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.vt-search-suggestions__collection-media {
+  flex: none;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.vt-search-suggestions__collection-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.vt-search-suggestions__arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.vt-search-suggestions__arrow svg {
+  display: block;
+  width: 0.875rem;
+  height: auto;
+}
+
+[dir='rtl'] .vt-search-suggestions__arrow svg {
+  transform: scaleX(-1);
+}
+
+.vt-search-suggestions__collection:hover .vt-search-suggestions__collection-title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Products ---------- */
+
+.vt-search-suggestions__products {
+  display: flex;
+  flex-direction: column;
+}
+
+.vt-search-suggestions__products > * + * {
+  border-block-start: 1px solid var(--vt-suggest-line);
+}
+
+.vt-search-suggestions__product {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.vt-search-suggestions__products > :first-child .vt-search-suggestions__product,
+.vt-search-suggestions__products > :first-child.vt-search-suggestions__skeleton {
+  padding-block-start: 0;
+}
+
+.vt-search-suggestions__product-item[aria-selected='true'] .vt-search-suggestions__product {
+  background: var(--vt-suggest-active);
+}
+
+.vt-search-suggestions__product-media {
+  flex: none;
+  width: 6.25rem;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.vt-search-suggestions__product-media img,
+.vt-search-suggestions__collection-media img,
+.vt-search-suggestions__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vt-search-suggestions__product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.vt-search-suggestions__product-title {
+  margin: 0;
+}
+
+.vt-search-suggestions__product:hover .vt-search-suggestions__product-title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* While typing: regular title, the words that match in bold */
+.vt-search-suggestions__product-title--match {
+  font-weight: 400;
+}
+
+.vt-search-suggestions__product-title--match .highlight {
+  font-weight: 700;
+}
+
+.vt-search-suggestions__price-compare {
+  margin-inline-start: 0.5rem;
+  opacity: 0.7;
+}
+
+.vt-search-suggestions__empty {
+  margin: 0;
+}
+
+.vt-search-suggestions__empty[hidden],
+.vt-search-suggestions__view-all-item[hidden] {
+  display: none;
+}
+
+.vt-search-suggestions__view-all-item {
+  border-block-start: 1px solid var(--vt-suggest-line);
+}
+
+.vt-search-suggestions__view-all {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding-block-start: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.vt-search-suggestions__view-all-item[aria-selected='true'] .vt-search-suggestions__view-all,
+.vt-search-suggestions__view-all:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Loading: placeholder rows ---------- */
+
+.vt-search-suggestions__skeleton {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 1rem;
+}
+
+.vt-search-suggestions__skeleton-media,
+.vt-search-suggestions__skeleton-line {
+  display: block;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.vt-search-suggestions__skeleton-media {
+  flex: none;
+  width: 6.25rem;
+  aspect-ratio: 3 / 4;
+}
+
+.vt-search-suggestions__skeleton-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vt-search-suggestions__skeleton-line {
+  width: 45%;
+  height: 0.875rem;
+}
+
+.vt-search-suggestions__skeleton-line--short {
+  width: 20%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vt-search-suggestions__skeleton-media,
+  .vt-search-suggestions__skeleton-line {
+    animation: vt-search-suggestions-pulse 1.2s ease infinite alternate;
+  }
+}
+
+@keyframes vt-search-suggestions-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* ---------- Desktop ---------- */
+
+@media screen and (min-width: 750px) {
+  /* Keyboard users get the Close button when they reach it; Esc and the
+     backdrop close the panel too */
+  .vt-search-suggestions__close {
+    position: absolute;
+    top: 0;
+    inset-inline-start: calc(100% + 1rem);
+    padding-inline: 0.75rem;
+    background: var(--vt-background-color);
+  }
+
+  .vt-search-suggestions__close:not(:focus-visible) {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Phones: the whole screen ---------- */
+
+@media screen and (max-width: 749px) {
+  .vt-search-suggestions {
+    --vt-suggest-padding: 1.25rem;
+  }
+
+  .vt-search-suggestions .vt-modal__sheet {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    background: var(--vt-background-color);
+  }
+
+  .vt-search-suggestions .vt-modal__panel {
+    height: 100%;
+    gap: 0;
+  }
+
+  .vt-search-suggestions__form {
+    padding: 1rem var(--vt-suggest-padding) 0.75rem;
+  }
+
+  /* One × in the field: it clears the words, then closes the panel */
+  .vt-search-suggestions__input:placeholder-shown ~ .vt-search-suggestions__clear {
+    display: grid;
+  }
+
+  .vt-search-suggestions__close {
+    display: none;
+  }
+
+  .vt-search-suggestions__box {
+    flex: 1;
+  }
+
+  .vt-search-suggestions__box[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+
+  .vt-search-suggestions__product {
+    gap: 1rem;
+  }
+
+  .vt-search-suggestions__product-media,
+  .vt-search-suggestions__skeleton-media {
+    width: 4.5rem;
+  }
+}

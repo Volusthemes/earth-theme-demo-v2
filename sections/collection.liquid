@@ -121,24 +121,29 @@
       >
     {%- endif -%}
 
-    {%- if vt_show_toolbar -%}
-      {%- render 'facets-toolbar',
-        results: collection,
-        section_id: section.id,
-        action: collection.url,
-        count_label: vt_count_label,
-        drawer_id: vt_drawer_id,
-        active_count: vt_active_filters,
-        show_filters: vt_use_drawer,
-        show_sort: vt_show_sort,
-        show_count: s.show_product_count,
-        show_columns: vt_show_columns
-      -%}
-    {%- endif -%}
+    {%- comment -%} Toolbar and applied filters: one group, so the chips sit 16px under the toolbar without negative margins {%- endcomment -%}
+    {%- if vt_show_toolbar or vt_use_drawer -%}
+      <div class="vt-collection__controls">
+      {%- if vt_show_toolbar -%}
+        {%- render 'facets-toolbar',
+          results: collection,
+          section_id: section.id,
+          action: collection.url,
+          count_label: vt_count_label,
+          drawer_id: vt_drawer_id,
+          active_count: vt_active_filters,
+          show_filters: vt_use_drawer,
+          show_sort: vt_show_sort,
+          show_count: s.show_product_count,
+          show_columns: vt_show_columns
+        -%}
+      {%- endif -%}
 
-    {%- if vt_use_drawer -%}
-      <div class="vt-collection__active" data-vt-facets-region="active">
-        {%- render 'facets-active', results: collection, clear_url: vt_clear_url -%}
+      {%- if vt_use_drawer -%}
+        <div class="vt-collection__active" data-vt-facets-region="active">
+          {%- render 'facets-active', results: collection, clear_url: vt_clear_url -%}
+        </div>
+      {%- endif -%}
       </div>
     {%- endif -%}
 

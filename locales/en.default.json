@@ -244,7 +244,26 @@
     "empty_products_title": "No products for “{{ terms }}”",
     "empty_articles_title": "No articles for “{{ terms }}”",
     "empty_pages_title": "No pages for “{{ terms }}”",
-    "empty_text": "Check the spelling or try a more general word."
+    "empty_text": "Check the spelling or try a more general word.",
+    "suggestions": {
+      "label": "Search suggestions",
+      "close": "Close",
+      "recent_title": "Suggestions",
+      "clear_recent": "Clear all",
+      "clear_recent_label": "Clear all recent searches",
+      "remove_recent": "Remove “{{ terms }}” from recent searches",
+      "collections_title": "Shop by collection",
+      "products_title": "Trending now",
+      "results_products_title": "Products",
+      "search_for": "Search for “{{ terms }}”",
+      "enter_key": "Enter",
+      "view_all": {
+        "one": "View {{ count }} result for “{{ terms }}”",
+        "other": "View all {{ count }} results for “{{ terms }}”"
+      },
+      "view_all_simple": "View all results for “{{ terms }}”",
+      "no_products": "No products for “{{ terms }}”"
+    }
   },
   "products": {
     "product": {

@@ -18,6 +18,7 @@
 
   Output CSS variables:
     --vt-section-bg
+    --vt-section-bg-color (solid color only: the chosen background color, else the page background)
     --vt-section-color
     --vt-section-paragraph-color
     --vt-section-padding-block-start / -end
@@ -77,6 +78,7 @@
 {%- style -%}
   #shopify-section-{{ section.id }} {
     --vt-section-bg: {{ section_bg | default: 'transparent' }};
+    --vt-section-bg-color: {% if s.background_style != 'gradient' and s.background_color != blank %}{{ s.background_color }}{% else %}{{ default_bg | default: 'var(--vt-background-color)' }}{% endif %};
     --vt-section-color: {{ section_color }};
     --vt-section-paragraph-color: {{ paragraph_color }};
     --vt-section-padding-block-start: {% render 'fluid-clamp', min_px: pad_top_mobile, max_px: pad_top %};

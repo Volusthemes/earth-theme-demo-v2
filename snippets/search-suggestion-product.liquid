@@ -1,0 +1,51 @@
+{% doc %}
+  One product in the search suggestions panel: image, title and price. Used for
+  Trending now (snippets/search-suggestions.liquid) and for the products found
+  while customers type (sections/predictive-search.liquid).
+
+  @param {product} product - The product
+  @param {string} [terms] - Search words to show in bold in the title
+  @param {boolean} [option] - Render as a listbox option (results while typing)
+
+  @example
+  {% render 'search-suggestion-product', product: product, terms: predictive_search.terms, option: true %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_title = product.title | escape
+  if terms != blank
+    assign vt_title = vt_title | highlight: terms
+  endif
+  assign vt_media = product.featured_media.preview_image
+-%}
+
+<div class="vt-search-suggestions__product-item"{% if option %} role="option" aria-selected="false"{% endif %}>
+  <a class="vt-search-suggestions__product" href="{{ product.url }}"{% if option %} tabindex="-1"{% endif %} data-vt-suggest-link>
+    <span class="vt-search-suggestions__product-media">
+      {%- if vt_media -%}
+        {{-
+          vt_media
+          | image_url: width: 240
+          | image_tag: widths: '120, 240', sizes: '6.25rem', loading: 'lazy', alt: ''
+        -}}
+      {%- else -%}
+        {{- 'product-1' | placeholder_svg_tag: 'vt-search-suggestions__placeholder' -}}
+      {%- endif -%}
+    </span>
+    <span class="vt-search-suggestions__product-info">
+      <span class="vt-heading-h6 vt-search-suggestions__product-title{% if terms != blank %} vt-search-suggestions__product-title--match{% endif %}">
+        {{- vt_title -}}
+      </span>
+      <span class="vt-paragraph-medium vt-search-suggestions__price">
+        {%- if product.compare_at_price > product.price -%}
+          <span class="vt-visually-hidden">{{ 'products.product.sale_price' | t }}</span>
+          {{ product.price | money }}
+          <span class="vt-visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+          <s class="vt-search-suggestions__price-compare">{{ product.compare_at_price | money }}</s>
+        {%- else -%}
+          {{ product.price | money }}
+        {%- endif -%}
+      </span>
+    </span>
+  </a>
+</div>

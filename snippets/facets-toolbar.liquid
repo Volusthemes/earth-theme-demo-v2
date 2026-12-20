@@ -222,10 +222,14 @@
     height: 1.375rem;
     padding-inline: 0.25rem;
     border-radius: 999px;
-    background: var(--vt-color-accent);
-    color: var(--vt-foreground-color);
+    /* Filled with the text color, number in the section background color */
+    background: currentColor;
     font-size: 0.75rem;
     line-height: 1;
+  }
+
+  .vt-collection__filter-count > [aria-hidden] {
+    color: var(--vt-section-bg-color, var(--vt-background-color));
   }
 
   .vt-collection__filter-text--mobile {
@@ -255,13 +259,25 @@
     gap: var(--vt-section-gap, 0);
   }
 
-  .vt-collection__active:empty {
+  .vt-collection__active:not(:has(*)) {
     display: none;
   }
 
-  /* Applied filters sit close under the toolbar they belong to */
-  .vt-collection__active {
-    margin-block-start: calc(1rem - var(--vt-section-gap, 0px));
+  .vt-collection__controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+
+  .vt-collection__controls ~ .vt-collection__results {
+    margin-block-start: max(0px, 2.5rem - var(--vt-section-gap, 0px));
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-collection__controls ~ .vt-collection__results {
+      margin-block-start: max(0px, 4rem - var(--vt-section-gap, 0px));
+    }
   }
 
   .vt-facets__active {
@@ -274,27 +290,48 @@
   .vt-facets__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* Square tinted chip. Tint and border come from the text color, so the chip
+     follows any section color scheme. 44px tall on mobile (touch target),
+     46px on desktop. Search "Popular searches" links share this look. */
   .vt-facets__chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2.25rem;
-    padding: 0.25rem 0.875rem;
-    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-    border-radius: 999px;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 1.25rem;
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-radius: var(--vt-chip-radius, 0);
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
     color: inherit;
     text-decoration: none;
     transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
   }
 
+  @media screen and (max-width: 749px) {
+    .vt-facets__chips {
+      gap: 0.5rem;
+    }
+
+    .vt-facets__chip {
+      padding-inline: 1rem;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-facets__chip {
+      min-height: 2.875rem;
+    }
+  }
+
   .vt-facets__chip:hover {
-    border-color: currentColor;
+    border-color: color-mix(in srgb, currentColor 50%, transparent);
+    background-color: color-mix(in srgb, currentColor 16%, transparent);
   }
 
   .vt-facets__chip:focus-visible,
@@ -305,17 +342,25 @@
 
   .vt-facets__chip-icon svg {
     display: block;
-    width: 0.625rem;
-    height: 0.625rem;
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
+  /* Underlined at rest, like the design. The underline sits on the text
+     (.vt-underline-link in theme.css), so the 44px tap area doesn't push it
+     down; hovering anywhere on the link draws it back. */
   .vt-facets__clear {
     display: inline-flex;
     align-items: center;
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .vt-facets__clear:hover .vt-underline-link {
+      background-size: 0 1px;
+    }
   }
 
   .vt-link-hover--underline .vt-facets__clear {

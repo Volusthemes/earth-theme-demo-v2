@@ -26,6 +26,8 @@
       endif
     when 'policy'
       assign show_border = section.settings.border_policy
+    when 'search'
+      assign show_border = section.settings.border_search
     else
       assign show_border = section.settings.border_other
   endcase
@@ -172,9 +174,15 @@
     },
     {
       "type": "checkbox",
+      "id": "border_search",
+      "label": "Search page",
+      "default": true
+    },
+    {
+      "type": "checkbox",
       "id": "border_other",
       "label": "Everything else",
-      "info": "Search, cart, collections list, 404 and customer account pages.",
+      "info": "Cart, collections list, 404 and customer account pages.",
       "default": false
     },
     {

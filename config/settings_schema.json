@@ -2012,6 +2012,72 @@
 		]
 	},
 	{
+		"name": "Filter chips",
+		"settings": [
+			{
+				"type": "paragraph",
+				"content": "Applies to the applied filter chips on collection and search pages, and to Popular searches on the search page."
+			},
+			{
+				"type": "range",
+				"id": "chip_radius",
+				"label": "Corner radius",
+				"min": 0,
+				"max": 24,
+				"step": 2,
+				"unit": "px",
+				"default": 0
+			}
+		]
+	},
+	{
+		"name": "Search suggestions",
+		"settings": [
+			{
+				"type": "paragraph",
+				"content": "A panel that opens under the search field on the search page. It suggests searches and products before and while customers type."
+			},
+			{
+				"type": "checkbox",
+				"id": "search_suggestions",
+				"label": "Show search suggestions",
+				"default": true
+			},
+			{
+				"type": "checkbox",
+				"id": "search_recent",
+				"label": "Show recent searches",
+				"default": true,
+				"info": "Each customer's own searches, saved only in their browser.",
+				"visible_if": "{{ settings.search_suggestions }}"
+			},
+			{
+				"type": "text",
+				"id": "search_popular",
+				"label": "Popular searches",
+				"info": "Search words shown as links, separated by commas. Example: Linen dress, Gift ideas. Also shown on the search page when nothing is found."
+			},
+			{
+				"type": "header",
+				"content": "Before customers type"
+			},
+			{
+				"type": "collection_list",
+				"id": "search_collections",
+				"label": "Collections",
+				"limit": 3,
+				"info": "Shown under Shop by collection."
+			},
+			{
+				"type": "product_list",
+				"id": "search_products",
+				"label": "Products",
+				"limit": 4,
+				"info": "Shown under Trending now."
+			}
+		]
+	},
+	{
 		"name": "Product cards",
 		"settings": [
 			{

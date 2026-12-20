@@ -10,6 +10,8 @@
     assets/facets.js. The root keeps the vt-collection class those styles and
     assets/collection.js look for.
   - assets/search.js fills in the other tabs' counts (sections/search-count).
+  - Search suggestions (Theme settings > Search suggestions): the search field
+    opens snippets/search-suggestions.liquid (assets/search-suggestions.js).
   - A Featured collection section set to "Only when a search finds nothing"
     follows the No results state (templates/search.json).
 
@@ -122,6 +124,8 @@
 
   assign vt_drawer_id = 'FacetsDrawer-' | append: section.id
   assign vt_input_id = 'SearchInput-' | append: section.id
+  assign vt_popular_id = 'PopularSearches-' | append: section.id
+  assign vt_suggest_id = 'SearchSuggestions-' | append: section.id
   assign vt_types = 'product,article,page' | split: ','
 
   assign vt_terms_param = search.terms | url_encode
@@ -178,6 +182,7 @@
       placeholder="{{ 'search.placeholder' | t }}"
       autocomplete="off"
       enterkeyhint="search"
+      {% if settings.search_suggestions %}data-vt-suggest="{{ vt_suggest_id }}"{% endif %}
     >
     {%- comment -%} Shown by assets/search.js, and only while there is text {%- endcomment -%}
     <button class="vt-search__icon-button vt-search__clear" type="button" aria-label="{{ 'search.clear' | t }}" data-vt-search-clear hidden>
@@ -203,31 +208,18 @@
     {%- if vt_state == 'nothing' -%}
       {%- comment -%} Nothing found in any type {%- endcomment -%}
       <div class="vt-search__nothing">
-        <span class="vt-search__nothing-icon">{% render 'icons', icon: 'no-results' %}</span>
+        {%- if s.show_icon -%}
+          <span class="vt-search__nothing-icon">{% render 'icons', icon: 'no-results' %}</span>
+        {%- endif -%}
         <h1 class="vt-heading-h2 vt-search__nothing-title">{{ vt_empty_title }}</h1>
         <p class="vt-paragraph-medium vt-search__nothing-text">{{ 'search.empty_text' | t }}</p>
         {{ vt_search_form }}
 
-        {%- assign vt_popular = s.popular_searches | split: ',' -%}
-        {%- if s.popular_searches != blank -%}
-          <div class="vt-search__popular">
-            <h2 class="vt-paragraph-small vt-search__popular-title" id="PopularSearches-{{ section.id }}">{{ 'search.popular_title' | t }}</h2>
-            <ul class="vt-search__popular-list" role="list" aria-labelledby="PopularSearches-{{ section.id }}">
-              {%- for vt_term in vt_popular -%}
-                {%- assign vt_term = vt_term | strip -%}
-                {%- if vt_term != blank -%}
-                  <li>
-                    <a class="vt-search__popular-link vt-paragraph-small" href="{{ routes.search_url }}?q={{ vt_term | url_encode }}">{{ vt_term | escape }}</a>
-                  </li>
-                {%- endif -%}
-              {%- endfor -%}
-            </ul>
-          </div>
-        {%- endif -%}
+        {%- render 'search-popular', heading_id: vt_popular_id, center: true -%}
 
         {%- if vt_help_url != blank -%}
-          <a class="vt-link vt-paragraph-medium vt-search__help" href="{{ vt_help_url }}">
-            <span class="vt-link-label">{{ 'search.help' | t }}</span>
+          <a class="vt-paragraph-medium vt-search__help" href="{{ vt_help_url }}">
+            <span class="vt-underline-link">{{ 'search.help' | t }}</span>
           </a>
         {%- endif -%}
       </div>
@@ -285,24 +277,29 @@
       <p class="vt-paragraph-small m-0 opacity-70">{{ 'general.collection_filters.editor_notice' | t }}</p>
     {%- endif -%}
 
-    {%- if vt_show_toolbar -%}
-      {%- render 'facets-toolbar',
-        results: search,
-        section_id: section.id,
-        action: routes.search_url,
-        count_label: vt_count_label,
-        drawer_id: vt_drawer_id,
-        active_count: vt_active_filters,
-        show_filters: vt_use_drawer,
-        show_sort: vt_show_sort,
-        show_count: s.show_result_count,
-        show_columns: vt_show_columns
-      -%}
-    {%- endif -%}
+    {%- comment -%} Toolbar and applied filters: one group, so the chips sit 16px under the toolbar without negative margins {%- endcomment -%}
+    {%- if vt_show_toolbar or vt_use_drawer -%}
+      <div class="vt-collection__controls">
+      {%- if vt_show_toolbar -%}
+        {%- render 'facets-toolbar',
+          results: search,
+          section_id: section.id,
+          action: routes.search_url,
+          count_label: vt_count_label,
+          drawer_id: vt_drawer_id,
+          active_count: vt_active_filters,
+          show_filters: vt_use_drawer,
+          show_sort: vt_show_sort,
+          show_count: s.show_result_count,
+          show_columns: vt_show_columns
+        -%}
+      {%- endif -%}
 
-    {%- if vt_use_drawer -%}
-      <div class="vt-collection__active" data-vt-facets-region="active">
-        {%- render 'facets-active', results: search, clear_url: vt_clear_url -%}
+      {%- if vt_use_drawer -%}
+        <div class="vt-collection__active" data-vt-facets-region="active">
+          {%- render 'facets-active', results: search, clear_url: vt_clear_url -%}
+        </div>
+      {%- endif -%}
       </div>
     {%- endif -%}
 
@@ -311,7 +308,9 @@
         {%- case vt_state -%}
           {%- when 'empty' -%}
             <div class="vt-collection__empty">
-              <span class="vt-search__nothing-icon">{% render 'icons', icon: 'no-results' %}</span>
+              {%- if s.show_icon -%}
+                <span class="vt-search__nothing-icon">{% render 'icons', icon: 'no-results' %}</span>
+              {%- endif -%}
               <h2 class="vt-heading-h3 vt-search__empty-title">{{ vt_empty_title }}</h2>
               <p class="vt-paragraph-medium">{{ 'search.empty_text' | t }}</p>
               {%- comment -%} "View 3 articles": shown by assets/search.js for the types that do have results {%- endcomment -%}
@@ -416,6 +415,10 @@
   </div>
 </div>
 
+{%- if settings.search_suggestions -%}
+  {%- render 'search-suggestions', dialog_id: vt_suggest_id -%}
+  <script src="{{ 'search-suggestions.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 <script src="{{ 'search.js' | asset_url }}" type="module"></script>
 {%- if vt_show_toolbar -%}
   <script src="{{ 'collection.js' | asset_url }}" type="module"></script>
@@ -537,12 +540,14 @@
     transition: color 0.2s ease;
   }
 
+  /* Same 1px as the base line of the row and in the same place, so it covers it */
   .vt-search__tab::after {
     content: '';
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    height: 0.125rem;
+    z-index: 1;
+    height: 1px;
     background-color: var(--vt-color-secondary);
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -609,8 +614,14 @@
 
   .vt-search__nothing-icon svg {
     display: block;
-    width: clamp(3rem, 2.5rem + 1.5vw, 4.25rem);
+    width: 2.25rem;
     height: auto;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-search__nothing-icon svg {
+      width: 2.875rem;
+    }
   }
 
   .vt-search__nothing-title,
@@ -628,61 +639,24 @@
     margin-block-start: 1rem;
   }
 
-  .vt-search__popular {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
+  .vt-search__nothing .vt-search-popular {
     margin-block-start: 1rem;
   }
 
-  .vt-search__popular-title {
-    margin: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .vt-search__popular-list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* Same look as the applied filter chips */
-  .vt-search__popular-link {
+  /* Underlined at rest; 44px tap area, the underline stays on the text */
+  .vt-search__help {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    padding: 0.25rem 1.25rem;
-    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-    border-radius: 999px;
+    margin-block-start: 0.25rem;
     color: inherit;
     text-decoration: none;
-    transition: border-color 0.2s ease-out;
   }
 
-  .vt-search__popular-link:hover {
-    border-color: currentColor;
-  }
-
-  .vt-search__popular-link:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  .vt-search__help {
-    margin-block-start: 0.5rem;
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .vt-link-hover--underline .vt-search__help {
-    text-decoration: none;
+  @media (hover: hover) {
+    .vt-search__help:hover .vt-underline-link {
+      background-size: 0 1px;
+    }
   }
 
   .vt-search__suggestions {
@@ -827,10 +801,11 @@
       "content": "No results"
     },
     {
-      "type": "text",
-      "id": "popular_searches",
-      "label": "Popular searches",
-      "info": "Search words shown as links when nothing is found, separated by commas. Example: Linen dress, Gift ideas"
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show icon",
+      "default": true,
+      "info": "The magnifying glass above the No results message."
     },
     {
       "type": "url",
@@ -923,7 +898,7 @@
       "max": 200,
       "step": 10,
       "unit": "px",
-      "default": 60,
+      "default": 110,
       "label": "Top (desktop)"
     },
     {
@@ -933,7 +908,7 @@
       "max": 200,
       "step": 10,
       "unit": "px",
-      "default": 80,
+      "default": 110,
       "label": "Bottom (desktop)"
     },
     {
@@ -969,7 +944,7 @@
       "max": 100,
       "step": 2,
       "unit": "px",
-      "default": 40,
+      "default": 80,
       "label": "Top (mobile)",
       "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
     },
@@ -980,7 +955,7 @@
       "max": 100,
       "step": 2,
       "unit": "px",
-      "default": 56,
+      "default": 80,
       "label": "Bottom (mobile)",
       "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
     },

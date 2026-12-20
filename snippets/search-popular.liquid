@@ -1,0 +1,102 @@
+{% doc %}
+  Popular searches: the words from Theme settings > Search suggestions, as
+  links to their search results. Shared by the No results state of the search
+  page and the search suggestions panel. Renders nothing when there are no words.
+
+  @param {string} heading_id - Unique ID for the heading that labels the list
+  @param {boolean} [center] - Center the heading and the links (No results state)
+
+  @example
+  {% render 'search-popular', heading_id: 'PopularSearches-main', center: true %}
+{% enddoc %}
+
+{%- if settings.search_popular != blank -%}
+  {%- assign vt_terms = settings.search_popular | split: ',' -%}
+  <div class="vt-search-popular{% if center %} vt-search-popular--center{% endif %}">
+    <h2 class="vt-paragraph-small vt-search-popular__title" id="{{ heading_id }}">{{ 'search.popular_title' | t }}</h2>
+    <ul class="vt-search-popular__list" role="list" aria-labelledby="{{ heading_id }}">
+      {%- for vt_term in vt_terms -%}
+        {%- assign vt_clean = vt_term | strip -%}
+        {%- if vt_clean != blank -%}
+          <li>
+            <a class="vt-search-popular__link vt-paragraph-small" href="{{ routes.search_url }}?q={{ vt_clean | url_encode }}" data-vt-search-term="{{ vt_clean | escape }}">
+              {{- vt_clean | escape -}}
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .vt-search-popular {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .vt-search-popular--center {
+    align-items: center;
+  }
+
+  .vt-search-popular__title {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .vt-search-popular__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vt-search-popular--center .vt-search-popular__list {
+    justify-content: center;
+  }
+
+  /* Same look as the applied filter chips (snippets/facets-toolbar.liquid) */
+  .vt-search-popular__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.25rem 1.25rem;
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-radius: var(--vt-chip-radius, 0);
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vt-search-popular__list {
+      gap: 0.5rem;
+    }
+
+    .vt-search-popular__link {
+      padding-inline: 1rem;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-search-popular__link {
+      min-height: 2.875rem;
+    }
+  }
+
+  .vt-search-popular__link:hover {
+    border-color: color-mix(in srgb, currentColor 50%, transparent);
+    background-color: color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  .vt-search-popular__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+{% endstylesheet %}

@@ -1,0 +1,35 @@
+{% comment %}
+  Results of the search suggestions while customers type: suggested searches
+  and products. Not placed on any page: assets/search-suggestions.js requests it
+  from the Predictive Search API with the Section Rendering API,
+  /search/suggest?q=…&resources[type]=product,query&section_id=predictive-search
+  The script moves the two lists into the panel (snippets/search-suggestions.liquid).
+{% endcomment %}
+
+{%- if predictive_search.performed -%}
+  {%- assign vt_products = predictive_search.resources.products -%}
+  <div data-vt-suggest-queries>
+    {%- for query in predictive_search.resources.queries -%}
+      <div class="vt-search-suggestions__row" role="option" aria-selected="false" data-vt-suggest-term="{{ query.text | escape }}">
+        <a class="vt-search-suggestions__row-link" href="{{ query.url }}" tabindex="-1" data-vt-suggest-link>
+          <span class="vt-search-suggestions__row-icon" aria-hidden="true">{% render 'icons', icon: 'search' %}</span>
+          <span class="vt-search-suggestions__row-text vt-search-suggestions__query">{{ query.styled_text }}</span>
+        </a>
+        <span class="vt-search-suggestions__row-fill" aria-hidden="true" data-vt-suggest-fill>{% render 'icons', icon: 'arrow-down-right' %}</span>
+      </div>
+    {%- endfor -%}
+  </div>
+
+  <div data-vt-suggest-products data-status="{{ 'search.product_count' | t: count: vt_products.size | escape }}">
+    {%- for product in vt_products -%}
+      {%- render 'search-suggestion-product', product: product, terms: predictive_search.terms, option: true -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": []
+}
+{% endschema %}

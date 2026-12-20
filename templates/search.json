@@ -26,7 +26,11 @@
         }
       },
       "settings": {
-        "popular_searches": "Linen dress, Organic tee, Gift ideas, Tote bag"
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80
       }
     },
     "recommendations": {
@@ -47,13 +51,13 @@
         "autoplay": false,
         "gap": 48,
         "gap_mobile": 32,
-        "padding_top_desktop": 100,
-        "padding_bottom_desktop": 100,
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
         "padding_left_desktop": 34,
         "padding_right_desktop": 34,
         "enable_custom_mobile_padding": true,
-        "padding_top_mobile": 60,
-        "padding_bottom_mobile": 60,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
         "padding_left_mobile": 20,
         "padding_right_mobile": 20,
         "make_section_page_width": true
@@ -96,7 +100,7 @@
                     "gap_desktop": 16,
                     "gap_mobile": 12,
                     "width": "fit",
-                    "hide_icon_mobile": false
+                    "hide_icon_mobile": true
                   },
                   "blocks": {
                     "icon": {

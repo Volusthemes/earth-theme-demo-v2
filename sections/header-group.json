@@ -65,6 +65,7 @@
         "border_contact": true,
         "border_page": false,
         "border_policy": true,
+        "border_search": true,
         "border_other": false,
         "padding_block_desktop": 14,
         "padding_block_mobile": 4,
