@@ -75,6 +75,7 @@ class SearchSuggestions {
     this.searchOption = dialog.querySelector('[data-vt-suggest-search]');
     this.productList = dialog.querySelector('[data-vt-suggest-product-list]');
     this.empty = dialog.querySelector('[data-vt-suggest-empty]');
+    this.none = dialog.querySelector('[data-vt-suggest-none]');
     this.viewAll = dialog.querySelector('[data-vt-suggest-view-all]');
     this.status = dialog.querySelector('[data-vt-suggest-status]');
     this.recentGroup = dialog.querySelector('[data-vt-suggest-recent]');
@@ -134,6 +135,13 @@ class SearchSuggestions {
     style.setProperty('--vt-suggest-top', `${Math.max(rect.top, 0)}px`);
     style.setProperty('--vt-suggest-left', `${rect.left}px`);
     style.setProperty('--vt-suggest-width', `${rect.width}px`);
+
+    // Phones: the part of the screen the on-screen keyboard leaves visible
+    const viewport = window.visualViewport;
+    if (viewport) {
+      style.setProperty('--vt-suggest-viewport', `${viewport.height}px`);
+      style.setProperty('--vt-suggest-offset', `${viewport.offsetTop}px`);
+    }
   }
 
   listen() {
@@ -175,9 +183,13 @@ class SearchSuggestions {
       }
     });
 
-    window.addEventListener('resize', () => {
+    const replace = () => {
       if (this.dialog.open) this.place();
-    });
+    };
+    window.addEventListener('resize', replace);
+    // The on-screen keyboard resizes only the visual viewport
+    window.visualViewport?.addEventListener('resize', replace);
+    window.visualViewport?.addEventListener('scroll', replace);
   }
 
   /** @param {MouseEvent} event */
@@ -344,6 +356,7 @@ class SearchSuggestions {
 
   showStart() {
     this.results.hidden = true;
+    if (this.none) this.none.hidden = true;
     this.start.hidden = false;
     this.input.setAttribute('aria-expanded', 'false');
     this.setActive(null);
@@ -359,10 +372,12 @@ class SearchSuggestions {
     this.box.hidden = false;
     this.input.setAttribute('aria-expanded', 'true');
 
-    this.searchOption.querySelector('[data-vt-suggest-search-text]').textContent = fill(
-      this.dialog.dataset.searchFor,
-      terms
-    );
+    // Search for “<strong>words</strong>”: the words are whatever the customer typed,
+    // added as text (never as HTML); the translation decides where they go
+    const [before, after = ''] = this.dialog.dataset.searchFor.split('[terms]');
+    const strong = document.createElement('strong');
+    strong.textContent = terms;
+    this.searchOption.querySelector('[data-vt-suggest-search-text]').replaceChildren(before, strong, after);
     this.renderMatches(terms);
     this.numberOptions();
     this.setActive(this.searchOption, { scroll: false });
@@ -372,6 +387,7 @@ class SearchSuggestions {
     // Suggested searches of the previous words no longer fit
     for (const row of this.queryList.querySelectorAll('[data-vt-suggest-query]')) row.remove();
     this.empty.hidden = true;
+    if (this.none) this.none.hidden = true;
     this.viewAll.hidden = true;
     this.productList.setAttribute('aria-busy', 'true');
     const rows = Array.from({ length: SKELETON_ROWS }, () => this.templates.skeleton.content.cloneNode(true));
@@ -455,7 +471,9 @@ class SearchSuggestions {
     this.productList.removeAttribute('aria-busy');
     const hasProducts = this.productList.childElementCount > 0;
     this.empty.hidden = hasProducts;
-    if (!hasProducts) this.empty.textContent = fill(this.dialog.dataset.noProducts, terms);
+    if (this.none) this.none.hidden = hasProducts;
+    const emptyText = fill(this.dialog.dataset.noProducts, terms);
+    if (!hasProducts) this.empty.querySelector('[data-vt-suggest-empty-text]').textContent = emptyText;
 
     // View all results, with the number when it came back
     const url = new URL(this.dialog.dataset.searchUrl, window.location.origin);
@@ -471,7 +489,7 @@ class SearchSuggestions {
     this.setActive(active && active.isConnected && !active.closest('[hidden]') ? active : this.searchOption, {
       scroll: false,
     });
-    this.status.textContent = result.status;
+    this.status.textContent = hasProducts ? result.status : emptyText;
   }
 
   /** Recent searches that start with the words typed, the rest of the word in bold */

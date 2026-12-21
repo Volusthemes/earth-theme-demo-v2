@@ -27,6 +27,7 @@
   assign vt_list_id = dialog_id | append: '-list'
   assign vt_recent_id = dialog_id | append: '-recent'
   assign vt_popular_id = dialog_id | append: '-popular'
+  assign vt_popular_none_id = dialog_id | append: '-popular-none'
   assign vt_collections_id = dialog_id | append: '-collections'
   assign vt_products_id = dialog_id | append: '-products'
 
@@ -138,7 +139,8 @@
           {%- if vt_products.count > 0 -%}
             <div class="vt-search-suggestions__group">
               <h2 class="vt-paragraph-small vt-search-suggestions__title" id="{{ vt_products_id }}">{{ 'search.suggestions.products_title' | t }}</h2>
-              <div class="vt-search-suggestions__products" role="list" aria-labelledby="{{ vt_products_id }}">
+              {%- comment -%} A list on desktop, cards in a row that customers swipe on phones {%- endcomment -%}
+              <div class="vt-search-suggestions__products vt-search-suggestions__products--trending" role="list" aria-labelledby="{{ vt_products_id }}">
                 {%- for vt_product in vt_products -%}
                   <div role="listitem">
                     {%- render 'search-suggestion-product', product: vt_product -%}
@@ -164,7 +166,10 @@
           <div class="vt-search-suggestions__group" data-vt-suggest-products-group>
             <p class="vt-paragraph-small vt-search-suggestions__title" aria-hidden="true">{{ 'search.suggestions.results_products_title' | t }}</p>
             <div class="vt-search-suggestions__products" role="group" aria-label="{{ 'search.suggestions.results_products_title' | t }}" data-vt-suggest-product-list></div>
-            <p class="vt-paragraph-medium vt-search-suggestions__empty" data-vt-suggest-empty hidden></p>
+            <div class="vt-search-suggestions__empty" data-vt-suggest-empty hidden>
+              <p class="vt-paragraph-medium" data-vt-suggest-empty-text></p>
+              <p class="vt-paragraph-small vt-search-suggestions__hint">{{ 'search.suggestions.no_products_hint' | t }}</p>
+            </div>
             <div class="vt-search-suggestions__view-all-item" role="option" aria-selected="false" data-vt-suggest-view-all hidden>
               <a class="vt-search-suggestions__view-all vt-paragraph-medium" href="{{ routes.search_url }}" tabindex="-1" data-vt-suggest-link>
                 <span class="vt-search-suggestions__view-all-text"></span>
@@ -173,6 +178,16 @@
             </div>
           </div>
         </div>
+
+        {%- comment -%}
+          No product matches the words: Popular searches as a way on. Outside the
+          listbox, so the links stay ordinary links (Tab reaches them).
+        {%- endcomment -%}
+        {%- if settings.search_popular != blank -%}
+          <div class="vt-search-suggestions__group vt-search-suggestions__none" data-vt-suggest-none hidden>
+            {%- render 'search-popular', heading_id: vt_popular_none_id -%}
+          </div>
+        {%- endif -%}
       </div>
 
       <p class="vt-visually-hidden" role="status" data-vt-suggest-status></p>

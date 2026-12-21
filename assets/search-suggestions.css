@@ -1,12 +1,7 @@
 /* ==========================================================================
    Search suggestions (snippets/search-suggestions.liquid,
    assets/search-suggestions.js). Loaded with assets/modal.css before the
-   dialog first opens, so the page itself doesn't pay for it.
-
-   Desktop: the dialog's field sits exactly over the page's field
-   (--vt-suggest-top / -left / -width, set by the script), the panel hangs
-   under it at the same width. Phones: field at the top of the screen and the
-   panel below it, with a Close button.
+   dialog first opens, so the page itself doesn't pay for it. 
    ========================================================================== */
 
 .vt-search-suggestions {
@@ -53,6 +48,8 @@
   max-height: 100%;
   padding: 0;
   overflow: visible;
+  /* cqi units in the box: the panel width, scrollbar included */
+  container-type: inline-size;
   background: transparent;
 }
 
@@ -142,10 +139,37 @@
 
 .vt-search-suggestions__box {
   min-height: 0;
-  padding-inline: var(--vt-suggest-padding);
+  padding-inline-start: var(--vt-suggest-padding);
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--vt-background-color);
+  /* Same scrollbar as the drawers (assets/drawer.css): thin, palette color, no track */
+  --vt-scrollbar-color: color-mix(in srgb, var(--vt-foreground-color) 50%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--vt-scrollbar-color) transparent;
+}
+
+/* A scrollbar that takes up space sits in the side padding, so the content keeps
+   its width and lines up with the field */
+.vt-search-suggestions__box > * {
+  box-sizing: border-box;
+  width: calc(100cqi - var(--vt-suggest-padding) * 2);
+}
+
+/* Browsers without scrollbar-color (older Safari) */
+@supports not (scrollbar-color: auto) {
+  .vt-search-suggestions__box::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+
+  .vt-search-suggestions__box::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .vt-search-suggestions__box::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--vt-scrollbar-color);
+  }
 }
 
 .vt-search-suggestions__box[hidden],
@@ -366,10 +390,6 @@
   padding-block-start: 0;
 }
 
-.vt-search-suggestions__product-item[aria-selected='true'] .vt-search-suggestions__product {
-  background: var(--vt-suggest-active);
-}
-
 .vt-search-suggestions__product-media {
   flex: none;
   width: 6.25rem;
@@ -398,9 +418,28 @@
   margin: 0;
 }
 
-.vt-search-suggestions__product:hover .vt-search-suggestions__product-title {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+/* No fill on products: the title takes the theme's Link hover effect (assets/theme.css),
+   on hover and on the product picked with the arrow keys */
+.vt-link-hover--underline .vt-search-suggestions__product-item[aria-selected='true'] .vt-link-label--wrap {
+  background-position: 0 calc(100% - var(--vt-link-underline-offset));
+  background-size: 100% var(--vt-link-underline-thickness);
+}
+
+[dir='rtl'] .vt-link-hover--underline .vt-search-suggestions__product-item[aria-selected='true'] .vt-link-label--wrap {
+  background-position: 100% calc(100% - var(--vt-link-underline-offset));
+}
+
+.vt-link-hover--border .vt-search-suggestions__product-item[aria-selected='true'] .vt-link-label {
+  transform: translateX(0.25em);
+}
+
+[dir='rtl'] .vt-link-hover--border .vt-search-suggestions__product-item[aria-selected='true'] .vt-link-label {
+  transform: translateX(-0.25em);
+}
+
+.vt-link-hover--border .vt-search-suggestions__product-item[aria-selected='true'] .vt-link-label::before {
+  opacity: 1;
+  transform: translate(-0.25em, -50%);
 }
 
 /* While typing: regular title, the words that match in bold */
@@ -418,7 +457,22 @@
 }
 
 .vt-search-suggestions__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.vt-search-suggestions__empty p {
   margin: 0;
+}
+
+.vt-search-suggestions__hint {
+  opacity: 0.7;
+}
+
+/* Popular searches after No products: a group of the box, under the results */
+.vt-search-suggestions__none {
+  border-block-start: 1px solid var(--vt-suggest-line);
 }
 
 .vt-search-suggestions__empty[hidden],
@@ -519,29 +573,22 @@
   }
 }
 
-/* ---------- Phones: the whole screen ---------- */
+/* ---------- Phones: a floating panel at the top of the screen ---------- */
 
 @media screen and (max-width: 749px) {
   .vt-search-suggestions {
-    --vt-suggest-padding: 1.25rem;
+    --vt-suggest-padding: 0.875rem;
+    --vt-suggest-inset: 1rem;
   }
 
+  /* Always at the top, whatever the position of the page's field, so the panel
+     keeps the most room above the on-screen keyboard. --vt-suggest-viewport and
+     --vt-suggest-offset follow the visible part of the screen (assets/search-suggestions.js) */
   .vt-search-suggestions .vt-modal__sheet {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    max-height: none;
-    background: var(--vt-background-color);
-  }
-
-  .vt-search-suggestions .vt-modal__panel {
-    height: 100%;
-    gap: 0;
-  }
-
-  .vt-search-suggestions__form {
-    padding: 1rem var(--vt-suggest-padding) 0.75rem;
+    top: calc(var(--vt-suggest-offset, 0px) + var(--vt-suggest-inset));
+    left: var(--vt-suggest-inset);
+    width: calc(100% - var(--vt-suggest-inset) * 2);
+    max-height: calc(var(--vt-suggest-viewport, 100dvh) - var(--vt-suggest-inset) * 2);
   }
 
   /* One × in the field: it clears the words, then closes the panel */
@@ -553,21 +600,55 @@
     display: none;
   }
 
-  .vt-search-suggestions__box {
-    flex: 1;
+  .vt-search-suggestions__collection-media {
+    width: 2.75rem;
   }
 
-  .vt-search-suggestions__box[hidden] {
-    display: block;
-    visibility: hidden;
-  }
-
-  .vt-search-suggestions__product {
-    gap: 1rem;
+  .vt-search-suggestions__product,
+  .vt-search-suggestions__skeleton {
+    gap: 1.25rem;
+    padding-block: 1.25rem;
   }
 
   .vt-search-suggestions__product-media,
   .vt-search-suggestions__skeleton-media {
-    width: 4.5rem;
+    width: 5.125rem;
+  }
+
+  /* Trending now: cards in a row, two and a half in view so the next one shows
+     there is more to swipe */
+  .vt-search-suggestions__products--trending {
+    --vt-suggest-card-gap: 0.75rem;
+    flex-direction: row;
+    gap: var(--vt-suggest-card-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .vt-search-suggestions__products--trending::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vt-search-suggestions__products--trending > * {
+    flex: none;
+    width: calc((100% - var(--vt-suggest-card-gap) * 2) / 2.5);
+    scroll-snap-align: start;
+  }
+
+  .vt-search-suggestions__products--trending > * + * {
+    border-block-start: 0;
+  }
+
+  .vt-search-suggestions__products--trending .vt-search-suggestions__product {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding-block: 0;
+  }
+
+  .vt-search-suggestions__products--trending .vt-search-suggestions__product-media {
+    width: 100%;
   }
 }

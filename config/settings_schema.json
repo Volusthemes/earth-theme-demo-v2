@@ -2065,7 +2065,7 @@
 				"type": "collection_list",
 				"id": "search_collections",
 				"label": "Collections",
-				"limit": 3,
+				"limit": 4,
 				"info": "Shown under Shop by collection."
 			},
 			{

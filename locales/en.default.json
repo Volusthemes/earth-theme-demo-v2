@@ -262,7 +262,8 @@
         "other": "View all {{ count }} results for “{{ terms }}”"
       },
       "view_all_simple": "View all results for “{{ terms }}”",
-      "no_products": "No products for “{{ terms }}”"
+      "no_products": "No products for “{{ terms }}”",
+      "no_products_hint": "Check the spelling or try a more general word."
     }
   },
   "products": {
