@@ -13,9 +13,13 @@
   @param {string} drawer_id - ID of the filters drawer
   @param {number} active_count - Number of applied filters
   @param {boolean} [show_filters] - Show the Filters button
+  @param {boolean} [filters_in_sidebar] - Filters sit in a sidebar on desktop:
+    the Filters button shows only under 990px
   @param {boolean} [show_sort] - Show sorting
   @param {boolean} [show_count] - Show the count
   @param {boolean} [show_columns] - Let customers change the products per row
+  @param {number} [max_columns] - Most products per row offered (3 beside the
+    filter sidebar, else 4)
 
   @example
   {% render 'facets-toolbar', results: collection, section_id: section.id, action: collection.url, count_label: label, drawer_id: 'Drawer', active_count: 0, show_sort: true %}
@@ -24,6 +28,7 @@
 {%- liquid
   assign vt_sort_by = results.sort_by | default: results.default_sort_by
   assign vt_sort_id = 'SortBy-' | append: section_id
+  assign vt_max_columns = max_columns | default: 4
 
   # Buttons follow Theme settings > Buttons > Hover effect, like every theme button
   assign vt_button_hover = ''
@@ -44,7 +49,7 @@
     {%- comment -%} command/commandfor opens the drawer without JavaScript in supporting browsers {%- endcomment -%}
     <button
       type="button"
-      class="vt-collection__filter-button"
+      class="vt-collection__filter-button{% if filters_in_sidebar %} vt-collection__filter-button--sidebar{% endif %}"
       command="show-modal"
       commandfor="{{ drawer_id }}"
       aria-haspopup="dialog"
@@ -115,7 +120,7 @@
     {%- if show_columns -%}
       {%- comment -%} Hidden until assets/collection.js runs: without it the buttons would do nothing {%- endcomment -%}
       <vt-collection-columns class="vt-collection__columns" role="group" aria-label="{{ 'collections.columns.label' | t }}" hidden>
-        {%- for vt_count in (2..4) -%}
+        {%- for vt_count in (2..vt_max_columns) -%}
           <button
             type="button"
             class="vt-collection__columns-button"

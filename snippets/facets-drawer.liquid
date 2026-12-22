@@ -12,6 +12,9 @@
   @param {string} count_label - Translated count, e.g. "12 products"
   @param {boolean} [show_sort] - Show sort options in the form
   @param {string} [tag_groups] - Comma-separated filter labels shown as pills
+  @param {boolean} [form_in_sidebar] - The form is rendered in the sidebar
+    (snippets/facets-sidebar.liquid); assets/facets.js moves it in here on
+    smaller screens
 
   @example
   {% render 'facets-drawer', results: collection, section_id: section.id, drawer_id: 'Drawer', action: collection.url, clear_url: collection.url, count: 12, count_label: '12 products' %}
@@ -19,11 +22,7 @@
 
 {%- liquid
   assign vt_title_id = 'FacetsTitle-' | append: section_id
-  assign vt_drawer_title_key = 'collections.filters.title'
-  if show_sort
-    assign vt_drawer_title_key = 'collections.filters.title_with_sort'
-  endif
-  assign vt_drawer_title = vt_drawer_title_key | t
+  assign vt_drawer_title = 'collections.filters.title' | t
 
   assign vt_button_hover = ''
   if settings.buttons_hover_effect == 'standard'
@@ -38,7 +37,8 @@
     <div class="vt-modal__panel vt-drawer__panel">
       {%- render 'drawer-header', title: vt_drawer_title, title_id: vt_title_id -%}
 
-      <div class="vt-drawer__body">
+      <div class="vt-drawer__body" data-vt-facets-drawer-body>
+        {%- unless form_in_sidebar -%}
         {%- render 'facets-form',
           results: results,
           section_id: section_id,
@@ -46,17 +46,18 @@
           show_sort: show_sort,
           tag_groups: tag_groups
         -%}
+        {%- endunless -%}
       </div>
 
       <div class="vt-drawer__footer">
-        <a class="vt-button vt-button--outline{{ vt_button_hover }}" href="{{ clear_url }}" data-vt-facets-clear>
-          {{- 'collections.filters.clear_all' | t -}}
-        </a>
         <button type="submit" class="vt-button vt-button--primary{{ vt_button_hover }}" form="Facet-{{ section_id }}-form">
           <span data-vt-facets-region="view-results">
             {{- 'collections.filters.view_results' | t: count: count -}}
           </span>
         </button>
+        <a class="vt-button vt-button--outline{{ vt_button_hover }}" href="{{ clear_url }}" data-vt-facets-clear>
+          {{- 'collections.filters.clear_all' | t -}}
+        </a>
       </div>
 
       <p class="vt-visually-hidden" role="status" data-vt-facets-status></p>

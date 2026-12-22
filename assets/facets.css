@@ -1,7 +1,9 @@
 /* ==========================================================================
-   Filter and sort form inside the filters drawer (snippets/facets-form.liquid).
-   Loaded by assets/facets.js when the drawer first opens, with modal.css and
-   drawer.css. The applied filter chips on the page are styled in the section.
+   Filter and sort form, in the filters drawer or the sidebar
+   (snippets/facets-form.liquid). Drawer layout: loaded by assets/facets.js
+   when the drawer first opens, with modal.css and drawer.css. Sidebar layout:
+   linked by the section, since the form shows on load. The applied filter
+   chips on the page are styled in the section.
 
    Option controls are real inputs, kept under their drawn box so focus,
    keyboard and screen readers work as usual; the label draws the box.
@@ -39,7 +41,7 @@
 }
 
 .vt-facets__name {
-  font-weight: 500;
+  text-transform: uppercase;
 }
 
 .vt-facets__summary-value {
@@ -81,6 +83,100 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* ---------- Sort by: a dropdown look over radios ---------- */
+
+.vt-facets__group--sort {
+  --vt-facets-sort-label: 5.5rem;
+}
+
+.vt-facets__summary--sort {
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 1.25rem;
+}
+
+.vt-facets__summary--sort .vt-facets__name {
+  flex: none;
+  width: var(--vt-facets-sort-label);
+  padding-block-start: 0.6875rem;
+}
+
+.vt-facets__sort-box {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.vt-facets__summary--sort .vt-facets__summary-value {
+  opacity: 1;
+}
+
+.vt-facets__summary--sort:focus-visible {
+  outline: none;
+}
+
+.vt-facets__summary--sort:focus-visible .vt-facets__sort-box {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.vt-facets__group--sort[open] > .vt-facets__summary--sort {
+  padding-block-end: 0;
+}
+
+.vt-facets__fieldset--sort {
+  margin-inline-start: calc(var(--vt-facets-sort-label) + 0.75rem);
+}
+
+/* The options: a panel in a light tint of the palette's secondary color */
+.vt-facets__fieldset--sort .vt-facets__list {
+  gap: 0;
+  background-color: color-mix(in srgb, var(--vt-color-secondary, currentColor) 15%, transparent);
+}
+
+.vt-facets__fieldset--sort .vt-facets__option {
+  justify-content: space-between;
+  padding-inline: 1rem;
+  transition: background-color 0.15s ease-out;
+}
+
+.vt-facets__fieldset--sort .vt-facets__option::before {
+  display: none;
+}
+
+.vt-facets__fieldset--sort .vt-facets__option:hover {
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.vt-facets__fieldset--sort .vt-facets__radio:checked + .vt-facets__option {
+  background-color: var(--vt-background-color);
+}
+
+.vt-facets__fieldset--sort .vt-facets__radio:focus-visible + .vt-facets__option {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.vt-facets__check {
+  display: none;
+  flex: none;
+}
+
+.vt-facets__check svg {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.vt-facets__radio:checked + .vt-facets__option .vt-facets__check {
+  display: block;
 }
 
 /* ---------- Checkbox and radio options ---------- */
@@ -229,7 +325,7 @@
   gap: 0.375rem;
   min-height: 2.25rem;
   padding: 0.25rem 0.875rem;
-  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border: 1px solid currentColor;
   border-radius: 999px;
   transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
 }
@@ -239,13 +335,12 @@
 }
 
 .vt-facets__list--tags .vt-facets__option:hover {
-  border-color: currentColor;
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
 }
 
+/* Selected: filled with the palette's accent color, text unchanged */
 .vt-facets__list--tags .vt-facets__checkbox:checked + .vt-facets__option {
-  border-color: var(--vt-foreground-color);
-  background: var(--vt-foreground-color);
-  color: var(--vt-background-color);
+  background-color: var(--vt-color-accent, color-mix(in srgb, currentColor 15%, transparent));
 }
 
 .vt-facets__list--tags .vt-facets__checkbox:focus-visible + .vt-facets__option {
@@ -255,16 +350,14 @@
 
 /* ---------- In stock only (switch) ---------- */
 
-.vt-facets__group--switch {
+.vt-facets__switch-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.5rem;
+  gap: 0.75rem;
+  min-height: 2.5rem;
 }
 
 .vt-facets__switch-label {
-  font-weight: 500;
   cursor: pointer;
 }
 
@@ -307,7 +400,7 @@
   --vt-range-start: 0%;
   --vt-range-end: 100%;
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .vt-facets__range {
@@ -359,13 +452,13 @@
 }
 
 .vt-facets__range-input::-webkit-slider-thumb {
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.25rem;
-  border: 2px solid var(--vt-background-color);
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.1875rem;
+  border: 2px solid var(--vt-foreground-color);
   border-radius: 50%;
-  background: var(--vt-foreground-color);
-  box-shadow: 0 0 0 1px var(--vt-foreground-color);
+  background: var(--vt-background-color);
   appearance: none;
   cursor: grab;
   pointer-events: auto;
@@ -373,25 +466,25 @@
 
 .vt-facets__range-input::-moz-range-thumb {
   box-sizing: border-box;
-  width: 1rem;
-  height: 1rem;
-  border: 2px solid var(--vt-background-color);
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--vt-foreground-color);
   border-radius: 50%;
-  background: var(--vt-foreground-color);
-  box-shadow: 0 0 0 1px var(--vt-foreground-color);
+  background: var(--vt-background-color);
   cursor: grab;
   pointer-events: auto;
 }
 
+/* [$ 0] to [$ 69] */
 .vt-facets__price-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
 }
 
 .vt-facets__price-field {
-  display: grid;
-  gap: 0.375rem;
+  min-width: 0;
 }
 
 .vt-facets__price-input {
@@ -409,7 +502,8 @@
 }
 
 .vt-facets__price-input .vt-input {
-  padding-inline-start: 1.75rem;
+  padding-inline-start: 2rem;
+  text-align: end;
   -moz-appearance: textfield;
 }
 
@@ -421,7 +515,6 @@
 
 .vt-facets__note {
   margin: 0;
-  opacity: 0.75;
 }
 
 @media (forced-colors: active) {

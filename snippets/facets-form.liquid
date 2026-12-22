@@ -54,13 +54,19 @@
         endif
       endfor
     -%}
-    <details class="vt-facets__group" id="{{ vt_prefix }}-sort">
-      <summary class="vt-facets__summary">
+    {%- comment -%}
+      Looks like a dropdown: the name on the left, the current order in a box.
+      Inside, the options are still radios (keyboard, screen readers, no JS).
+    {%- endcomment -%}
+    <details class="vt-facets__group vt-facets__group--sort" id="{{ vt_prefix }}-sort">
+      <summary class="vt-facets__summary vt-facets__summary--sort">
         <span class="vt-facets__name">{{ 'collections.sort_by' | t }}</span>
-        <span class="vt-facets__summary-value" data-vt-facets-sync="{{ vt_prefix }}-sort-value">{{ vt_sort_name | escape }}</span>
-        <span class="vt-facets__caret" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+        <span class="vt-facets__sort-box">
+          <span class="vt-facets__summary-value" data-vt-facets-sync="{{ vt_prefix }}-sort-value">{{ vt_sort_name | escape }}</span>
+          <span class="vt-facets__caret" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+        </span>
       </summary>
-      <fieldset class="vt-facets__fieldset">
+      <fieldset class="vt-facets__fieldset vt-facets__fieldset--sort">
         <legend class="vt-visually-hidden">{{ 'collections.sort_by' | t }}</legend>
         <ul class="vt-facets__list" role="list">
           {%- for vt_option in results.sort_options -%}
@@ -77,7 +83,10 @@
                   checked
                 {% endif %}
               >
-              <label class="vt-facets__option" for="{{ vt_id }}">{{ vt_option.name | escape }}</label>
+              <label class="vt-facets__option" for="{{ vt_id }}">
+                <span class="vt-facets__option-label">{{ vt_option.name | escape }}</span>
+                <span class="vt-facets__check" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
+              </label>
             </li>
           {%- endfor -%}
         </ul>
@@ -119,8 +128,14 @@
       {%- for vt_value in vt_filter.values -%}
         {%- if vt_value.value == '1' -%}
           {%- assign vt_id = vt_group_id | append: '-1' -%}
-          <div class="vt-facets__group vt-facets__group--switch">
-            <label class="vt-facets__switch-label" for="{{ vt_id }}">{{ 'collections.filters.in_stock_only' | t }}</label>
+          <details class="vt-facets__group" id="{{ vt_group_id }}" open>
+            <summary class="vt-facets__summary">
+              <span class="vt-facets__name">{{ vt_filter.label | escape }}</span>
+              <span class="vt-facets__caret" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+            </summary>
+            <fieldset class="vt-facets__fieldset">
+            <legend class="vt-visually-hidden">{{ vt_filter.label | escape }}</legend>
+            <div class="vt-facets__switch-row">
             <input
               class="vt-facets__switch"
               type="checkbox"
@@ -134,7 +149,10 @@
                 disabled
               {% endif %}
             >
-          </div>
+            <label class="vt-facets__switch-label" for="{{ vt_id }}">{{ 'collections.filters.in_stock_only' | t }}</label>
+            </div>
+            </fieldset>
+          </details>
         {%- endif -%}
       {%- endfor -%}
       {%- continue -%}
@@ -166,6 +184,11 @@
             endif
           -%}
           <div class="vt-facets__price" data-vt-facets-price data-max="{{ vt_max }}">
+            {%- assign vt_highest = vt_filter.range_max | money -%}
+            <p class="vt-facets__note">
+              {{- 'collections.filters.highest_price' | t: price: vt_highest -}}
+            </p>
+
             {%- comment -%}
               The slider is a pointer shortcut for the From / To fields below,
               which are the form values and serve keyboard and screen reader users
@@ -177,7 +200,7 @@
 
             <div class="vt-facets__price-fields">
               <div class="vt-facets__price-field">
-                <label class="vt-paragraph-extra-small" for="{{ vt_group_id }}-min">{{ 'collections.filters.price_from' | t }}</label>
+                <label class="vt-visually-hidden" for="{{ vt_group_id }}-min">{{ 'collections.filters.price_min' | t }}</label>
                 <span class="vt-facets__price-input">
                   <span class="vt-facets__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
                   <input
@@ -195,8 +218,9 @@
                   >
                 </span>
               </div>
+              <span class="vt-facets__price-to" aria-hidden="true">{{ 'collections.filters.price_separator' | t }}</span>
               <div class="vt-facets__price-field">
-                <label class="vt-paragraph-extra-small" for="{{ vt_group_id }}-max">{{ 'collections.filters.price_to' | t }}</label>
+                <label class="vt-visually-hidden" for="{{ vt_group_id }}-max">{{ 'collections.filters.price_max' | t }}</label>
                 <span class="vt-facets__price-input">
                   <span class="vt-facets__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
                   <input
@@ -216,10 +240,6 @@
               </div>
             </div>
 
-            {%- assign vt_highest = vt_filter.range_max | money -%}
-            <p class="vt-facets__note vt-paragraph-extra-small">
-              {{- 'collections.filters.highest_price' | t: price: vt_highest -}}
-            </p>
           </div>
         {%- else -%}
           <ul class="vt-facets__list vt-facets__list--{{ vt_kind }}" role="list">

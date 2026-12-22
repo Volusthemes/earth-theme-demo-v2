@@ -1492,7 +1492,7 @@
 					"info": "Used with the fallback collection and for placeholder cards"
 				},
 				"header_columns": { "content": "Columns" },
-				"columns_desktop": { "label": "Desktop columns" },
+				"columns_desktop": { "label": "Desktop columns", "info": "Collection pages with the filter sidebar show at most 3 columns." },
 				"columns_tablet": { "label": "Tablet columns" },
 				"columns_mobile": { "label": "Mobile columns" },
 				"header_gap": { "content": "Gap" },

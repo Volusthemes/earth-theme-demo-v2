@@ -41,9 +41,11 @@ class CollectionColumns extends HTMLElement {
     this.removeEventListener('click', this.#onClick);
   }
 
-  /** The Products grid block's own desktop setting */
+  /** The Products grid block's own desktop setting, capped beside the filter sidebar */
   #defaultColumns() {
-    return getComputedStyle(this.grid).getPropertyValue('--vt-cols-desktop').trim() || '4';
+    const columns = getComputedStyle(this.grid).getPropertyValue('--vt-cols-desktop').trim() || '4';
+    const max = this.section.dataset.maxColumns;
+    return max && Number(columns) > Number(max) ? max : columns;
   }
 
   #onClick = (event) => {

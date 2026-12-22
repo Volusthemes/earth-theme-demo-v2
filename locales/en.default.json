@@ -142,7 +142,6 @@
     "clear_filters": "Clear all filters",
     "filters": {
       "title": "Filters",
-      "title_with_sort": "Filter and sort",
       "open": "Filters",
       "open_with_sort": "Filter and sort",
       "active_count": {
@@ -150,15 +149,14 @@
         "other": "{{ count }} filters applied"
       },
       "view_results": {
-        "one": "View {{ count }} result",
-        "other": "View {{ count }} results"
+        "one": "View results ({{ count }})",
+        "other": "View results ({{ count }})"
       },
       "clear_all": "Clear all",
       "remove": "Remove filter: {{ label }}",
       "active_label": "Applied filters",
       "in_stock_only": "In stock only",
-      "price_from": "From",
-      "price_to": "To",
+      "price_separator": "to",
       "price_min": "Minimum price",
       "price_max": "Maximum price",
       "price_range": "{{ min }} – {{ max }}",

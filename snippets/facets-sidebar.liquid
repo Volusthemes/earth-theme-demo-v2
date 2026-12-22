@@ -1,0 +1,182 @@
+{% doc %}
+  Filters in a sticky column beside the products (Filter layout: Sidebar).
+  Render it inside <vt-facets>, with facets-drawer and form_in_sidebar: true.
+
+  The form is rendered once, here. On screens under 990px assets/facets.js
+  moves it into the drawer, and back when the screen widens, so the page
+  never holds two copies (no duplicate IDs, no extra HTML). Without
+  JavaScript the column stays on the page at every width, with an Apply
+  button, and the plain GET form still filters.
+
+  The sort options in the form are hidden here: the toolbar's Sort by field
+  sorts on desktop, and assets/facets.js keeps both in step.
+
+  @param {object} results - The collection or search object
+  @param {string} section_id - The section ID, for unique element IDs
+  @param {string} action - URL the filter form is sent to
+  @param {boolean} [show_sort] - Show sort options in the form (drawer only)
+  @param {string} [tag_groups] - Comma-separated filter labels shown as pills
+
+  @example
+  {% render 'facets-sidebar', results: collection, section_id: section.id, action: collection.url, show_sort: true %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_title_id = 'FacetsSidebarTitle-' | append: section_id
+
+  assign vt_button_hover = ''
+  if settings.buttons_hover_effect == 'standard'
+    assign vt_button_hover = ' vt-button--hover-standard'
+  endif
+-%}
+
+<div class="vt-facets__sidebar" role="region" aria-labelledby="{{ vt_title_id }}" data-vt-facets-sidebar>
+  <h2 class="vt-visually-hidden" id="{{ vt_title_id }}">{{ 'collections.filters.title' | t }}</h2>
+
+  <div class="vt-facets__sidebar-form" data-vt-facets-sidebar-slot>
+    {%- render 'facets-form',
+      results: results,
+      section_id: section_id,
+      action: action,
+      show_sort: show_sort,
+      tag_groups: tag_groups
+    -%}
+  </div>
+
+  <noscript>
+    <button type="submit" class="vt-button vt-button--primary{{ vt_button_hover }} vt-facets__sidebar-apply" form="Facet-{{ section_id }}-form">
+      {{- 'collections.filters.apply' | t -}}
+    </button>
+  </noscript>
+</div>
+
+{% stylesheet %}
+  /* Desktop: filters column + products column. Under 990px the filters open
+     in the drawer, so the products take the full width. */
+  /* Same space under the toolbar as the drawer layout */
+  .vt-collection__controls ~ .vt-collection__layout {
+    margin-block-start: max(0px, 2.5rem - var(--vt-section-gap, 0px));
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-collection__controls ~ .vt-collection__layout {
+      margin-block-start: max(0px, 4rem - var(--vt-section-gap, 0px));
+    }
+  }
+
+  .vt-collection__main {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 990px) {
+    .vt-collection__layout {
+      display: grid;
+      grid-template-columns: minmax(14rem, 18.75rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 3.5vw, 3.5rem);
+      align-items: start;
+    }
+
+    /* Sticky below the header (0 while the header hides on scroll down).
+       Taller than the screen: it scrolls on its own, with the drawer's thin
+       scrollbar. The small inner padding keeps focus rings from being cut;
+       the negative margin keeps the column lined up with the grid. */
+    .vt-facets__sidebar {
+      position: sticky;
+      top: calc(var(--vt-header-offset, 0px) + 1.5rem);
+      max-height: calc(100vh - var(--vt-header-offset, 0px) - 3rem);
+      max-height: calc(100dvh - var(--vt-header-offset, 0px) - 3rem);
+      margin: -0.25rem;
+      padding: 0.25rem;
+      overflow-y: auto;
+      /* Room for a classic scrollbar, so it never touches the pills */
+      scrollbar-gutter: stable;
+      padding-inline-end: 0.75rem;
+      margin-inline-end: -0.75rem;
+      overscroll-behavior: contain;
+      --vt-scrollbar-color: color-mix(in srgb, currentColor 50%, transparent);
+      scrollbar-width: thin;
+      scrollbar-color: var(--vt-scrollbar-color) transparent;
+      transition: top 0.3s ease-out, max-height 0.3s ease-out;
+    }
+
+    /* Beside the sidebar: at most 3 per row, also when the Products grid block
+       is set to 4 (a chosen 2 or 3 sets data-columns) */
+    .vt-collection[data-max-columns='3']:not([data-columns]) .vt-products-list__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(min(3, var(--vt-cols-desktop, 3)), minmax(0, 1fr));
+    }
+
+    .vt-facets__sidebar .vt-facets__group--sort {
+      display: none;
+    }
+
+    .vt-collection__filter-button.vt-collection__filter-button--sidebar {
+      display: none;
+    }
+  }
+
+  /* Browsers without scrollbar-color (older Safari) */
+  @supports not (scrollbar-color: auto) {
+    .vt-facets__sidebar::-webkit-scrollbar {
+      width: 0.5rem;
+    }
+
+    .vt-facets__sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .vt-facets__sidebar::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: var(--vt-scrollbar-color);
+    }
+  }
+
+  /* Under 990px the form lives in the drawer: the column is hidden from the
+     first paint (no flash before facets.js runs). Without JavaScript it stays,
+     above the products, and the Filters button (an empty drawer) goes. */
+  @media screen and (max-width: 989px) {
+    .vt-facets__sidebar {
+      margin-block-end: 2rem;
+    }
+
+    .vt-facets__sidebar:not(:has([data-vt-facets-form])) {
+      display: none;
+    }
+
+    @media (scripting: enabled) {
+      .vt-facets__sidebar {
+        display: none;
+      }
+    }
+
+    @media (scripting: none) {
+      .vt-collection__filter-button.vt-collection__filter-button--sidebar {
+        display: none;
+      }
+    }
+  }
+
+  /* Whichever group comes last (merchants choose the filters): no line and no
+     space under it, so the column ends with its last option */
+  .vt-facets__sidebar .vt-facets__group:last-child {
+    border-block-end: 0;
+  }
+
+  .vt-facets__sidebar .vt-facets__group:last-child > .vt-facets__fieldset {
+    padding-block-end: 0;
+  }
+
+  .vt-facets__sidebar-apply {
+    width: 100%;
+    margin-block-start: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vt-facets__sidebar {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

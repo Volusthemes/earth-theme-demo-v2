@@ -11,6 +11,10 @@
  * - Without JavaScript the form, chips and pagination are plain links and a
  *   GET form, and command="show-modal" opens the drawer where supported.
  *
+ * - Filter layout Sidebar: the form is rendered once, in the sticky sidebar
+ *   (snippets/facets-sidebar.liquid). Under 990px it moves into the drawer,
+ *   and back when the screen widens: one form, so no duplicate IDs.
+ *
  * https://shopify.dev/docs/api/section-rendering
  */
 
@@ -19,6 +23,7 @@ import { loadStylesheet, setupModal } from '@theme/modal';
 const PRICE_DELAY = 400;
 const SPINNER_DELAY = 100;
 const SPINNER_MIN = 300;
+const SIDEBAR_QUERY = '(min-width: 990px)';
 
 class Facets extends HTMLElement {
   #controller = null;
@@ -27,6 +32,7 @@ class Facets extends HTMLElement {
   #spinnerTimer = 0;
   #spinnerShownAt = 0;
   #styles = null;
+  #wide = null;
 
   connectedCallback() {
     this.sectionId = this.dataset.sectionId;
@@ -41,16 +47,45 @@ class Facets extends HTMLElement {
     this.addEventListener('pointerover', this.#preload);
     this.addEventListener('focusin', this.#preload);
     window.addEventListener('popstate', this.#onPopState);
+
+    this.sidebar = this.querySelector('[data-vt-facets-sidebar]');
+    if (this.sidebar) {
+      this.#wide = window.matchMedia(SIDEBAR_QUERY);
+      this.#wide.addEventListener('change', this.#placeForm);
+      this.#placeForm();
+    }
   }
 
   disconnectedCallback() {
     window.removeEventListener('popstate', this.#onPopState);
+    this.#wide?.removeEventListener('change', this.#placeForm);
     this.#controller?.abort();
   }
 
   get form() {
-    return this.dialog.querySelector('form[data-vt-facets-form]');
+    return this.querySelector('form[data-vt-facets-form]');
   }
+
+  /** The form is in the sidebar (desktop, Filter layout: Sidebar) */
+  get #inSidebar() {
+    return Boolean(this.sidebar?.contains(this.form));
+  }
+
+  /* ---------- Sidebar ---------- */
+
+  /** Sidebar on wide screens, drawer below; an open drawer closes on widening */
+  #placeForm = () => {
+    const form = this.form;
+    if (!form) return;
+    const wide = this.#wide.matches;
+    const target = wide
+      ? this.sidebar.querySelector('[data-vt-facets-sidebar-slot]')
+      : this.dialog.querySelector('[data-vt-facets-drawer-body]');
+    if (!target || target.contains(form)) return;
+
+    if (wide && this.dialog.open) this.dialog.close();
+    target.append(form);
+  };
 
   /* ---------- Drawer ---------- */
 
@@ -77,6 +112,18 @@ class Facets extends HTMLElement {
     const opener = event.target.closest('[data-vt-facets-open]');
     if (opener) {
       this.#open(event);
+      return;
+    }
+
+    // Sort by works like a dropdown: a pick with the pointer closes it (arrow keys
+    // move through the options without closing it)
+    const sortOption = event.target.closest('.vt-facets__fieldset--sort .vt-facets__option');
+    if (sortOption && event.detail > 0) {
+      const details = sortOption.closest('details');
+      requestAnimationFrame(() => {
+        details.open = false;
+        details.querySelector('summary')?.focus({ preventScroll: true });
+      });
       return;
     }
 
@@ -276,7 +323,8 @@ class Facets extends HTMLElement {
 
       this.#render(html);
       if (focusIndex > -1) this.#focusChip(focusIndex);
-      if (scroll) this.#scrollToResults();
+      // Sidebar: the products column may now be shorter; bring its top back into view
+      if (scroll || (this.#inSidebar && this.#resultsAbove())) this.#scrollToResults();
     } catch (error) {
       if (error.name === 'AbortError') return;
       // Network or server trouble: load the page the normal way
@@ -402,11 +450,21 @@ class Facets extends HTMLElement {
     return [...this.querySelectorAll('[data-vt-facets-region="active"] a')].indexOf(link);
   }
 
-  /** After removing a chip: the chip now in its place, else the Filters button */
+  /** After removing a chip: the chip now in its place, else the Filters button (in the sidebar: its first filter) */
   #focusChip(index) {
     const links = [...this.querySelectorAll('[data-vt-facets-region="active"] .vt-facets__chip')];
-    const target = links[Math.min(index, links.length - 1)] || this.querySelector('[data-vt-facets-open]');
+    const fallback = this.#inSidebar
+      ? [...this.form.querySelectorAll('summary, input:not([type="hidden"]):not(:disabled)')].find((element) =>
+          element.checkVisibility(),
+        )
+      : this.querySelector('[data-vt-facets-open]');
+    const target = links[Math.min(index, links.length - 1)] || fallback;
     target?.focus();
+  }
+
+  #resultsAbove() {
+    const results = this.querySelector('[data-vt-facets-region="results"]');
+    return Boolean(results) && results.getBoundingClientRect().top < 0;
   }
 
   #scrollToResults() {

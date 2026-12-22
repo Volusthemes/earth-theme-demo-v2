@@ -5,8 +5,9 @@
 
   - Sorting: a GET form, so it works without JavaScript; assets/collection.js
     submits it when the choice changes. Active filters are kept as hidden fields.
-  - Filtering: a drawer (snippets/facets-drawer.liquid) and the applied
-    filters as chips (snippets/facets-active.liquid). assets/facets.js applies
+  - Filtering: a drawer (snippets/facets-drawer.liquid), or on desktop a
+    sticky sidebar (snippets/facets-sidebar.liquid, Filter layout: Sidebar),
+    and the applied filters as chips (snippets/facets-active.liquid). assets/facets.js applies
     each change at once through the Section Rendering API, without a reload.
   - The toolbar and the drawer are snippets shared with the search page
     (facets-toolbar, facets-drawer). All styles are in facets-toolbar.
@@ -69,6 +70,15 @@
 
   assign vt_drawer_id = 'FacetsDrawer-' | append: section.id
 
+  # Sidebar on desktop; under 990px the same form opens in the drawer.
+  # Beside it 4 products per row are too narrow (~190px), so 3 at most.
+  assign vt_sidebar = false
+  assign vt_max_columns = 4
+  if vt_use_drawer and s.filter_layout == 'sidebar'
+    assign vt_sidebar = true
+    assign vt_max_columns = 3
+  endif
+
   # Removes every filter, keeps the sort order
   assign vt_clear_url = collection.url
   if collection.sort_by != blank
@@ -97,13 +107,22 @@
 
 {% render 'section-styles', section: section %}
 
-<div class="vt-section vt-collection" data-section-id="{{ section.id }}">
+{%- if vt_sidebar -%}
+  {%- comment -%} The sidebar shows the form on load; in drawer mode facets.js loads this when the drawer opens {%- endcomment -%}
+  {{ 'facets.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+
+<div class="vt-section vt-collection" data-section-id="{{ section.id }}"{% if vt_sidebar %} data-max-columns="3"{% endif %}>
   {%- if s.enable_column_switch -%}
     {%- comment -%} The customer's column choice, applied before the grid paints {%- endcomment -%}
     <script>
       try {
+        var vtSection = document.currentScript.parentElement;
         var vtColumns = localStorage.getItem('vt-collection-columns');
-        if (vtColumns) document.currentScript.parentElement.dataset.columns = vtColumns;
+        var vtMax = vtSection.dataset.maxColumns;
+        // Beside the filter sidebar 4 is too narrow: 3 here, the saved choice stays for other pages
+        if (vtColumns && vtMax && Number(vtColumns) > Number(vtMax)) vtColumns = vtMax;
+        if (vtColumns) vtSection.dataset.columns = vtColumns;
       } catch (error) {}
     </script>
   {%- endif -%}
@@ -133,18 +152,35 @@
           drawer_id: vt_drawer_id,
           active_count: vt_active_filters,
           show_filters: vt_use_drawer,
+          filters_in_sidebar: vt_sidebar,
           show_sort: vt_show_sort,
           show_count: s.show_product_count,
-          show_columns: vt_show_columns
+          show_columns: vt_show_columns,
+          max_columns: vt_max_columns
         -%}
       {%- endif -%}
 
-      {%- if vt_use_drawer -%}
+      {%- if vt_use_drawer and vt_sidebar == false -%}
         <div class="vt-collection__active" data-vt-facets-region="active">
           {%- render 'facets-active', results: collection, clear_url: vt_clear_url -%}
         </div>
       {%- endif -%}
       </div>
+    {%- endif -%}
+
+    {%- if vt_sidebar -%}
+      <div class="vt-collection__layout">
+        {%- render 'facets-sidebar',
+          results: collection,
+          section_id: section.id,
+          action: collection.url,
+          show_sort: vt_show_sort,
+          tag_groups: s.filter_tag_groups
+        -%}
+        <div class="vt-collection__main">
+          <div class="vt-collection__active" data-vt-facets-region="active">
+            {%- render 'facets-active', results: collection, clear_url: vt_clear_url -%}
+          </div>
     {%- endif -%}
 
     <div class="vt-collection__results" data-vt-facets-region="results">
@@ -168,6 +204,8 @@
     {%- comment -%} Always rendered so the static blocks keep their settings; empty states show nothing here {%- endcomment -%}
     {% paginate collection.products by vt_products_per_page %}
       {%- if vt_state == 'products' -%}
+        {%- comment -%} Outline: the page h1, then this, then each card's h3 {%- endcomment -%}
+        <h2 class="vt-visually-hidden">{{ 'collections.products_label' | t }}</h2>
         {% content_for 'block',
           type: '_products-list',
           id: 'products-list',
@@ -180,6 +218,11 @@
     {% endpaginate %}
     </div>
 
+    {%- if vt_sidebar -%}
+        </div>
+      </div>
+    {%- endif -%}
+
     {%- if vt_use_drawer -%}
       {%- render 'facets-drawer',
         results: collection,
@@ -190,7 +233,8 @@
         count: collection.products_count,
         count_label: vt_count_label,
         show_sort: vt_show_sort,
-        tag_groups: s.filter_tag_groups
+        tag_groups: s.filter_tag_groups,
+        form_in_sidebar: vt_sidebar
       -%}
       </vt-facets>
     {%- endif -%}
@@ -225,8 +269,26 @@
       "type": "checkbox",
       "id": "enable_filtering",
       "label": "Enable filtering",
-      "info": "Filters open in a drawer. Choose them in the [Search & Discovery app](https://apps.shopify.com/search-and-discovery).",
+      "info": "Choose filters in the [Search & Discovery app](https://apps.shopify.com/search-and-discovery).",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "filter_layout",
+      "label": "Filter layout (desktop)",
+      "options": [
+        {
+          "value": "sidebar",
+          "label": "Sidebar"
+        },
+        {
+          "value": "drawer",
+          "label": "Drawer"
+        }
+      ],
+      "default": "drawer",
+      "info": "Sidebar keeps filters beside the products on screens 990px and wider. Smaller screens always use the drawer.",
+      "visible_if": "{{ section.settings.enable_filtering }}"
     },
     {
       "type": "text",
@@ -354,7 +416,7 @@
       "max": 200,
       "step": 10,
       "unit": "px",
-      "default": 80,
+      "default": 110,
       "label": "Bottom (desktop)"
     },
     {
@@ -401,7 +463,7 @@
       "max": 100,
       "step": 2,
       "unit": "px",
-      "default": 56,
+      "default": 80,
       "label": "Bottom (mobile)",
       "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
     },
