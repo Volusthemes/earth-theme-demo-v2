@@ -232,8 +232,8 @@
 
   @media (hover: hover) {
     a.vt-pagination__link:hover {
-      background-color: var(--vt-pagination-hover-bg, var(--vt-color-secondary, currentColor));
-      border-color: var(--vt-pagination-hover-bg, var(--vt-color-secondary, currentColor));
+      background-color: var(--vt-pagination-hover-bg, color-mix(in srgb, currentColor 8%, transparent));
+      border-color: var(--vt-pagination-hover-border, currentColor);
       color: var(--vt-pagination-hover-color, var(--vt-foreground-color, inherit));
     }
   }

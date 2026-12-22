@@ -70,7 +70,8 @@
     # transparent), and an empty custom property would also cancel the CSS fallback.
     assign vt_color_keys = 'text_color,border_color,hover_background,hover_text_color,active_background,active_text_color' | split: ','
     assign vt_color_props = 'color,border-color,hover-bg,hover-color,active-bg,active-color' | split: ','
-    assign vt_color_defaults = 'var(--vt-foreground-color)|color-mix(in srgb, currentColor 25%, transparent)|var(--vt-color-secondary)|var(--vt-foreground-color)|var(--vt-foreground-color)|var(--vt-background-color)' | split: '|'
+    # Hover: a light tint with a full-color border, so the current page (filled) stays the strongest
+    assign vt_color_defaults = 'var(--vt-foreground-color)|color-mix(in srgb, currentColor 25%, transparent)|color-mix(in srgb, currentColor 8%, transparent)|var(--vt-foreground-color)|var(--vt-foreground-color)|var(--vt-background-color)' | split: '|'
     assign vt_color_css = ''
     for vt_key in vt_color_keys
       assign vt_color = vt_s[vt_key]
@@ -80,6 +81,14 @@
       endif
       assign vt_color_css = vt_color_css | append: ' --vt-pagination-' | append: vt_color_props[forloop.index0] | append: ': ' | append: vt_color_value | append: ';'
     endfor
+
+    # Hover border: the picked hover background, else the text color
+    assign vt_hover_border = 'currentColor'
+    assign vt_hover_pick = vt_s.hover_background | append: '' | strip
+    if vt_hover_pick != '' and vt_s.hover_background.alpha != 0
+      assign vt_hover_border = vt_hover_pick
+    endif
+    assign vt_color_css = vt_color_css | append: ' --vt-pagination-hover-border: ' | append: vt_hover_border | append: ';'
   -%}
 
   {%- style -%}
@@ -206,7 +215,7 @@
       "max": 64,
       "step": 2,
       "unit": "px",
-      "default": 40
+      "default": 44
     },
     {
       "type": "range",
@@ -345,7 +354,7 @@
       "type": "color",
       "id": "hover_background",
       "label": "t:blocks.pagination.settings.hover_background.label",
-      "info": "Leave empty for the color palette's secondary color."
+      "info": "Leave empty for a light shade of the text color, with a border in the text color."
     },
     {
       "type": "color",

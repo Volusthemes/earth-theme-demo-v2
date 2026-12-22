@@ -11,15 +11,49 @@
 
 {%- liquid
   assign table = block.settings
+
+  # Animation: the theme-wide options (Theme settings > Animations). The table
+  # moves as one piece: rows moving one by one would slow down reading the figures.
+  assign animation_type = table.animation_type
+  assign animate_class = ''
+  unless animation_type == 'none' or request.visual_preview_mode or section.index == 1 and section.location == 'template'
+    assign animate_class = ' vt-animate vt-animate--' | append: animation_type
+    if animation_type == 'slide' or animation_type == 'reveal'
+      assign animate_class = animate_class | append: ' vt-animate--dir-' | append: table.animation_direction
+    endif
+  endunless
+
+  case table.animation_easing
+    when 'linear'
+      assign vt_easing = 'linear'
+    when 'ease-in-sine'
+      assign vt_easing = 'cubic-bezier(0.12, 0, 0.39, 0)'
+    when 'ease-in-out-sine'
+      assign vt_easing = 'cubic-bezier(0.37, 0, 0.63, 1)'
+    when 'ease-in-cubic'
+      assign vt_easing = 'cubic-bezier(0.32, 0, 0.67, 0)'
+    when 'ease-out-cubic'
+      assign vt_easing = 'cubic-bezier(0.33, 1, 0.68, 1)'
+    when 'ease-in-out-cubic'
+      assign vt_easing = 'cubic-bezier(0.65, 0, 0.35, 1)'
+    else
+      assign vt_easing = 'cubic-bezier(0.61, 1, 0.88, 1)'
+  endcase
 -%}
 
 {%- comment -%} Without rows the storefront shows nothing. The theme editor keeps the headings visible to add rows. {%- endcomment -%}
 {%- if block.blocks.size > 0 or request.design_mode -%}
   <div
-    class="vt-comparison vt-comparison--highlight-{{ table.highlight }}"
+    class="vt-comparison vt-comparison--highlight-{{ table.highlight }}{{ animate_class }}"
     style="
       --vt-comparison-width: {{ table.max_width | divided_by: 16.0 }}rem;
       --vt-comparison-highlight: {{ table.highlight_color | default: 'var(--vt-color-accent)' }};
+      {%- if animate_class != blank %}
+      --vt-duration: {{ table.animation_duration }}s;
+      --vt-delay: {{ table.animation_delay }}s;
+      --vt-easing: {{ vt_easing }};
+      --vt-blur: {{ table.animation_blur_intensity }}px;
+      {%- endif %}
     "
     {{ block.shopify_attributes }}
   >
@@ -145,24 +179,70 @@
     height: 1.25rem;
   }
 
-  /* Narrow table: no room for an icon beside the text, so only icons without text show */
-  @container (max-width: 34rem) {
-    .vt-comparison__icon:not(:has(+ .vt-visually-hidden)) {
-      display: none;
-    }
+  /* The label copy above the first value only shows on narrow tables */
+  .vt-comparison__pair--first {
+    display: block;
   }
 
-  /* Smallest phones: smaller text, so ordinary words are not split */
-  @container (max-width: 19rem) {
-    .vt-comparison__table {
-      --vt-comparison-space: 0.375rem;
-      --vt-comparison-text: 0.78125rem;
+  .vt-comparison__label--copy {
+    display: none;
+  }
+
+  /* Narrow table (phones, narrow columns): each value gets its label above it,
+     so the figure uses the cell's full width instead of half of it. The row
+     header column shrinks to nothing but stays in the table, so screen readers
+     still announce it. Table display is untouched (Safari keeps the semantics). */
+  @container (max-width: 33.99rem) {
+    .vt-comparison__col-label {
+      width: 0;
+    }
+
+    .vt-comparison__col-value {
+      width: 50%;
+    }
+
+    th.vt-comparison__label {
+      max-width: 0;
+      padding: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .vt-comparison__label--copy {
+      display: block;
+    }
+
+    .vt-comparison__pair,
+    .vt-comparison__pair--first {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 0.125rem;
+      padding-inline: var(--vt-comparison-space);
+    }
+
+    .vt-comparison__pair .vt-comparison__label {
+      padding-inline: 0;
+      opacity: 0.85;
     }
 
     .vt-comparison__value {
-      padding-inline-start: 0.25rem;
+      align-items: flex-start;
+      gap: 0.375rem;
+      padding-inline: 0;
+    }
+
+    .vt-comparison__icon svg {
+      width: 1rem;
+      height: 1rem;
+      margin-block-start: 0.125rem;
+    }
+
+    .vt-comparison__row > * {
+      vertical-align: top;
     }
   }
+
 
   /* Highlighted option */
   .vt-comparison--highlight-first .vt-comparison__heading:not(.vt-comparison__heading--second),
@@ -251,6 +331,86 @@
       "step": 20,
       "unit": "px",
       "default": 780
+    },
+    {
+      "type": "header",
+      "content": "t:blocks.icon.settings.icon_animation.content"
+    },
+    {
+      "type": "select",
+      "id": "animation_type",
+      "info": "Turned off in the first section of a page, so it loads faster.",
+      "options": [
+        { "value": "none", "label": "t:blocks.icon.settings.animation_type.options__1.label" },
+        { "value": "fade", "label": "t:blocks.icon.settings.animation_type.options__2.label" },
+        { "value": "slide", "label": "t:blocks.icon.settings.animation_type.options__3.label" },
+        { "value": "reveal", "label": "t:blocks.icon.settings.animation_type.options__4.label" },
+        { "value": "blur", "label": "t:blocks.icon.settings.animation_type.options__5.label" }
+      ],
+      "default": "none",
+      "label": "t:blocks.icon.settings.animation_type.label"
+    },
+    {
+      "type": "select",
+      "id": "animation_direction",
+      "options": [
+        { "value": "from-left", "label": "t:blocks.icon.settings.animation_direction.options__1.label" },
+        { "value": "from-right", "label": "t:blocks.icon.settings.animation_direction.options__2.label" },
+        { "value": "from-top", "label": "t:blocks.icon.settings.animation_direction.options__3.label" },
+        { "value": "from-bottom", "label": "t:blocks.icon.settings.animation_direction.options__4.label" }
+      ],
+      "default": "from-bottom",
+      "label": "t:blocks.icon.settings.animation_direction.label",
+      "visible_if": "{{ block.settings.animation_type == 'slide' or block.settings.animation_type == 'reveal' }}"
+    },
+    {
+      "type": "range",
+      "id": "animation_duration",
+      "min": 0.1,
+      "max": 3,
+      "step": 0.1,
+      "unit": "s",
+      "default": 1,
+      "label": "t:blocks.icon.settings.animation_duration.label",
+      "visible_if": "{{ block.settings.animation_type != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "animation_delay",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "unit": "s",
+      "default": 0.1,
+      "label": "t:blocks.icon.settings.animation_delay.label",
+      "visible_if": "{{ block.settings.animation_type != 'none' }}"
+    },
+    {
+      "type": "select",
+      "id": "animation_easing",
+      "options": [
+        { "value": "linear", "label": "t:blocks.icon.settings.animation_easing.options__1.label" },
+        { "value": "ease-out-sine", "label": "t:blocks.icon.settings.animation_easing.options__2.label" },
+        { "value": "ease-in-sine", "label": "t:blocks.icon.settings.animation_easing.options__3.label" },
+        { "value": "ease-in-out-sine", "label": "t:blocks.icon.settings.animation_easing.options__4.label" },
+        { "value": "ease-in-cubic", "label": "t:blocks.icon.settings.animation_easing.options__5.label" },
+        { "value": "ease-out-cubic", "label": "t:blocks.icon.settings.animation_easing.options__6.label" },
+        { "value": "ease-in-out-cubic", "label": "t:blocks.icon.settings.animation_easing.options__7.label" }
+      ],
+      "default": "ease-out-sine",
+      "label": "t:blocks.icon.settings.animation_easing.label",
+      "visible_if": "{{ block.settings.animation_type == 'slide' or block.settings.animation_type == 'reveal' or block.settings.animation_type == 'blur' }}"
+    },
+    {
+      "type": "range",
+      "id": "animation_blur_intensity",
+      "min": 5,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 5,
+      "label": "t:blocks.icon.settings.animation_blur_intensity.label",
+      "visible_if": "{{ block.settings.animation_type == 'blur' }}"
     }
   ],
   "blocks": [

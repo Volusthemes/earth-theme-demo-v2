@@ -13,8 +13,8 @@
 
    Variables: --vt-drawer-width, --vt-drawer-padding, --vt-drawer-inset
    Floating (Theme settings > Drawers > Style): .vt-modal--floating from
-   modal.css keeps it away from the screen edges and makes it rise into view
-   instead of sliding in.
+   modal.css keeps it away from the screen edges; it slides in from its edge
+   like the full-height drawer (see "Opening and closing").
    Round close outside the panel:
    - mouse: follows the pointer over the backdrop (modal.js)
    - touch: a 48px button in the strip of backdrop beside the panel, level with
@@ -28,13 +28,29 @@
   --vt-drawer-strip: 4rem;
 }
 
-.vt-drawer[open] {
+/* Not limited to [open]: while the panel slides out the dialog has already
+   lost [open] (it stays shown until the slide ends), and the panel must keep
+   its place. A closed dialog is display: none, so these never show otherwise. */
+.vt-modal.vt-drawer {
+  display: flex;
   justify-content: flex-start;
   align-items: stretch;
+  /* clip, not hidden: a hidden box can be scrolled. While an end drawer is
+     still off-screen to the right, focusing its Close button would scroll the
+     dialog to it, and the panel would show at once instead of sliding in. */
+  overflow: clip;
 }
 
-.vt-drawer--end[open] {
+.vt-modal.vt-drawer:not([open]) {
+  display: none;
+}
+
+.vt-modal.vt-drawer--end {
   justify-content: flex-end;
+}
+
+.vt-modal.vt-drawer.vt-modal--floating {
+  padding: var(--vt-modal-inset);
 }
 
 .vt-modal.vt-drawer .vt-modal__sheet {
@@ -46,35 +62,87 @@
   max-height: none;
 }
 
-/* Slides in from its own edge (the modal's rise and bottom sheet don't apply;
-   .vt-modal is repeated to outrank them whatever order the files load in).
-   A floating drawer rises instead (modal.css). */
-.vt-modal.vt-drawer:not(.vt-modal--floating)[open] .vt-modal__sheet {
-  animation: vt-drawer-in-start 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+/* ---------- Opening and closing ----------
+   Every drawer slides from its own edge (start: left, end: right; mirrored in
+   RTL), Full height and Floating alike: in on an iOS-sheet curve, out faster
+   on an ease-in. Transitions, not keyframes, so closing plays too: the dialog
+   keeps display and the top layer until the slide ends (allow-discrete), and
+   @starting-style gives the opening its first frame. Only transform and
+   opacity move (compositor only). Browsers without allow-discrete close at
+   once; with reduced motion the modal's plain fade is used instead.
+   .vt-modal is repeated to outrank modal.css's rise and bottom sheet whatever
+   order the files load in. */
+.vt-modal.vt-drawer[open] .vt-modal__sheet,
+.vt-modal.vt-drawer.vt-modal--floating[open] .vt-modal__sheet {
+  animation: none;
 }
 
-.vt-modal.vt-drawer--end:not(.vt-modal--floating)[open] .vt-modal__sheet {
-  animation: vt-drawer-in-end 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes vt-drawer-in-start {
-  from {
-    transform: translateX(-100%);
+@media (prefers-reduced-motion: no-preference) {
+  .vt-modal.vt-drawer {
+    /* Off-screen by its own width, the floating inset and a little more */
+    --vt-drawer-out: calc(-100% - var(--vt-drawer-inset) - 1rem);
+    --vt-drawer-duration-in: 0.5s;
+    --vt-drawer-duration-out: 0.3s;
+    /* The dialog itself stays opaque: the panel moves, the backdrop fades */
+    opacity: 1;
+    transition:
+      display var(--vt-drawer-duration-out) allow-discrete,
+      overlay var(--vt-drawer-duration-out) allow-discrete;
   }
-}
 
-@keyframes vt-drawer-in-end {
-  from {
-    transform: translateX(100%);
+  .vt-modal.vt-drawer--end,
+  [dir='rtl'] .vt-modal.vt-drawer--start {
+    --vt-drawer-out: calc(100% + var(--vt-drawer-inset) + 1rem);
   }
-}
 
-[dir='rtl'] .vt-modal.vt-drawer--start:not(.vt-modal--floating)[open] .vt-modal__sheet {
-  animation-name: vt-drawer-in-end;
-}
+  [dir='rtl'] .vt-modal.vt-drawer--end {
+    --vt-drawer-out: calc(-100% - var(--vt-drawer-inset) - 1rem);
+  }
 
-[dir='rtl'] .vt-modal.vt-drawer--end:not(.vt-modal--floating)[open] .vt-modal__sheet {
-  animation-name: vt-drawer-in-start;
+  .vt-modal.vt-drawer::backdrop {
+    transition:
+      opacity var(--vt-drawer-duration-out) ease-in,
+      display var(--vt-drawer-duration-out) allow-discrete,
+      overlay var(--vt-drawer-duration-out) allow-discrete;
+  }
+
+  .vt-modal.vt-drawer[open]::backdrop {
+    transition-duration: 0.4s;
+    transition-timing-function: ease-out;
+  }
+
+  /* Closing: back out to its edge, speeding up as it leaves */
+  .vt-modal.vt-drawer .vt-modal__sheet {
+    transform: translateX(var(--vt-drawer-out));
+    transition: transform var(--vt-drawer-duration-out) cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  /* Opening: fast at first, settling gently into place */
+  .vt-modal.vt-drawer[open] .vt-modal__sheet {
+    transform: none;
+    transition: transform var(--vt-drawer-duration-in) cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* The content shows just after the panel starts moving: the panel arrives,
+     then its content, instead of one block sliding in */
+  .vt-modal.vt-drawer[open] .vt-drawer__panel > * {
+    opacity: 1;
+    transition: opacity 0.35s ease-out 0.08s;
+  }
+
+  @starting-style {
+    .vt-modal.vt-drawer[open] {
+      opacity: 1;
+    }
+
+    .vt-modal.vt-drawer[open] .vt-modal__sheet {
+      transform: translateX(var(--vt-drawer-out));
+    }
+
+    .vt-modal.vt-drawer[open] .vt-drawer__panel > * {
+      opacity: 0;
+    }
+  }
 }
 
 .vt-drawer__panel.vt-modal__panel {

@@ -4,6 +4,9 @@
 
   The label is the row header. The design shows it again beside the second value;
   that copy is hidden from screen readers, which already announce the row header.
+  A second hidden copy sits above the first value: on narrow tables each value
+  shows its label above it, and the row header column shrinks to nothing (it
+  stays in the table for screen readers).
   An icon without a value is read as Yes (check) or No (cross).
 
   @example
@@ -18,7 +21,9 @@
   <tr class="vt-comparison__row" {{ block.shopify_attributes }}>
     <th scope="row" class="vt-comparison__label">{{ row.heading | escape }}</th>
     <td class="vt-comparison__cell">
-      <span class="vt-comparison__value">
+      <span class="vt-comparison__pair vt-comparison__pair--first">
+        <span class="vt-comparison__label vt-comparison__label--copy" aria-hidden="true">{{ row.heading | escape }}</span>
+        <span class="vt-comparison__value">
         {%- if row.first_icon != 'none' -%}
           <span class="vt-comparison__icon">{%- render 'icons', icon: row.first_icon -%}</span>
         {%- endif -%}
@@ -29,6 +34,7 @@
         {%- elsif row.first_icon == 'close-circle' -%}
           <span class="vt-visually-hidden">{{ 'accessibility.comparison_no' | t }}</span>
         {%- endif -%}
+        </span>
       </span>
     </td>
     <td class="vt-comparison__cell vt-comparison__cell--second">

@@ -659,7 +659,11 @@
                             "icon_size_desktop": 16,
                             "icon_size_mobile": 14,
                             "show_box": false,
-                            "animation_type": "none"
+                            "animation_type": "slide",
+                            "animation_direction": "from-bottom",
+                            "animation_duration": 1.2,
+                            "animation_delay": 0,
+                            "animation_easing": "ease-out-sine"
                           }
                         },
                         "text": {
@@ -668,7 +672,11 @@
                             "sub_heading": "Material story",
                             "subheading_tag": "p",
                             "subheading_alignment": "text-left",
-                            "animation_type": "none"
+                            "animation_type": "slide",
+                            "animation_direction": "from-bottom",
+                            "animation_duration": 1.2,
+                            "animation_delay": 0,
+                            "animation_easing": "ease-out-sine"
                           }
                         }
                       },
@@ -880,8 +888,12 @@
                     "icon_size_desktop": 16,
                     "icon_size_mobile": 14,
                     "show_box": false,
-                    "animation_type": "none",
-                    "icon_color": "{{ settings.color_palette.accent }}"
+                    "icon_color": "{{ settings.color_palette.accent }}",
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0,
+                    "animation_easing": "ease-out-sine"
                   }
                 },
                 "text": {
@@ -890,7 +902,11 @@
                     "sub_heading": "True value accounting",
                     "subheading_tag": "p",
                     "subheading_alignment": "text-center",
-                    "animation_type": "none"
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0,
+                    "animation_easing": "ease-out-sine"
                   }
                 }
               },
@@ -993,7 +1009,12 @@
             "first_heading": "Conventional fast fashion",
             "second_heading": "Our organic garment",
             "highlight": "second",
-            "max_width": 780
+            "max_width": 780,
+            "animation_type": "slide",
+            "animation_direction": "from-bottom",
+            "animation_duration": 1.2,
+            "animation_delay": 0.4,
+            "animation_easing": "ease-out-sine"
           },
           "blocks": {
             "row_1": {
