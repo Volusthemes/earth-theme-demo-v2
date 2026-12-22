@@ -86,5 +86,14 @@
     {% # Popups (Email signup popup): the "Overlays" group in the theme editor %}
     {% sections 'overlay-group' %}
 
+    {%- comment -%}
+      Search suggestions (predictive search): one dialog for the page, opened by
+      the header's search icon and the search page's field
+    {%- endcomment -%}
+    {%- if settings.search_suggestions -%}
+      {%- render 'search-suggestions', dialog_id: 'SearchSuggestions' -%}
+      <script src="{{ 'search-suggestions.js' | asset_url }}" type="module"></script>
+    {%- endif -%}
+
   </body>
 </html>

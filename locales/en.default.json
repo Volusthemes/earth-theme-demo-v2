@@ -248,7 +248,7 @@
     "suggestions": {
       "label": "Search suggestions",
       "close": "Close",
-      "recent_title": "Suggestions",
+      "recent_title": "Recent searches",
       "clear_recent": "Clear all",
       "clear_recent_label": "Clear all recent searches",
       "remove_recent": "Remove “{{ terms }}” from recent searches",
@@ -263,7 +263,13 @@
       },
       "view_all_simple": "View all results for “{{ terms }}”",
       "no_products": "No products for “{{ terms }}”",
-      "no_products_hint": "Check the spelling or try a more general word."
+      "no_products_hint": "Check the spelling or try a more general word.",
+      "no_results": "No results for “{{ terms }}”",
+      "results_suggestions_title": "Suggestions",
+      "results_products_count": "({{ count }})",
+      "results_collections_title": "Collections",
+      "results_pages_title": "Articles & pages",
+      "cancel": "Cancel"
     }
   },
   "products": {

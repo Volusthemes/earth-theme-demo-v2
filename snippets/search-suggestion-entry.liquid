@@ -1,0 +1,17 @@
+{% doc %}
+  An article or a page in the search suggestions while customers type: an
+  option of the panel's listbox (sections/predictive-search.liquid).
+
+  @param {object} entry - The article or page
+  @param {string} terms - The words typed, in bold in the title
+
+  @example
+  {% render 'search-suggestion-entry', entry: article, terms: predictive_search.terms %}
+{% enddoc %}
+
+<div class="vt-search-suggestions__row" role="option" aria-selected="false">
+  <a class="vt-search-suggestions__row-link" href="{{ entry.url }}" tabindex="-1" data-vt-suggest-link>
+    <span class="vt-search-suggestions__row-icon" aria-hidden="true">{% render 'icons', icon: 'document' %}</span>
+    <span class="vt-search-suggestions__row-text vt-search-suggestions__entry">{{ entry.title | escape | highlight: terms }}</span>
+  </a>
+</div>

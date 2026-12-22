@@ -1,15 +1,22 @@
 {% comment %}
-  Results of the search suggestions while customers type: suggested searches
-  and products. Not placed on any page: assets/search-suggestions.js requests it
-  from the Predictive Search API with the Section Rendering API,
-  /search/suggest?q=…&resources[type]=product,query&section_id=predictive-search
-  The script moves the two lists into the panel (snippets/search-suggestions.liquid).
+  Results of the search suggestions while customers type. Not placed on any
+  page: assets/search-suggestions.js requests it from the Predictive Search API
+  with the Section Rendering API,
+  /search/suggest?q=…&resources[type]=query,product,collection,article,page&section_id=predictive-search
+  Collections, articles and pages are asked for only when Theme settings >
+  Search suggestions shows them. The script moves each list into its group of
+  the panel (snippets/search-suggestions.liquid). Every row is an option of the
+  panel's listbox: its link is reached with the arrow keys, not with Tab.
 {% endcomment %}
 
 {%- if predictive_search.performed -%}
-  {%- assign vt_products = predictive_search.resources.products -%}
+  {%- liquid
+    assign vt_resources = predictive_search.resources
+    assign vt_products = vt_resources.products
+  -%}
+
   <div data-vt-suggest-queries>
-    {%- for query in predictive_search.resources.queries -%}
+    {%- for query in vt_resources.queries -%}
       <div class="vt-search-suggestions__row" role="option" aria-selected="false" data-vt-suggest-term="{{ query.text | escape }}">
         <a class="vt-search-suggestions__row-link" href="{{ query.url }}" tabindex="-1" data-vt-suggest-link>
           <span class="vt-search-suggestions__row-icon" aria-hidden="true">{% render 'icons', icon: 'search' %}</span>
@@ -18,6 +25,42 @@
         <span class="vt-search-suggestions__row-fill" aria-hidden="true" data-vt-suggest-fill>{% render 'icons', icon: 'arrow-down-right' %}</span>
       </div>
     {%- endfor -%}
+  </div>
+
+  <div data-vt-suggest-collections>
+    {%- for vt_collection in vt_resources.collections -%}
+      <div class="vt-search-suggestions__row vt-search-suggestions__row--media" role="option" aria-selected="false">
+        <a class="vt-search-suggestions__collection vt-paragraph-medium" href="{{ vt_collection.url }}" tabindex="-1" data-vt-suggest-link>
+          <span class="vt-search-suggestions__collection-media">
+            {%- if vt_collection.featured_image -%}
+              {{-
+                vt_collection.featured_image
+                | image_url: width: 160
+                | image_tag: widths: '80, 160', sizes: '3.5rem', loading: 'lazy', alt: ''
+              -}}
+            {%- else -%}
+              {{- 'collection-1' | placeholder_svg_tag: 'vt-search-suggestions__placeholder' -}}
+            {%- endif -%}
+          </span>
+          <span class="vt-search-suggestions__collection-title">{{ vt_collection.title | escape | highlight: predictive_search.terms }}</span>
+          <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-right' %}</span>
+        </a>
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- comment -%} Articles, then pages: four rows at most for the two together {%- endcomment -%}
+  <div data-vt-suggest-pages>
+    {%- assign vt_left = 4 -%}
+    {%- for vt_article in vt_resources.articles limit: vt_left -%}
+      {%- render 'search-suggestion-entry', entry: vt_article, terms: predictive_search.terms -%}
+    {%- endfor -%}
+    {%- assign vt_left = 4 | minus: vt_resources.articles.size -%}
+    {%- if vt_left > 0 -%}
+      {%- for vt_page in vt_resources.pages limit: vt_left -%}
+        {%- render 'search-suggestion-entry', entry: vt_page, terms: predictive_search.terms -%}
+      {%- endfor -%}
+    {%- endif -%}
   </div>
 
   <div data-vt-suggest-products data-status="{{ 'search.product_count' | t: count: vt_products.size | escape }}">

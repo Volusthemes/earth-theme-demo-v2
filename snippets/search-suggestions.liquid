@@ -1,25 +1,31 @@
 {% doc %}
-  Search suggestions: a panel that opens over the page from a search field.
+  Search suggestions (predictive search): a panel that opens over the page.
   Before customers type it shows their recent searches, Popular searches, and
   the collections and products chosen in Theme settings > Search suggestions.
-  While they type it shows suggested searches and products from the Predictive
+  While they type it shows suggested searches, products, and (when the
+  settings show them) collections, articles and pages from the Predictive
   Search API (sections/predictive-search.liquid).
 
-  The search field on the page stays a plain form that works without
-  JavaScript. assets/search-suggestions.js opens this dialog from every input
-  with data-vt-suggest="<dialog id>", puts the dialog's own field right over it
-  and moves focus there. Styles: assets/search-suggestions.css, loaded with
-  assets/modal.css before the dialog first opens.
+  Rendered once per page by layout/theme.liquid. assets/search-suggestions.js
+  opens it from:
+  - the header's search icon (data-vt-suggest-open="<dialog id>"): a full-width
+    panel under the header on desktop. The icon stays a link to the search page.
+  - a search field with data-vt-suggest="<dialog id>" (the search page): the
+    dialog's own field sits right over it.
+  Phones get a floating panel at the top of the screen either way. Wide panels
+  show two columns (container query on the panel). Styles:
+  assets/search-suggestions.css, loaded with assets/modal.css before the
+  dialog first opens.
 
   Keyboard: in the results, Up and Down move through the suggestions (the
   field keeps focus, aria-activedescendant points at the suggestion) and Enter
   opens it. Before typing, Down moves focus to the links and buttons of the
   panel. Esc closes the panel.
 
-  @param {string} dialog_id - ID of the dialog, also set as data-vt-suggest on the page's search input
+  @param {string} dialog_id - ID of the dialog, also set as data-vt-suggest-open on the header icon and data-vt-suggest on search fields
 
   @example
-  {% render 'search-suggestions', dialog_id: 'SearchSuggestions-main' %}
+  {% render 'search-suggestions', dialog_id: 'SearchSuggestions' %}
 {% enddoc %}
 
 {%- liquid
@@ -33,6 +39,15 @@
 
   assign vt_collections = settings.search_collections
   assign vt_products = settings.search_products
+
+  # What the Predictive Search API is asked for while customers type
+  assign vt_types = 'query,product'
+  if settings.search_results_collections
+    assign vt_types = vt_types | append: ',collection'
+  endif
+  if settings.search_results_pages
+    assign vt_types = vt_types | append: ',article,page'
+  endif
 -%}
 
 <dialog
@@ -43,10 +58,13 @@
   data-vt-suggestions
   data-predictive-url="{{ routes.predictive_search_url }}"
   data-search-url="{{ routes.search_url }}"
+  data-types="{{ vt_types }}"
   data-styles="{{ 'modal.css' | asset_url }} {{ 'search-suggestions.css' | asset_url }}"
   data-search-for="{{ 'search.suggestions.search_for' | t: terms: '[terms]' | escape }}"
   data-view-all="{{ 'search.suggestions.view_all_simple' | t: terms: '[terms]' | escape }}"
+  data-product-count="{{ 'search.suggestions.results_products_count' | t: count: '[count]' | escape }}"
   data-no-products="{{ 'search.suggestions.no_products' | t: terms: '[terms]' | escape }}"
+  data-no-results="{{ 'search.suggestions.no_results' | t: terms: '[terms]' | escape }}"
   data-remove-label="{{ 'search.suggestions.remove_recent' | t: terms: '[terms]' | escape }}"
   {% if settings.search_recent %}data-recent{% endif %}
 >
@@ -82,10 +100,16 @@
             {% render 'icons', icon: 'close' %}
           </button>
         </div>
-        {%- comment -%} Phones close with the × in the field (it closes once the field is empty) {%- endcomment -%}
+        {%- comment -%}
+          Desktop: Close (shown under the header, hidden until focused under a page's field).
+          Phones: Cancel from the header; under a page's field the × closes once the field is empty.
+        {%- endcomment -%}
         <button class="vt-search-suggestions__close vt-paragraph-medium" type="button" data-vt-modal-close>
-          <span class="vt-underline-link">{{ 'search.suggestions.close' | t }}</span>
+          <span class="vt-underline-link vt-search-suggestions__close-label">{{ 'search.suggestions.close' | t }}</span>
+          <span class="vt-search-suggestions__cancel-label">{{ 'search.suggestions.cancel' | t }}</span>
         </button>
+        {%- comment -%} Runs along the line under the field while results load {%- endcomment -%}
+        <span class="vt-search-suggestions__progress" aria-hidden="true" data-vt-suggest-progress></span>
       </form>
 
       <div class="vt-search-suggestions__box" data-vt-suggest-box>
@@ -110,7 +134,7 @@
           {%- endif -%}
 
           {%- if vt_collections.count > 0 -%}
-            <div class="vt-search-suggestions__group">
+            <div class="vt-search-suggestions__group vt-search-suggestions__group--collections">
               <h2 class="vt-paragraph-small vt-search-suggestions__title" id="{{ vt_collections_id }}">{{ 'search.suggestions.collections_title' | t }}</h2>
               <ul class="vt-search-suggestions__collections" role="list" aria-labelledby="{{ vt_collections_id }}">
                 {%- for vt_collection in vt_collections -%}
@@ -137,9 +161,9 @@
           {%- endif -%}
 
           {%- if vt_products.count > 0 -%}
-            <div class="vt-search-suggestions__group">
+            <div class="vt-search-suggestions__group vt-search-suggestions__group--aside" data-vt-suggest-trending>
               <h2 class="vt-paragraph-small vt-search-suggestions__title" id="{{ vt_products_id }}">{{ 'search.suggestions.products_title' | t }}</h2>
-              {%- comment -%} A list on desktop, cards in a row that customers swipe on phones {%- endcomment -%}
+              {%- comment -%} A list in a narrow panel, a grid in a wide one, cards to swipe on phones {%- endcomment -%}
               <div class="vt-search-suggestions__products vt-search-suggestions__products--trending" role="list" aria-labelledby="{{ vt_products_id }}">
                 {%- for vt_product in vt_products -%}
                   <div role="listitem">
@@ -153,7 +177,8 @@
 
         {%- comment -%} While customers type. One listbox: the field keeps focus and points at the active option {%- endcomment -%}
         <div class="vt-search-suggestions__results" role="listbox" id="{{ vt_list_id }}" aria-label="{{ 'search.suggestions.label' | t }}" data-vt-suggest-results hidden>
-          <div class="vt-search-suggestions__group vt-search-suggestions__group--queries" role="group" aria-label="{{ 'search.suggestions.label' | t }}" data-vt-suggest-query-list>
+          <div class="vt-search-suggestions__group vt-search-suggestions__group--queries" role="group" aria-label="{{ 'search.suggestions.results_suggestions_title' | t }}" data-vt-suggest-query-list>
+            <p class="vt-paragraph-small vt-search-suggestions__title" aria-hidden="true">{{ 'search.suggestions.results_suggestions_title' | t }}</p>
             <div class="vt-search-suggestions__row vt-search-suggestions__row--search" role="option" aria-selected="false" data-vt-suggest-search>
               <span class="vt-search-suggestions__row-link">
                 <span class="vt-search-suggestions__row-icon" aria-hidden="true">{% render 'icons', icon: 'search' %}</span>
@@ -163,31 +188,62 @@
             </div>
           </div>
 
-          <div class="vt-search-suggestions__group" data-vt-suggest-products-group>
-            <p class="vt-paragraph-small vt-search-suggestions__title" aria-hidden="true">{{ 'search.suggestions.results_products_title' | t }}</p>
+          {%- comment -%}
+            Products right after the suggestions: on phones they show above the
+            keyboard without scrolling. Wide panels put them in their own column.
+          {%- endcomment -%}
+          <div class="vt-search-suggestions__group vt-search-suggestions__group--aside" data-vt-suggest-products-group>
+            <p class="vt-paragraph-small vt-search-suggestions__title" aria-hidden="true">
+              {{- 'search.suggestions.results_products_title' | t -}}
+              <span class="vt-search-suggestions__count" data-vt-suggest-product-count></span>
+            </p>
             <div class="vt-search-suggestions__products" role="group" aria-label="{{ 'search.suggestions.results_products_title' | t }}" data-vt-suggest-product-list></div>
             <div class="vt-search-suggestions__empty" data-vt-suggest-empty hidden>
               <p class="vt-paragraph-medium" data-vt-suggest-empty-text></p>
               <p class="vt-paragraph-small vt-search-suggestions__hint">{{ 'search.suggestions.no_products_hint' | t }}</p>
             </div>
-            <div class="vt-search-suggestions__view-all-item" role="option" aria-selected="false" data-vt-suggest-view-all hidden>
-              <a class="vt-search-suggestions__view-all vt-paragraph-medium" href="{{ routes.search_url }}" tabindex="-1" data-vt-suggest-link>
-                <span class="vt-search-suggestions__view-all-text"></span>
-                <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-right' %}</span>
-              </a>
+          </div>
+
+          {%- if settings.search_results_collections -%}
+            <div class="vt-search-suggestions__group" data-vt-suggest-collections-group hidden>
+              <p class="vt-paragraph-small vt-search-suggestions__title" aria-hidden="true">{{ 'search.suggestions.results_collections_title' | t }}</p>
+              <div class="vt-search-suggestions__collections" role="group" aria-label="{{ 'search.suggestions.results_collections_title' | t }}" data-vt-suggest-collection-list></div>
             </div>
+          {%- endif -%}
+
+          {%- if settings.search_results_pages -%}
+            <div class="vt-search-suggestions__group" data-vt-suggest-pages-group hidden>
+              <p class="vt-paragraph-small vt-search-suggestions__title" aria-hidden="true">{{ 'search.suggestions.results_pages_title' | t }}</p>
+              <div class="vt-search-suggestions__rows" role="group" aria-label="{{ 'search.suggestions.results_pages_title' | t }}" data-vt-suggest-page-list></div>
+            </div>
+          {%- endif -%}
+
+          {%- comment -%} Under the products; across both columns in a wide panel {%- endcomment -%}
+          <div class="vt-search-suggestions__view-all-item" role="option" aria-selected="false" data-vt-suggest-view-all hidden>
+            <a class="vt-search-suggestions__view-all vt-paragraph-medium" href="{{ routes.search_url }}" tabindex="-1" data-vt-suggest-link>
+              <span class="vt-search-suggestions__view-all-text"></span>
+              <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-right' %}</span>
+            </a>
           </div>
         </div>
 
         {%- comment -%}
-          No product matches the words: Popular searches as a way on. Outside the
-          listbox, so the links stay ordinary links (Tab reaches them).
+          No results: nothing at all matches the words. A heading and a hint,
+          then Popular searches and Trending now as ways on (the Trending now
+          group of the start moves in here, so it isn't rendered twice). Outside
+          the listbox, so the links stay ordinary links (Tab reaches them).
         {%- endcomment -%}
-        {%- if settings.search_popular != blank -%}
-          <div class="vt-search-suggestions__group vt-search-suggestions__none" data-vt-suggest-none hidden>
-            {%- render 'search-popular', heading_id: vt_popular_none_id -%}
+        <div class="vt-search-suggestions__none" data-vt-suggest-none hidden>
+          <div class="vt-search-suggestions__none-head">
+            <h2 class="vt-heading-h5 vt-search-suggestions__none-title" data-vt-suggest-none-title></h2>
+            <p class="vt-paragraph-medium vt-search-suggestions__hint">{{ 'search.suggestions.no_products_hint' | t }}</p>
           </div>
-        {%- endif -%}
+          {%- if settings.search_popular != blank -%}
+            <div class="vt-search-suggestions__group">
+              {%- render 'search-popular', heading_id: vt_popular_none_id -%}
+            </div>
+          {%- endif -%}
+        </div>
       </div>
 
       <p class="vt-visually-hidden" role="status" data-vt-suggest-status></p>
@@ -218,7 +274,13 @@
     </div>
   </template>
 
-  {%- comment -%} Placeholder rows while products load {%- endcomment -%}
+  {%- comment -%} Placeholder rows while the first results load: suggested searches, then products {%- endcomment -%}
+  <template data-vt-suggest-skeleton-row>
+    <div class="vt-search-suggestions__skeleton-row" aria-hidden="true" data-vt-suggest-query>
+      <span class="vt-search-suggestions__skeleton-line"></span>
+    </div>
+  </template>
+
   <template data-vt-suggest-skeleton>
     <div class="vt-search-suggestions__skeleton" aria-hidden="true">
       <span class="vt-search-suggestions__skeleton-media"></span>

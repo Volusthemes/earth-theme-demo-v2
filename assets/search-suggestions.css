@@ -58,6 +58,16 @@
   display: none;
 }
 
+/* Over the header (not dimmed): the usual pointer, no round close. A click there
+   still closes the panel, like any click outside it */
+.vt-search-suggestions.is-cursor.is-over-header {
+  cursor: default;
+}
+
+.vt-search-suggestions.is-over-header .vt-modal__cursor {
+  visibility: hidden;
+}
+
 /* ---------- Field: the same look as the search page's field ---------- */
 
 .vt-search-suggestions__form {
@@ -130,6 +140,23 @@
   cursor: pointer;
 }
 
+/* "Cancel" only on phones, from the header */
+.vt-search-suggestions__cancel-label {
+  display: none;
+}
+
+/* The number of products shows only in a wide panel */
+.vt-search-suggestions__count {
+  display: none;
+}
+
+/* "Enter" marks what the Enter key opens: only for keyboards, not touch screens */
+@media (hover: none) and (pointer: coarse) {
+  .vt-search-suggestions__key {
+    display: none;
+  }
+}
+
 .vt-search-suggestions :is(button, a):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
@@ -140,6 +167,8 @@
 .vt-search-suggestions__box {
   min-height: 0;
   padding-inline-start: var(--vt-suggest-padding);
+  /* Scrolls up and down only: the View all bar reaches the edge, under the scrollbar */
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--vt-background-color);
@@ -303,6 +332,19 @@
   transform: rotate(180deg);
 }
 
+/* Collections while typing: an option row around the collection link */
+.vt-search-suggestions__row--media .vt-search-suggestions__collection {
+  flex: 1;
+  min-width: 0;
+  padding-block: 0.375rem;
+}
+
+/* The words typed, in bold in collection, article and page titles */
+.vt-search-suggestions__entry .highlight,
+.vt-search-suggestions__collection-title .highlight {
+  font-weight: 700;
+}
+
 .vt-search-suggestions__key {
   flex: none;
   padding: 0.125rem 0.625rem;
@@ -391,11 +433,42 @@
 }
 
 .vt-search-suggestions__product-media {
+  position: relative;
   flex: none;
   width: 6.25rem;
   aspect-ratio: 3 / 4;
   overflow: hidden;
   background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.vt-search-suggestions__badge {
+  position: absolute;
+  top: 0.375rem;
+  inset-inline-end: 0.375rem;
+  z-index: 1;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--vt-background-color);
+  white-space: nowrap;
+}
+
+/* Sold out: next to the price in list rows (the image is too small to cover),
+   on the image in cards (wide panels, Trending now on phones) */
+.vt-search-suggestions__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.vt-search-suggestions__badge--meta {
+  position: static;
+  background: var(--vt-foreground-color);
+  color: var(--vt-background-color);
+}
+
+.vt-search-suggestions__product-media .vt-search-suggestions__badge {
+  display: none;
 }
 
 .vt-search-suggestions__product-media img,
@@ -470,8 +543,26 @@
   opacity: 0.7;
 }
 
-/* Popular searches after No products: a group of the box, under the results */
-.vt-search-suggestions__none {
+/* No results: a centered heading and hint, then Popular searches and Trending now */
+.vt-search-suggestions__none[hidden] {
+  display: none;
+}
+
+.vt-search-suggestions__none-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 1.75rem 1.5rem;
+  text-align: center;
+}
+
+.vt-search-suggestions__none-head > * {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.vt-search-suggestions__none > .vt-search-suggestions__group {
   border-block-start: 1px solid var(--vt-suggest-line);
 }
 
@@ -481,6 +572,7 @@
 }
 
 .vt-search-suggestions__view-all-item {
+  padding-block-end: 1rem;
   border-block-start: 1px solid var(--vt-suggest-line);
 }
 
@@ -500,7 +592,89 @@
   text-underline-offset: 0.2em;
 }
 
-/* ---------- Loading: placeholder rows ---------- */
+/* ---------- Loading ---------- */
+
+/* A line along the bottom of the field's area that runs while results load:
+   most of the way at once, slower after, the rest when the results are in */
+.vt-search-suggestions__progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  z-index: 1;
+  height: 2px;
+  background: var(--vt-color-secondary);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+[dir='rtl'] .vt-search-suggestions__progress {
+  transform-origin: right;
+}
+
+/* Under a page's field: on the field's own bottom border */
+.vt-search-suggestions:not(.vt-search-suggestions--header) .vt-search-suggestions__progress {
+  bottom: 0;
+}
+
+.vt-search-suggestions__progress.is-loading {
+  opacity: 1;
+  animation: vt-search-suggestions-progress 3s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+.vt-search-suggestions__progress.is-done {
+  transform: scaleX(1);
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.25s ease-out 0.2s;
+}
+
+@keyframes vt-search-suggestions-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-search-suggestions__progress.is-loading {
+    transform: scaleX(1);
+    animation: none;
+  }
+}
+
+/* Typing on: the results of the words before, faded, until the new ones are in.
+   The "Search for" row and the recent searches already fit the new words. */
+.vt-search-suggestions__results > * {
+  transition: opacity 0.2s ease-out;
+}
+
+.vt-search-suggestions__results.is-stale > :not(.vt-search-suggestions__group--queries),
+.vt-search-suggestions__results.is-stale [data-vt-suggest-query] {
+  opacity: 0.45;
+}
+
+/* Placeholder rows of the first search: suggested searches, then products */
+.vt-search-suggestions__skeleton-row {
+  padding-block: 0.25rem;
+}
+
+.vt-search-suggestions__skeleton-row .vt-search-suggestions__skeleton-line {
+  width: 100%;
+  height: 2.5rem;
+}
+
+.vt-search-suggestions__skeleton-row + .vt-search-suggestions__skeleton-row .vt-search-suggestions__skeleton-line {
+  width: 85%;
+}
+
+.vt-search-suggestions__skeleton-row + .vt-search-suggestions__skeleton-row + .vt-search-suggestions__skeleton-row .vt-search-suggestions__skeleton-line {
+  width: 75%;
+}
 
 .vt-search-suggestions__skeleton {
   display: flex;
@@ -550,6 +724,149 @@
   }
 }
 
+/* ---------- Wide panel (under the header on desktop): two columns ----------
+   Left: recent and popular searches and collections, or the suggestions while
+   typing. Right: the products, as a grid of cards. */
+
+@container (min-width: 60rem) {
+  .vt-search-suggestions__start,
+  .vt-search-suggestions__results {
+    display: grid;
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+    /* The products span every row; the last one takes what they need beyond the left column */
+    grid-template-rows: repeat(4, auto) 1fr;
+    align-items: start;
+  }
+
+  .vt-search-suggestions__start[hidden],
+  .vt-search-suggestions__results[hidden] {
+    display: none;
+  }
+
+  .vt-search-suggestions__start > .vt-search-suggestions__group,
+  .vt-search-suggestions__results > .vt-search-suggestions__group {
+    grid-column: 1;
+    padding-inline-end: 2.5rem;
+  }
+
+  /* No Trending now products chosen: one column, as wide as the field and under it */
+  .vt-search-suggestions__start:not([hidden]):not(:has(> .vt-search-suggestions__group--aside)) {
+    display: block;
+    padding-inline: calc((100cqi - var(--vt-suggest-padding) * 2) * 0.19);
+  }
+
+  .vt-search-suggestions__start:not(:has(> .vt-search-suggestions__group--aside)) > .vt-search-suggestions__group {
+    padding-inline-end: 0;
+  }
+
+  .vt-search-suggestions__group--aside.vt-search-suggestions__group:not([hidden]) {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    padding-inline: 2.5rem 0;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--vt-suggest-line);
+  }
+
+  .vt-search-suggestions__group--aside .vt-search-suggestions__products {
+    display: grid;
+    grid-template-columns: repeat(var(--vt-suggest-cards, 4), minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  /* Three cards a row: Trending now shows six in two rows; while typing, three
+     of the four products found (View all leads to the rest) */
+  .vt-search-suggestions__group--aside .vt-search-suggestions__products {
+    --vt-suggest-cards: 3;
+  }
+
+  .vt-search-suggestions__group--aside [data-vt-suggest-product-list] > :nth-child(n + 4) {
+    display: none;
+  }
+
+  .vt-search-suggestions__count {
+    display: inline;
+  }
+
+  .vt-search-suggestions__badge {
+    top: 0.75rem;
+    inset-inline-end: 0.75rem;
+  }
+
+  .vt-search-suggestions__group--aside .vt-search-suggestions__product-media .vt-search-suggestions__badge {
+    display: block;
+  }
+
+  .vt-search-suggestions__group--aside .vt-search-suggestions__badge--meta {
+    display: none;
+  }
+
+  /* View all: a bar across both columns, under them. The line above reaches the
+     panel's edges with border-image-outset, which never makes the panel scroll sideways */
+  .vt-search-suggestions__results > .vt-search-suggestions__view-all-item {
+    grid-column: 1 / -1;
+    padding: 0;
+    border-image: linear-gradient(var(--vt-suggest-line), var(--vt-suggest-line)) 1 / 1px 0 0 / 0
+      var(--vt-suggest-padding);
+  }
+
+  .vt-search-suggestions__results .vt-search-suggestions__view-all {
+    justify-content: center;
+    padding-block: 1.25rem;
+  }
+
+  .vt-search-suggestions__group--aside .vt-search-suggestions__products > * + * {
+    border-block-start: 0;
+  }
+
+  .vt-search-suggestions__group--aside :is(.vt-search-suggestions__product, .vt-search-suggestions__skeleton) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding-block: 0;
+  }
+
+  .vt-search-suggestions__group--aside :is(.vt-search-suggestions__product-media, .vt-search-suggestions__skeleton-media) {
+    width: 100%;
+  }
+
+  .vt-search-suggestions__group--aside .vt-search-suggestions__skeleton-line {
+    width: 70%;
+  }
+
+  .vt-search-suggestions__group--aside .vt-search-suggestions__skeleton-line--short {
+    width: 35%;
+  }
+
+  /* No results: one column across the panel. Popular searches centered under
+     the heading, Trending now as one row of four cards */
+  .vt-search-suggestions__none-head {
+    padding-block: 3rem 2.5rem;
+  }
+
+  .vt-search-suggestions__none .vt-search-popular {
+    align-items: center;
+  }
+
+  .vt-search-suggestions__none .vt-search-popular__list {
+    justify-content: center;
+  }
+
+  .vt-search-suggestions__none > .vt-search-suggestions__group--aside.vt-search-suggestions__group:not([hidden]) {
+    padding-inline: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--vt-suggest-line);
+  }
+
+  .vt-search-suggestions__none .vt-search-suggestions__group--aside .vt-search-suggestions__products {
+    --vt-suggest-cards: 4;
+  }
+
+  .vt-search-suggestions__none .vt-search-suggestions__products > :nth-child(n + 5) {
+    display: none;
+  }
+}
+
 /* ---------- Desktop ---------- */
 
 @media screen and (min-width: 750px) {
@@ -570,6 +887,137 @@
     min-height: 0;
     overflow: hidden;
     white-space: nowrap;
+  }
+
+  /* From the header's search icon: full width under the header, which stays
+     undimmed; the backdrop starts under it */
+  .vt-search-suggestions--header {
+    --vt-suggest-padding: var(--vt-page-padding);
+  }
+
+  .vt-search-suggestions--header::backdrop {
+    background: transparent;
+  }
+
+  .vt-search-suggestions--header::before {
+    content: '';
+    position: absolute;
+    inset: var(--vt-suggest-top, 0px) 0 0;
+    background: rgb(0 0 0 / 45%);
+    background: color-mix(in srgb, var(--vt-foreground-color) 60%, transparent);
+  }
+
+  /* Content height, up to the screen minus the header and a strip of backdrop
+     (15% of the screen, 6rem at least), so customers see they can click outside
+     to close; longer content scrolls inside */
+  .vt-search-suggestions--header .vt-modal__sheet {
+    left: 0;
+    width: 100%;
+    max-height: calc(100% - var(--vt-suggest-top, 0px) - max(6rem, 15%));
+    /* The panel slides in under the header's edge (below) */
+    overflow: hidden;
+  }
+
+  .vt-search-suggestions--header .vt-modal__panel {
+    gap: 0;
+  }
+
+  /* Opening: the panel slides down out of the header like a dropdown while the
+     backdrop fades in; closing plays it back, quicker. The panel stays opaque
+     (the dialog itself doesn't fade, so the page never shows through it) and
+     the sheet clips it at the header's edge. Transform and opacity only, so the
+     compositor runs it. Browsers without @starting-style just show the panel. */
+  .vt-search-suggestions--header,
+  .vt-search-suggestions--header[open] {
+    opacity: 1;
+    transition:
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+  }
+
+  .vt-search-suggestions--header[open] {
+    transition-duration: 0.45s;
+  }
+
+  .vt-search-suggestions.vt-search-suggestions--header .vt-modal__sheet {
+    animation: none;
+  }
+
+  .vt-search-suggestions--header .vt-modal__panel,
+  .vt-search-suggestions--header::before {
+    transition:
+      transform 0.25s cubic-bezier(0.32, 0, 0.67, 0),
+      opacity 0.25s cubic-bezier(0.32, 0, 0.67, 0);
+  }
+
+  .vt-search-suggestions--header .vt-modal__panel {
+    transform: translateY(-100%);
+    background: var(--vt-background-color);
+  }
+
+  .vt-search-suggestions--header::before {
+    opacity: 0;
+  }
+
+  .vt-search-suggestions--header[open] .vt-modal__panel,
+  .vt-search-suggestions--header[open]::before {
+    transform: none;
+    opacity: 1;
+    transition-duration: 0.45s, 0.35s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out;
+  }
+
+  @starting-style {
+    .vt-search-suggestions--header[open] .vt-modal__panel {
+      transform: translateY(-100%);
+    }
+
+    .vt-search-suggestions--header[open]::before {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vt-search-suggestions--header .vt-modal__panel,
+    .vt-search-suggestions--header[open] .vt-modal__panel {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* The field in the middle, Close at the end */
+  .vt-search-suggestions--header .vt-search-suggestions__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 62%) minmax(0, 1fr);
+    padding: 2rem var(--vt-suggest-padding);
+    border-block-end: 1px solid var(--vt-suggest-line);
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__field {
+    grid-column: 2;
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__close,
+  .vt-search-suggestions--header .vt-search-suggestions__close:not(:focus-visible) {
+    position: static;
+    grid-column: 3;
+    justify-self: end;
+    width: auto;
+    height: auto;
+    min-height: 2.75rem;
+    padding: 0;
+    overflow: visible;
+    clip-path: none;
+    background: none;
+  }
+
+  /* × in the field: clears the words, then closes, as on phones */
+  .vt-search-suggestions--header .vt-search-suggestions__input:placeholder-shown ~ .vt-search-suggestions__clear {
+    display: grid;
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__box {
+    padding-block-end: 1rem;
   }
 }
 
@@ -602,6 +1050,24 @@
 
   .vt-search-suggestions__collection-media {
     width: 2.75rem;
+  }
+
+  /* While typing: collections and pages line up with the titles; only the
+     suggested searches are set in */
+  .vt-search-suggestions__results :is(.vt-search-suggestions__row--media, [data-vt-suggest-page-list] > .vt-search-suggestions__row) {
+    padding-inline: 0;
+  }
+
+  /* View all: a centered bar under everything, its line reaching the screen's edges */
+  .vt-search-suggestions__results > .vt-search-suggestions__view-all-item {
+    padding: 0;
+    border-image: linear-gradient(var(--vt-suggest-line), var(--vt-suggest-line)) 1 / 1px 0 0 / 0
+      var(--vt-suggest-padding);
+  }
+
+  .vt-search-suggestions__results .vt-search-suggestions__view-all {
+    justify-content: center;
+    padding-block: 1.25rem;
   }
 
   .vt-search-suggestions__product,
@@ -650,5 +1116,86 @@
 
   .vt-search-suggestions__products--trending .vt-search-suggestions__product-media {
     width: 100%;
+  }
+
+  .vt-search-suggestions__products--trending .vt-search-suggestions__product-media .vt-search-suggestions__badge {
+    display: block;
+  }
+
+  .vt-search-suggestions__products--trending .vt-search-suggestions__badge--meta {
+    display: none;
+  }
+
+  /* From the header: the whole screen, Cancel next to the field, and Trending
+     now before the collections */
+  .vt-search-suggestions--header .vt-modal__sheet {
+    top: var(--vt-suggest-offset, 0px);
+    left: 0;
+    width: 100%;
+    height: var(--vt-suggest-viewport, 100dvh);
+    max-height: none;
+    background: var(--vt-background-color);
+  }
+
+  .vt-search-suggestions--header .vt-modal__panel {
+    height: 100%;
+    gap: 0;
+  }
+
+  /* Opening: the screen fades to the background color, then the content
+     follows, so it never shows over the page */
+  .vt-search-suggestions.vt-search-suggestions--header[open] .vt-modal__sheet {
+    animation: none;
+  }
+
+  .vt-search-suggestions--header[open] .vt-modal__panel {
+    animation: vt-search-suggestions-content 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+  }
+
+  @keyframes vt-search-suggestions-content {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vt-search-suggestions--header[open] .vt-modal__panel {
+      animation: none;
+    }
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__form {
+    padding: 1rem var(--vt-suggest-padding);
+    border-block-end: 1px solid var(--vt-suggest-line);
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__close {
+    display: block;
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__close-label {
+    display: none;
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__cancel-label {
+    display: inline;
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__box {
+    flex: 1;
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__start:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__group--aside {
+    order: 1;
+  }
+
+  .vt-search-suggestions--header .vt-search-suggestions__group--collections {
+    order: 2;
   }
 }

@@ -1,5 +1,7 @@
 {% doc %}
-  Search icon of the header, linking to the search page.
+  Search icon of the header, linking to the search page. With search
+  suggestions on (Theme settings), assets/search-suggestions.js opens the
+  suggestions panel instead; the link still works without JavaScript.
   Self-contained: callers must leave the body empty.
 
   @example
@@ -10,6 +12,9 @@
   class="vt-header__action"
   href="{{ routes.search_url }}"
   aria-label="{{ 'accessibility.search' | t }}"
+  {% if settings.search_suggestions %}
+    aria-haspopup="dialog" data-vt-suggest-open="SearchSuggestions"
+  {% endif %}
   {{ block.shopify_attributes }}
 >
   <span class="vt-header__icon" aria-hidden="true">{% render 'icons', icon: 'search' %}</span>

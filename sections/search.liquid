@@ -11,7 +11,7 @@
     assets/collection.js look for.
   - assets/search.js fills in the other tabs' counts (sections/search-count).
   - Search suggestions (Theme settings > Search suggestions): the search field
-    opens snippets/search-suggestions.liquid (assets/search-suggestions.js).
+    opens the dialog of layout/theme.liquid (snippets/search-suggestions.liquid).
   - A Featured collection section set to "Only when a search finds nothing"
     follows the No results state (templates/search.json).
 
@@ -125,7 +125,8 @@
   assign vt_drawer_id = 'FacetsDrawer-' | append: section.id
   assign vt_input_id = 'SearchInput-' | append: section.id
   assign vt_popular_id = 'PopularSearches-' | append: section.id
-  assign vt_suggest_id = 'SearchSuggestions-' | append: section.id
+  # The search suggestions dialog of layout/theme.liquid
+  assign vt_suggest_id = 'SearchSuggestions'
   assign vt_types = 'product,article,page' | split: ','
 
   assign vt_terms_param = search.terms | url_encode
@@ -415,10 +416,6 @@
   </div>
 </div>
 
-{%- if settings.search_suggestions -%}
-  {%- render 'search-suggestions', dialog_id: vt_suggest_id -%}
-  <script src="{{ 'search-suggestions.js' | asset_url }}" type="module"></script>
-{%- endif -%}
 <script src="{{ 'search.js' | asset_url }}" type="module"></script>
 {%- if vt_show_toolbar -%}
   <script src="{{ 'collection.js' | asset_url }}" type="module"></script>

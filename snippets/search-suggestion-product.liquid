@@ -22,11 +22,19 @@
 <div class="vt-search-suggestions__product-item"{% if option %} role="option" aria-selected="false"{% endif %}>
   <a class="vt-link vt-search-suggestions__product" href="{{ product.url }}"{% if option %} tabindex="-1"{% endif %} data-vt-suggest-link>
     <span class="vt-search-suggestions__product-media">
+      {%- comment -%} Sold-out products come last (the API's unavailable_products=last) {%- endcomment -%}
+      {%- unless product.available -%}
+        <span class="vt-paragraph-small vt-search-suggestions__badge">{{ 'products.product.sold_out' | t }}</span>
+      {%- endunless -%}
       {%- if vt_media -%}
         {{-
           vt_media
-          | image_url: width: 360
-          | image_tag: widths: '120, 240, 360', sizes: '(min-width: 750px) 6.25rem, 8.5rem', loading: 'lazy', alt: ''
+          | image_url: width: 600
+          | image_tag:
+            widths: '120, 240, 360, 480, 600',
+            sizes: '(min-width: 990px) 20vw, (min-width: 750px) 6.25rem, 8.5rem',
+            loading: 'lazy',
+            alt: ''
         -}}
       {%- else -%}
         {{- 'product-1' | placeholder_svg_tag: 'vt-search-suggestions__placeholder' -}}
@@ -36,15 +44,21 @@
       <span class="vt-heading-h6 vt-search-suggestions__product-title{% if terms != blank %} vt-search-suggestions__product-title--match{% endif %}">
         <span class="vt-link-label vt-link-label--wrap">{{- vt_title -}}</span>
       </span>
-      <span class="vt-paragraph-medium vt-search-suggestions__price">
-        {%- if product.compare_at_price > product.price -%}
-          <span class="vt-visually-hidden">{{ 'products.product.sale_price' | t }}</span>
-          {{ product.price | money }}
-          <span class="vt-visually-hidden">{{ 'products.product.regular_price' | t }}</span>
-          <s class="vt-search-suggestions__price-compare">{{ product.compare_at_price | money }}</s>
-        {%- else -%}
-          {{ product.price | money }}
-        {%- endif -%}
+      <span class="vt-search-suggestions__meta">
+        <span class="vt-paragraph-medium vt-search-suggestions__price">
+          {%- if product.compare_at_price > product.price -%}
+            <span class="vt-visually-hidden">{{ 'products.product.sale_price' | t }}</span>
+            {{ product.price | money }}
+            <span class="vt-visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+            <s class="vt-search-suggestions__price-compare">{{ product.compare_at_price | money }}</s>
+          {%- else -%}
+            {{ product.price | money }}
+          {%- endif -%}
+        </span>
+        {%- comment -%} List rows show Sold out here; cards show it on the image (CSS shows one of the two) {%- endcomment -%}
+        {%- unless product.available -%}
+          <span class="vt-paragraph-small vt-search-suggestions__badge vt-search-suggestions__badge--meta">{{ 'products.product.sold_out' | t }}</span>
+        {%- endunless -%}
       </span>
     </span>
   </a>

@@ -2035,7 +2035,7 @@
 		"settings": [
 			{
 				"type": "paragraph",
-				"content": "A panel that opens under the search field on the search page. It suggests searches and products before and while customers type."
+				"content": "A panel that opens from the search icon in the header and from the search field on the search page. It suggests searches, products and more, before and while customers type."
 			},
 			{
 				"type": "checkbox",
@@ -2065,15 +2065,35 @@
 				"type": "collection_list",
 				"id": "search_collections",
 				"label": "Collections",
-				"limit": 4,
+				"limit": 5,
 				"info": "Shown under Shop by collection."
 			},
 			{
 				"type": "product_list",
 				"id": "search_products",
 				"label": "Products",
-				"limit": 4,
+				"limit": 6,
 				"info": "Shown under Trending now."
+			},
+			{
+				"type": "header",
+				"content": "While customers type"
+			},
+			{
+				"type": "paragraph",
+				"content": "Suggested searches and products always show. Choose what else matches the words typed."
+			},
+			{
+				"type": "checkbox",
+				"id": "search_results_collections",
+				"label": "Show collections",
+				"default": true
+			},
+			{
+				"type": "checkbox",
+				"id": "search_results_pages",
+				"label": "Show blog posts and pages",
+				"default": true
 			}
 		]
 	},
