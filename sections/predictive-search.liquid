@@ -17,8 +17,8 @@
 
   <div data-vt-suggest-queries>
     {%- for query in vt_resources.queries -%}
-      <div class="vt-search-suggestions__row" role="option" aria-selected="false" data-vt-suggest-term="{{ query.text | escape }}">
-        <a class="vt-search-suggestions__row-link" href="{{ query.url }}" tabindex="-1" data-vt-suggest-link>
+      <div class="vt-search-suggestions__row" data-vt-suggest-term="{{ query.text | escape }}">
+        <a class="vt-search-suggestions__row-link" href="{{ query.url }}" role="option" aria-selected="false" tabindex="-1" data-vt-suggest-link>
           <span class="vt-search-suggestions__row-icon" aria-hidden="true">{% render 'icons', icon: 'search' %}</span>
           <span class="vt-search-suggestions__row-text vt-search-suggestions__query">{{ query.styled_text }}</span>
         </a>
@@ -29,8 +29,8 @@
 
   <div data-vt-suggest-collections>
     {%- for vt_collection in vt_resources.collections -%}
-      <div class="vt-search-suggestions__row vt-search-suggestions__row--media" role="option" aria-selected="false">
-        <a class="vt-search-suggestions__collection vt-paragraph-medium" href="{{ vt_collection.url }}" tabindex="-1" data-vt-suggest-link>
+      <div class="vt-search-suggestions__row vt-search-suggestions__row--media">
+        <a class="vt-search-suggestions__collection vt-paragraph-medium" href="{{ vt_collection.url }}" role="option" aria-selected="false" tabindex="-1" data-vt-suggest-link>
           <span class="vt-search-suggestions__collection-media">
             {%- if vt_collection.featured_image -%}
               {{-
@@ -43,7 +43,7 @@
             {%- endif -%}
           </span>
           <span class="vt-search-suggestions__collection-title">{{ vt_collection.title | escape | highlight: predictive_search.terms }}</span>
-          <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-right' %}</span>
+          <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-next-2' %}</span>
         </a>
       </div>
     {%- endfor -%}

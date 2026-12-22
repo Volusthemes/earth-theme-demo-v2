@@ -19,12 +19,15 @@
   assign vt_media = product.featured_media.preview_image
 -%}
 
-<div class="vt-search-suggestions__product-item"{% if option %} role="option" aria-selected="false"{% endif %}>
-  <a class="vt-link vt-search-suggestions__product" href="{{ product.url }}"{% if option %} tabindex="-1"{% endif %} data-vt-suggest-link>
+<div class="vt-search-suggestions__product-item">
+  <a class="vt-link vt-search-suggestions__product" href="{{ product.url }}"{% if option %} role="option" aria-selected="false" tabindex="-1"{% endif %} data-vt-suggest-link>
     <span class="vt-search-suggestions__product-media">
-      {%- comment -%} Sold-out products come last (the API's unavailable_products=last) {%- endcomment -%}
+      {%- comment -%}
+        Sold-out products come last (the API's unavailable_products=last). This badge
+        is only seen; screen readers get the one after the price (title, price, Sold out).
+      {%- endcomment -%}
       {%- unless product.available -%}
-        <span class="vt-paragraph-small vt-search-suggestions__badge">{{ 'products.product.sold_out' | t }}</span>
+        <span class="vt-paragraph-small vt-search-suggestions__badge" aria-hidden="true">{{ 'products.product.sold_out' | t }}</span>
       {%- endunless -%}
       {%- if vt_media -%}
         {{-
@@ -55,7 +58,7 @@
             {{ product.price | money }}
           {%- endif -%}
         </span>
-        {%- comment -%} List rows show Sold out here; cards show it on the image (CSS shows one of the two) {%- endcomment -%}
+        {%- comment -%} List rows show Sold out here; cards show it on the image and keep this one for screen readers {%- endcomment -%}
         {%- unless product.available -%}
           <span class="vt-paragraph-small vt-search-suggestions__badge vt-search-suggestions__badge--meta">{{ 'products.product.sold_out' | t }}</span>
         {%- endunless -%}

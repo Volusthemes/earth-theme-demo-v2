@@ -73,7 +73,14 @@
       {%- comment -%} Icon of the round close control that follows the mouse over the backdrop (assets/modal.js) {%- endcomment -%}
       <template data-vt-modal-icon>{% render 'icons', icon: 'close' %}</template>
 
-      <form class="vt-search-suggestions__form" action="{{ routes.search_url }}" method="get" role="search">
+      {%- comment -%} No role="search": the dialog itself is the named Search region (a page's own search form keeps the landmark) {%- endcomment -%}
+      <form class="vt-search-suggestions__form" action="{{ routes.search_url }}" method="get">
+        {%- comment -%}
+          Sent only when products were found for the words (assets/search-suggestions.js):
+          the search page then opens on its Products tab at once, instead of loading
+          and going on to it (sections/search.liquid)
+        {%- endcomment -%}
+        <input type="hidden" name="type" value="product" disabled data-vt-suggest-type>
         <div class="vt-search-suggestions__field">
           <label class="vt-visually-hidden" for="{{ vt_input_id }}">{{ 'search.placeholder' | t }}</label>
           <button class="vt-search-suggestions__icon-button vt-search-suggestions__submit" type="submit" aria-label="{{ 'search.submit' | t }}">
@@ -139,7 +146,7 @@
               <ul class="vt-search-suggestions__collections" role="list" aria-labelledby="{{ vt_collections_id }}">
                 {%- for vt_collection in vt_collections -%}
                   <li>
-                    <a class="vt-search-suggestions__collection vt-paragraph-medium" href="{{ vt_collection.url }}">
+                    <a class="vt-link vt-search-suggestions__collection vt-paragraph-medium" href="{{ vt_collection.url }}">
                       <span class="vt-search-suggestions__collection-media">
                         {%- if vt_collection.featured_image -%}
                           {{-
@@ -151,8 +158,8 @@
                           {{- 'collection-1' | placeholder_svg_tag: 'vt-search-suggestions__placeholder' -}}
                         {%- endif -%}
                       </span>
-                      <span class="vt-search-suggestions__collection-title">{{ vt_collection.title | escape }}</span>
-                      <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-right' %}</span>
+                      <span class="vt-search-suggestions__collection-title"><span class="vt-link-label vt-link-label--wrap">{{ vt_collection.title | escape }}</span></span>
+                      <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-next-2' %}</span>
                     </a>
                   </li>
                 {%- endfor -%}
@@ -175,7 +182,11 @@
           {%- endif -%}
         </div>
 
-        {%- comment -%} While customers type. One listbox: the field keeps focus and points at the active option {%- endcomment -%}
+        {%- comment -%}
+          While customers type. One listbox: the field keeps focus and points at the
+          active option. Each option is the link itself (role="option" on the <a>), so
+          no option holds another control; only "Search for" is a plain option.
+        {%- endcomment -%}
         <div class="vt-search-suggestions__results" role="listbox" id="{{ vt_list_id }}" aria-label="{{ 'search.suggestions.label' | t }}" data-vt-suggest-results hidden>
           <div class="vt-search-suggestions__group vt-search-suggestions__group--queries" role="group" aria-label="{{ 'search.suggestions.results_suggestions_title' | t }}" data-vt-suggest-query-list>
             <p class="vt-paragraph-small vt-search-suggestions__title" aria-hidden="true">{{ 'search.suggestions.results_suggestions_title' | t }}</p>
@@ -219,10 +230,10 @@
           {%- endif -%}
 
           {%- comment -%} Under the products; across both columns in a wide panel {%- endcomment -%}
-          <div class="vt-search-suggestions__view-all-item" role="option" aria-selected="false" data-vt-suggest-view-all hidden>
-            <a class="vt-search-suggestions__view-all vt-paragraph-medium" href="{{ routes.search_url }}" tabindex="-1" data-vt-suggest-link>
-              <span class="vt-search-suggestions__view-all-text"></span>
-              <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-right' %}</span>
+          <div class="vt-search-suggestions__view-all-item" data-vt-suggest-view-all hidden>
+            <a class="vt-link vt-search-suggestions__view-all vt-paragraph-medium" href="{{ routes.search_url }}" role="option" aria-selected="false" tabindex="-1" data-vt-suggest-link>
+              <span class="vt-link-label vt-link-label--wrap vt-search-suggestions__view-all-text"></span>
+              <span class="vt-search-suggestions__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-next-2' %}</span>
             </a>
           </div>
         </div>
@@ -265,8 +276,8 @@
 
   {%- comment -%} A recent search that starts with the words typed: an option of the results {%- endcomment -%}
   <template data-vt-suggest-match-row>
-    <div class="vt-search-suggestions__row" role="option" aria-selected="false">
-      <a class="vt-search-suggestions__row-link" href="{{ routes.search_url }}" tabindex="-1" data-vt-suggest-link>
+    <div class="vt-search-suggestions__row">
+      <a class="vt-search-suggestions__row-link" href="{{ routes.search_url }}" role="option" aria-selected="false" tabindex="-1" data-vt-suggest-link>
         <span class="vt-search-suggestions__row-icon" aria-hidden="true">{% render 'icons', icon: 'clock' %}</span>
         <span class="vt-search-suggestions__row-text vt-search-suggestions__query"></span>
       </a>

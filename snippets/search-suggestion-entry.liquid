@@ -9,8 +9,8 @@
   {% render 'search-suggestion-entry', entry: article, terms: predictive_search.terms %}
 {% enddoc %}
 
-<div class="vt-search-suggestions__row" role="option" aria-selected="false">
-  <a class="vt-search-suggestions__row-link" href="{{ entry.url }}" tabindex="-1" data-vt-suggest-link>
+<div class="vt-search-suggestions__row">
+  <a class="vt-search-suggestions__row-link" href="{{ entry.url }}" role="option" aria-selected="false" tabindex="-1" data-vt-suggest-link>
     <span class="vt-search-suggestions__row-icon" aria-hidden="true">{% render 'icons', icon: 'document' %}</span>
     <span class="vt-search-suggestions__row-text vt-search-suggestions__entry">{{ entry.title | escape | highlight: terms }}</span>
   </a>

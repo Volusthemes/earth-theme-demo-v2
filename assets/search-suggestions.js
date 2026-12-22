@@ -214,17 +214,26 @@ class SearchSuggestions {
     });
 
     this.form.addEventListener('submit', (event) => {
-      if (!this.input.value.trim()) {
+      const terms = this.input.value.trim();
+      if (!terms) {
         event.preventDefault();
         return;
       }
       rememberSearch(this.input.value);
+      // Products found (the count of a product search): straight to the Products tab
+      const typeInput = this.form.querySelector('[data-vt-suggest-type]');
+      if (typeInput) typeInput.disabled = !(this.cache.get(terms.toLowerCase())?.count > 0);
     });
 
     this.dialog.addEventListener('click', (event) => this.onClick(event));
     this.dialog.addEventListener('keydown', (event) => this.onPanelKey(event));
     this.results.addEventListener('pointermove', (event) => {
-      const option = event.target.closest('[role="option"]');
+      // The option, or the row around it (its padding, the fill arrow)
+      const option =
+        event.target.closest('[role="option"]') ||
+        event.target
+          .closest('.vt-search-suggestions__row, .vt-search-suggestions__product-item, .vt-search-suggestions__view-all-item')
+          ?.querySelector('[role="option"]');
       if (option && !option.hidden) this.setActive(option, { scroll: false });
     });
 
@@ -317,7 +326,7 @@ class SearchSuggestions {
     if (event.key === 'Enter' && typing && !event.isComposing) {
       const active = this.activeOption();
       if (!active || active === this.searchOption) return; // the form submits
-      const link = active.querySelector('a[href]');
+      const link = active.matches('a[href]') ? active : active.querySelector('a[href]');
       if (!link) return;
       event.preventDefault();
       this.rememberFrom(link);
@@ -383,9 +392,8 @@ class SearchSuggestions {
     this.input.setAttribute('aria-activedescendant', option.id);
 
     // Text rows show "Enter" at their end; collections and products have no room for it
-    const link = option.matches('.vt-search-suggestions__row:not(.vt-search-suggestions__row--media)')
-      ? option.querySelector('.vt-search-suggestions__row-link')
-      : null;
+    const row = option.closest('.vt-search-suggestions__row:not(.vt-search-suggestions__row--media)');
+    const link = row ? row.querySelector('.vt-search-suggestions__row-link') : null;
     if (link) link.after(this.enterKey);
     else this.enterKey?.remove();
     if (scroll) option.scrollIntoView({ block: 'nearest' });
