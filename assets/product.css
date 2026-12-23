@@ -1,0 +1,1009 @@
+/* ==========================================================================
+   Product information (sections/product.liquid) and its blocks: Price,
+   Variant picker, Buy buttons. Behaviour: assets/product.js.
+   Buttons, fields and selects reuse the shared theme styles (.vt-button,
+   .vt-input, .vt-select, .vt-field in theme.css).
+   ========================================================================== */
+
+/* ---------- Layout ---------- */
+
+/* Breadcrumbs to the media/details row: a fixed rhythm, not the block gap */
+.vt-product > .vt-section__inner {
+  gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+}
+
+.vt-product__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.vt-product__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vt-section-gap, 1rem);
+  min-width: 0;
+}
+
+/* Blocks that render nothing (no swatches, no compare price…) leave no gap */
+.vt-product__details > :empty {
+  display: none;
+}
+
+.vt-product__details[aria-busy='true'] [data-vt-product-region] {
+  transition: opacity 0.2s ease 0.15s;
+  opacity: 0.6;
+}
+
+@media screen and (min-width: 990px) {
+  .vt-product__layout {
+    --vt-product-media: 60fr;
+    --vt-product-details: 40fr;
+    grid-template-columns: minmax(0, var(--vt-product-media)) minmax(0, var(--vt-product-details));
+    column-gap: clamp(2.5rem, 4.2vw, 3.75rem);
+    align-items: start;
+  }
+
+  .vt-product__layout--media-55 {
+    --vt-product-media: 55fr;
+    --vt-product-details: 45fr;
+  }
+
+  .vt-product__layout--media-50 {
+    --vt-product-media: 1fr;
+    --vt-product-details: 1fr;
+  }
+
+  /* The shorter column stays in view while the other scrolls past, when it
+     fits on screen (worked out by assets/product-gallery.js: data-sticky).
+     --vt-header-offset is 0 while the header is hidden (assets/header.js). */
+  .vt-product__layout--sticky[data-sticky='media'] .vt-product__media,
+  .vt-product__layout--sticky[data-sticky='details'] .vt-product__details {
+    position: sticky;
+    top: calc(var(--vt-header-offset, 0px) + 1.5rem);
+    transition: top 0.3s ease;
+  }
+}
+
+/* ---------- Media gallery (snippets/product-gallery.liquid) ----------
+   Phones and tablets: a scroll-snap carousel (works without JavaScript) with
+   a counter, a zoom button and thumbnails. Desktop: a grid of every item.
+   --vt-gallery-ratio: the media shape (Media shape setting). */
+
+.vt-product-gallery {
+  --vt-gallery-gap: 0.5rem;
+  /* 56px on a 320px screen, 64px from 375px */
+  --vt-gallery-thumb: clamp(3.5rem, 0.591rem + 14.545vw, 4rem);
+  --vt-gallery-inset: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.vt-product-gallery__viewport {
+  position: relative;
+}
+
+/* Edge to edge on phones and tablets: out to the screen edges, past the section padding */
+@media screen and (max-width: 989px) {
+  .vt-product-gallery--mobile-edge {
+    --vt-gallery-gap: 2px;
+  }
+
+  .vt-product-gallery--mobile-edge .vt-product-gallery__viewport {
+    margin-inline: calc(-1 * var(--vt-section-padding-inline-start, 1.25rem))
+      calc(-1 * var(--vt-section-padding-inline-end, 1.25rem));
+  }
+}
+
+.vt-product-gallery__list {
+  position: relative;
+  display: flex;
+  gap: var(--vt-gallery-gap);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.vt-product-gallery__list::-webkit-scrollbar {
+  display: none;
+}
+
+/* Every slide keeps the full width, also mid-swipe */
+.vt-product-gallery__item {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.vt-product-gallery__item[hidden],
+.vt-product-gallery__thumb-item[hidden] {
+  display: none;
+}
+
+.vt-product-gallery__image,
+.vt-product-gallery__placeholder,
+.vt-product-gallery__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--vt-gallery-ratio, 0.8);
+  object-fit: cover;
+  background-color: color-mix(in srgb, var(--vt-foreground-color) 5%, transparent);
+}
+
+/* "Match first media": every item in the first one's shape, shown whole */
+.vt-product-gallery--fit-adapt .vt-product-gallery__image {
+  object-fit: contain;
+}
+
+.vt-product-gallery__zoom {
+  display: block;
+  color: inherit;
+  cursor: zoom-in;
+}
+
+.vt-product-gallery__zoom:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: -2px;
+}
+
+.vt-product-gallery__zoom-icon {
+  position: absolute;
+  top: var(--vt-gallery-inset);
+  inset-inline-end: var(--vt-gallery-inset);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--vt-background-color);
+  color: var(--vt-foreground-color);
+  transition:
+    scale 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.vt-product-gallery__zoom-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Desktop with a mouse: every image is on screen, so the button shows only on
+   the image under the pointer (or focused with the keyboard). The zoom-in
+   cursor tells the rest. Touch screens and the phone carousel keep it visible. */
+@media screen and (min-width: 990px) and (hover: hover) and (pointer: fine) {
+  .vt-product-gallery__zoom-icon {
+    opacity: 0;
+    scale: 0.85;
+  }
+
+  .vt-product-gallery__zoom:is(:hover, :focus-visible) .vt-product-gallery__zoom-icon {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.vt-product-gallery__counter {
+  position: absolute;
+  bottom: var(--vt-gallery-inset);
+  inset-inline-start: var(--vt-gallery-inset);
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--vt-background-color);
+  color: var(--vt-foreground-color);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Video and 3D play in place */
+.vt-product-gallery__video {
+  position: relative;
+  overflow: hidden;
+}
+
+.vt-product-gallery__video-element,
+.vt-product-gallery__video iframe,
+.vt-product-gallery__model model-viewer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+
+.vt-product-gallery__model {
+  position: relative;
+}
+
+.vt-product-gallery__model-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 1.125rem 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--vt-background-color);
+  color: var(--vt-foreground-color);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+
+.vt-product-gallery__model-button:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+.vt-product-gallery__model.is-loaded > :is(img, .vt-product-gallery__model-button) {
+  visibility: hidden;
+}
+
+/* Small corner label: ▶ for video, 3D for models (thumbnails and the 3D button) */
+.vt-product-gallery__badge {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--vt-foreground-color);
+  color: var(--vt-background-color);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.vt-product-gallery__model-button .vt-product-gallery__badge {
+  min-width: 1.75rem;
+  height: 1.75rem;
+}
+
+.vt-product-gallery__badge svg {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+/* Thumbnails (phones and tablets) */
+.vt-product-gallery__thumbs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.vt-product-gallery__thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.vt-product-gallery__thumb-item {
+  flex: none;
+}
+
+.vt-product-gallery__thumb {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: var(--vt-gallery-thumb);
+  /* Same shape as the media (Media shape setting), so nothing is cropped away */
+  height: calc(var(--vt-gallery-thumb) / var(--vt-gallery-ratio, 0.8));
+  padding: 2px;
+  border: 1px solid transparent;
+  color: inherit;
+}
+
+/* Whole pixels: a frame on a half pixel blurs on one side and the gap around
+   the image looks uneven */
+@supports (width: round(1.5px, 1px)) {
+  .vt-product-gallery__thumb {
+    width: round(var(--vt-gallery-thumb), 1px);
+    height: round(calc(round(var(--vt-gallery-thumb), 1px) / var(--vt-gallery-ratio, 0.8)), 1px);
+  }
+}
+
+.vt-product-gallery__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Thumbnails not on screen step back; the active one (and hover) is full strength */
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
+}
+
+.vt-product-gallery__thumb[aria-current='true'] img,
+.vt-product-gallery__thumb:hover img,
+.vt-product-gallery__thumb:focus-visible img {
+  opacity: 1;
+}
+
+.vt-product-gallery--fit-adapt .vt-product-gallery__thumb img {
+  object-fit: contain;
+}
+
+.vt-product-gallery__thumb[aria-current='true'] {
+  border-color: var(--vt-foreground-color);
+}
+
+.vt-product-gallery__thumb:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 1px;
+}
+
+.vt-product-gallery__thumb .vt-product-gallery__badge {
+  position: absolute;
+  inset-inline-end: 0.25rem;
+  bottom: 0.25rem;
+}
+
+/* "View in your space": Shopify removes data-shopify-xr-hidden where AR works */
+.vt-product-gallery__xr {
+  width: 100%;
+}
+
+.vt-product-gallery__xr[data-shopify-xr-hidden] {
+  display: none;
+}
+
+/* Desktop: every item in view, in the chosen layout */
+@media screen and (min-width: 990px) {
+  .vt-product-gallery {
+    --vt-gallery-gap: 0.75rem;
+    --vt-gallery-inset: 1rem;
+  }
+
+  .vt-product-gallery__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .vt-product-gallery--stack .vt-product-gallery__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Mixed: one large, then a pair, repeated. Hidden items (other variants) don't count. */
+  .vt-product-gallery--mixed .vt-product-gallery__item:nth-child(3n + 1 of :not([hidden])),
+  .vt-product-gallery--mixed
+    .vt-product-gallery__item:nth-child(3n + 2 of :not([hidden])):nth-last-child(1 of :not([hidden])),
+  .vt-product-gallery--grid
+    .vt-product-gallery__item:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) {
+    grid-column: 1 / -1;
+  }
+
+  .vt-product-gallery__counter,
+  .vt-product-gallery__thumbs,
+  .vt-product-gallery__xr {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  /* The counter needs JavaScript to follow the swipe */
+  .vt-product-gallery__counter {
+    display: none;
+  }
+}
+
+/* ---------- Price ---------- */
+
+.vt-product-price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.vt-product-price p {
+  margin: 0;
+}
+
+.vt-product-price__amounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+}
+
+.vt-product-price__compare {
+  font-size: 0.75em;
+  font-weight: normal;
+  opacity: 0.7;
+}
+
+.vt-product-price__unit,
+.vt-product-price__note {
+  color: var(--vt-section-paragraph-color, inherit);
+}
+
+.vt-product-price__installments {
+  margin-block-start: 0.5rem;
+}
+
+.vt-product-price__installments:not(:has(shopify-payment-terms)) {
+  display: none;
+}
+
+/* ---------- Variant picker ---------- */
+
+.vt-variant-picker__region {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.vt-variant-picker--dividers .vt-variant-picker__option {
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.vt-variant-picker__option {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A legend can't be a flex item: floated full width, it sits on its own row
+   and leaves room for links on the same line later (Size chart…) */
+.vt-variant-picker__legend {
+  float: inline-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  width: 100%;
+  margin: 0 0 0.875rem;
+  padding: 0;
+}
+
+.vt-variant-picker__legend + * {
+  clear: both;
+}
+
+label.vt-variant-picker__legend {
+  float: none;
+}
+
+.vt-variant-picker__name {
+  font-weight: var(--vt-font-heading-weight, 600);
+}
+
+.vt-variant-picker__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Radios stay in the accessibility tree and the keyboard order; labels are the visuals */
+.vt-variant-picker__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+/* Buttons: equal widths filling the row, wrapping when names are long */
+.vt-variant-picker__values--button {
+  gap: 0.625rem;
+}
+
+.vt-variant-picker__button {
+  position: relative;
+  display: grid;
+  flex: 1 0 3.5rem;
+  place-items: center;
+  max-width: 100%;
+  min-height: 3rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid currentColor;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .vt-variant-picker__button:hover {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+  }
+}
+
+.vt-variant-picker__input:checked + .vt-variant-picker__button {
+  color: var(--vt-background-color);
+  background-color: var(--vt-foreground-color);
+  border-color: var(--vt-foreground-color);
+}
+
+/* Sold out or not made in this combination: crossed out, still selectable */
+.vt-variant-picker__button.is-unavailable {
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  background-color: color-mix(in srgb, var(--vt-color-accent) 25%, transparent);
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    color-mix(in srgb, currentColor 55%, transparent) calc(50% - 0.5px),
+    color-mix(in srgb, currentColor 55%, transparent) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.vt-variant-picker__input:checked + .vt-variant-picker__button.is-unavailable {
+  color: var(--vt-background-color);
+  background-color: color-mix(in srgb, var(--vt-foreground-color) 55%, transparent);
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    var(--vt-background-color) calc(50% - 0.5px),
+    var(--vt-background-color) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+
+/* Swatches: 44px tap area on phones, a ring around the chosen one */
+.vt-variant-picker__swatch {
+  position: relative;
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  /* Separate properties: a color name that isn't a CSS color only drops the
+     color and the image still shows (one shorthand would drop both) */
+  background-color: var(--vt-swatch, transparent);
+  background-image: var(--vt-swatch-image, none);
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+@media screen and (min-width: 990px) {
+  .vt-variant-picker__swatch {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (hover: hover) {
+  .vt-variant-picker__swatch:hover {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--vt-foreground-color) 15%, transparent),
+      0 0 0 3px var(--vt-background-color),
+      0 0 0 4px color-mix(in srgb, var(--vt-foreground-color) 40%, transparent);
+  }
+}
+
+.vt-variant-picker__input:checked + .vt-variant-picker__swatch {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--vt-foreground-color) 15%, transparent),
+    0 0 0 3px var(--vt-background-color),
+    0 0 0 4px var(--vt-foreground-color);
+}
+
+.vt-variant-picker__swatch.is-unavailable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--vt-background-color) calc(50% - 1px),
+    var(--vt-background-color) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+  opacity: 0.9;
+}
+
+.vt-variant-picker__input:focus-visible + :is(.vt-variant-picker__button, .vt-variant-picker__swatch) {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 4px;
+}
+
+.vt-variant-picker__option > .vt-select {
+  max-width: 24rem;
+}
+
+/* Without JavaScript the picker can't change the variant: the Buy buttons
+   block shows a plain variant dropdown inside the form instead */
+@media (scripting: none) {
+  .vt-variant-picker,
+  .vt-buy-buttons__dash,
+  .vt-buy-buttons__total,
+  .vt-quantity__button {
+    display: none;
+  }
+}
+
+/* ---------- Buy buttons ---------- */
+
+.vt-buy-buttons__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vt-buy-buttons__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Label + dash and the total each stay on one line; when the button is too
+   narrow (phones, big totals) the total wraps under the label */
+.vt-buy-buttons__add {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  row-gap: 0;
+  min-width: 0;
+  padding-block: 0.375rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.vt-buy-buttons__label,
+.vt-buy-buttons__total {
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 749px) {
+  .vt-buy-buttons__add {
+    padding-inline: 1rem;
+  }
+
+  .vt-quantity__button {
+    width: 2.5rem;
+  }
+
+  .vt-quantity__input {
+    width: 2.25rem;
+  }
+}
+
+.vt-buy-buttons__add:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 3px;
+}
+
+.vt-buy-buttons__add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* No hover effect on a sold out / unavailable button */
+.vt-buy-buttons__add.vt-button--hover-standard:disabled::before {
+  transform: scaleX(0);
+}
+
+.vt-buy-buttons__add[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Quantity: − 1 + in one box, as tall as the buttons */
+.vt-quantity {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  min-height: var(--vt-button-min-height);
+  border: 1px solid currentColor;
+  border-radius: var(--vt-button-radius, 0);
+}
+
+.vt-quantity__button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.vt-quantity__button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.vt-quantity__button:focus-visible,
+.vt-quantity__input:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: -2px;
+}
+
+.vt-quantity__input {
+  width: 2.75rem;
+  padding: 0;
+  font: inherit;
+  /* 16px or more: phones don't zoom in on the field */
+  font-size: max(1rem, 1em);
+  color: inherit;
+  text-align: center;
+  background: none;
+  border: 0;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.vt-quantity__input::-webkit-outer-spin-button,
+.vt-quantity__input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* Accelerated checkout. Branded buttons (Shop Pay, PayPal…) keep Shopify's look,
+   as required; the unbranded "Buy it now" takes the theme's primary button. */
+.vt-buy-buttons__payment[hidden] {
+  display: none;
+}
+
+.vt-buy-buttons__payment .shopify-payment-button__button {
+  min-height: var(--vt-button-min-height);
+  border-radius: var(--vt-button-radius, 0);
+}
+
+.vt-buy-buttons__payment .shopify-payment-button__button--unbranded {
+  font-family: var(--vt-button-font-family);
+  font-size: var(--vt-button-size);
+  font-weight: var(--vt-button-font-weight);
+  letter-spacing: var(--vt-button-letter-spacing);
+  text-transform: var(--vt-button-text-case);
+  color: var(--vt-button-primary-text);
+  background-color: var(--vt-button-primary-background);
+  border: var(--vt-button-border-width, 1px) solid var(--vt-button-primary-border);
+  transition: opacity 0.2s ease;
+}
+
+.vt-buy-buttons__payment .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+  color: var(--vt-button-primary-text);
+  background-color: var(--vt-button-primary-background);
+  opacity: 0.88;
+}
+
+.vt-buy-buttons__payment .shopify-payment-button__button--unbranded:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 3px;
+}
+
+.vt-buy-buttons__payment .shopify-payment-button__more-options {
+  margin-block-start: 0.75rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.vt-buy-buttons__status {
+  margin: 0;
+}
+
+.vt-buy-buttons__status:empty {
+  display: none;
+}
+
+.vt-buy-buttons__noscript {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+/* ---------- Gift card recipient ---------- */
+
+.vt-gift-card-recipient {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-block-end: 0.5rem;
+}
+
+.vt-gift-card-recipient__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vt-gift-card-recipient__checkbox {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--vt-foreground-color);
+}
+
+.vt-gift-card-recipient__toggle label {
+  cursor: pointer;
+}
+
+.vt-gift-card-recipient__fields {
+  display: none;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vt-gift-card-recipient:has(.vt-gift-card-recipient__checkbox:checked) .vt-gift-card-recipient__fields {
+  display: flex;
+}
+
+.vt-field__hint {
+  margin: 0;
+  opacity: 0.85;
+}
+
+/* Shopify sends the form back with an error (an invalid recipient email) */
+.vt-field__error {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- Icon row (Pickup availability; later the icon list) ----------
+   A round tinted icon beside a bold line, a note and an optional link. */
+
+.vt-icon-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.vt-icon-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vt-color-accent, var(--vt-foreground-color)) 25%, transparent);
+  color: var(--vt-foreground-color);
+}
+
+.vt-icon-row__icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.vt-icon-row__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  min-width: 0;
+  padding-top: 0.125rem;
+}
+
+.vt-icon-row__title,
+.vt-icon-row__text {
+  margin: 0;
+}
+
+.vt-icon-row__title {
+  font-weight: 600;
+}
+
+.vt-icon-row__text {
+  opacity: 0.85;
+}
+
+/* Text button that looks like a link; 24px tall for touch */
+.vt-icon-row__link {
+  min-height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.vt-icon-row__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.vt-icon-row__link:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+/* Pickup drawer */
+.vt-pickup__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 1.25rem;
+}
+
+.vt-pickup__product p {
+  margin: 0;
+}
+
+.vt-pickup__product-title {
+  font-weight: 600;
+}
+
+.vt-pickup__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vt-pickup__location {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
+}
+
+.vt-pickup__name,
+.vt-pickup__status {
+  margin: 0;
+}
+
+.vt-pickup__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Status dot: filled when available, an outline when not (not color alone) */
+.vt-pickup__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.vt-pickup__dot--available {
+  background: currentColor;
+}
+
+.vt-pickup__address {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-style: normal;
+  opacity: 0.85;
+}
+
+.vt-pickup__address p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-product__media,
+  .vt-product__details,
+  .vt-product-gallery__zoom-icon,
+  .vt-product-gallery__thumb img,
+  .vt-variant-picker__button,
+  .vt-variant-picker__swatch {
+    transition: none;
+  }
+}

@@ -1,56 +1,426 @@
 {% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+  Product information: the top of the product page. Media on one side, the
+  product details on the other (stacked on phones, media first).
+
+  The details column is built from blocks (title, price, variant picker, buy
+  buttons, text, apps…), so merchants can reorder or remove anything. Blocks
+  read the product with closest.product.
+
+  Variant changes are handled by assets/product.js: it asks the Section
+  Rendering API for this section with the chosen option values, then swaps the
+  regions marked data-vt-product-region (price, picker, buy button…). Without
+  JavaScript the variant picker is a plain form and everything still works.
 
   https://shopify.dev/docs/storefronts/themes/architecture/templates/product
 {% endcomment %}
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
-</div>
+{%- liquid
+  assign s = section.settings
+  assign vt_variant = product.selected_or_first_available_variant
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
+  # The option values the page was asked for (?variant= or ?option_values=) can name
+  # a combination that doesn't exist. Shopify then falls back to the first available
+  # variant, whose options no longer match the selected values: that is "unavailable".
+  assign vt_unavailable = false
+  unless product.has_only_default_variant
+    for option in product.options_with_values
+      assign vt_index = forloop.index0
+      if option.selected_value != vt_variant.options[vt_index]
+        assign vt_unavailable = true
+      endif
+    endfor
+  endunless
+
+  assign inner_classes = 'vt-section__inner'
+  if s.make_section_page_width
+    assign inner_classes = inner_classes | append: ' vt-page-width'
+  endif
+
+  assign vt_layout_classes = 'vt-product__layout vt-product__layout--media-' | append: s.media_width
+  if s.sticky_column
+    assign vt_layout_classes = vt_layout_classes | append: ' vt-product__layout--sticky'
+  endif
+-%}
+
+{{ 'product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product.js' | asset_url }}" type="module"></script>
+<script src="{{ 'product-gallery.js' | asset_url }}" type="module"></script>
+
+{% render 'section-styles', section: section %}
+
+<div
+  class="vt-section vt-product"
+  data-vt-product
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url }}"
+  data-money-format="{{ shop.money_format | strip_html | escape }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="{{ inner_classes }}">
+    {%- if s.show_breadcrumbs -%}
+      <div class="vt-product__breadcrumbs">
+        {% content_for 'block', type: 'breadcrumbs', id: 'product-breadcrumbs' %}
+      </div>
+    {%- endif -%}
+
+    <div class="{{ vt_layout_classes }}">
+      <div class="vt-product__media">
+        {% render 'product-gallery', product: product, section: section %}
+      </div>
+
+      <div class="vt-product__details">
+        {% content_for 'blocks' %}
+      </div>
+    </div>
+  </div>
+
   {%- comment -%}
-    The description is rich text with its own paragraphs, lists and headings, so it
-    sits in a div (not a p) and takes the shared rich text styles (.vt-rte in theme.css)
+    The variant this render is for. product.js reads it from the fetched HTML after a
+    variant change (URL, events for the gallery and other listeners).
   {%- endcomment -%}
-  <div class="vt-rte">{{ product.description }}</div>
-</div>
-
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
-
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
-
-    <input type="text" name="quantity" min="1" value="1">
-
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
+  <script type="application/json" data-vt-product-variant>
+    {
+      "id": {{ vt_variant.id | json }},
+      "available": {{ vt_variant.available | json }},
+      "unavailable": {{ vt_unavailable | json }},
+      "price": {{ vt_variant.price | json }},
+      "featuredMediaId": {{ vt_variant.featured_media.id | json }}
+    }
+  </script>
 </div>
 
 {% schema %}
 {
-  "name": "t:general.product",
-  "settings": [],
-  "disabled_on": {
-    "groups": ["header", "footer"]
-  }
+  "name": "Product information",
+  "tag": "section",
+  "class": "vt-product-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add, remove and reorder the product details with blocks. Title, price and text connect to the product being viewed."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "media_width",
+      "label": "Media width (desktop)",
+      "options": [
+        {
+          "value": "50",
+          "label": "50%"
+        },
+        {
+          "value": "55",
+          "label": "55%"
+        },
+        {
+          "value": "60",
+          "label": "60%"
+        }
+      ],
+      "default": "60"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_column",
+      "label": "Keep the shorter column in view",
+      "info": "Desktop. The details stay on screen while shoppers scroll many images, or the media stays while long details scroll. Only when that column fits on the screen.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "desktop_media_layout",
+      "label": "Desktop layout",
+      "options": [
+        {
+          "value": "mixed",
+          "label": "Mixed: one large, then pairs"
+        },
+        {
+          "value": "grid",
+          "label": "Two columns"
+        },
+        {
+          "value": "stack",
+          "label": "One column"
+        }
+      ],
+      "default": "mixed"
+    },
+    {
+      "type": "select",
+      "id": "mobile_media_style",
+      "label": "Mobile media",
+      "options": [
+        {
+          "value": "inset",
+          "label": "Within page margins"
+        },
+        {
+          "value": "edge",
+          "label": "Edge to edge"
+        }
+      ],
+      "default": "inset"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Media shape",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "adapt",
+          "label": "Match first media"
+        }
+      ],
+      "default": "portrait",
+      "info": "Portrait and square crop images to fill the frame. Match first media shows them whole."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_zoom",
+      "label": "Open images in a zoom view",
+      "info": "Shoppers pinch, double-tap or click to zoom. Upload images at least 2048px wide so they stay sharp.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_variant_media",
+      "label": "Show only the selected variant's media",
+      "info": "Images after a variant's image belong to that variant, until the next variant's image. Images before the first variant image always show.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Details"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20,
+      "label": "Gap between blocks (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 16,
+      "label": "Gap between blocks (mobile)"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "gradient",
+          "label": "Gradient"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Leave empty to use the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'solid' }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Leave empty to use colors from the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'gradient' }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "color",
+      "id": "paragraph_color",
+      "label": "Paragraph",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "label": "Top (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 110,
+      "label": "Bottom (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Left (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Right (desktop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_mobile_padding",
+      "default": true,
+      "label": "Custom for mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24,
+      "label": "Top (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 80,
+      "label": "Bottom (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Left (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Right (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "make_section_page_width",
+      "default": true,
+      "label": "Apply max width"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product information",
+      "blocks": {
+        "title": {
+          "type": "heading",
+          "settings": {
+            "heading": "{{ closest.product.title }}",
+            "heading_size": "vt-heading-h2",
+            "heading_tag": "h1",
+            "animation_type": "none"
+          }
+        },
+        "price": {
+          "type": "product-price"
+        },
+        "variant_picker": {
+          "type": "variant-picker"
+        },
+        "buy_buttons": {
+          "type": "buy-buttons"
+        },
+        "pickup": {
+          "type": "pickup-availability"
+        }
+      },
+      "block_order": ["title", "price", "variant_picker", "buy_buttons", "pickup"]
+    }
+  ]
 }
 {% endschema %}

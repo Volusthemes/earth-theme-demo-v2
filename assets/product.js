@@ -1,0 +1,274 @@
+/**
+ * Product page: variant picker, quantity and buy buttons (sections/product.liquid).
+ *
+ * - Picking an option value asks the Section Rendering API for this section with
+ *   the chosen option values (?option_values=…&section_id=…), then swaps every
+ *   [data-vt-product-region] (price, picker, Add to cart…) with the fresh markup.
+ *   The server works out availability, prices and quantity rules, so the page
+ *   never shows a state Liquid wouldn't.
+ * - The hidden variant id in each product form follows, the URL gets ?variant=,
+ *   and a vt:variant:change event lets other parts (gallery, sticky bar) follow.
+ * - Quantity buttons respect the variant's quantity rules; Add to cart shows the
+ *   running total (price × quantity).
+ * - Gift cards: the recipient fields are sent only when "send as a gift" is on.
+ *
+ * Loaded as a module, so it runs once however many product sections a page has.
+ */
+
+const controllers = new WeakMap();
+
+/* ---------- Money ---------- */
+
+/**
+ * Shopify money format ("${{amount}}", "{{amount_with_comma_separator}} €"…).
+ * @param {number} cents
+ * @param {string} format
+ */
+function formatMoney(cents, format) {
+  const group = (amount, decimals, thousands, decimal) => {
+    const [whole, fraction] = (amount / 100).toFixed(decimals).split('.');
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+    return fraction ? `${grouped}${decimal}${fraction}` : grouped;
+  };
+
+  return format.replace(/\{\{\s*(\w+)\s*\}\}/, (_, key) => {
+    switch (key) {
+      case 'amount_no_decimals':
+        return group(cents, 0, ',', '.');
+      case 'amount_with_comma_separator':
+        return group(cents, 2, '.', ',');
+      case 'amount_no_decimals_with_comma_separator':
+        return group(cents, 0, '.', ',');
+      case 'amount_with_apostrophe_separator':
+        return group(cents, 2, "'", '.');
+      case 'amount_no_decimals_with_space_separator':
+        return group(cents, 0, ' ', '.');
+      case 'amount_with_space_separator':
+        return group(cents, 2, ' ', ',');
+      case 'amount_with_period_and_space_separator':
+        return group(cents, 2, ' ', '.');
+      default:
+        return group(cents, 2, ',', '.');
+    }
+  });
+}
+
+/* ---------- Quantity and total ---------- */
+
+/** @param {HTMLInputElement} input */
+function clampQuantity(input) {
+  const min = Number(input.min) || 1;
+  const max = input.max ? Number(input.max) : Infinity;
+  const step = Number(input.step) || 1;
+  let value = Math.round(Number(input.value));
+  if (!Number.isFinite(value) || value < min) value = min;
+  if (value > max) value = max;
+  // Quantity rules: a multiple of the increment, counted from the minimum
+  value = min + Math.round((value - min) / step) * step;
+  if (value > max) value -= step;
+  input.value = String(Math.max(min, value));
+}
+
+/** @param {HTMLElement} root a [data-vt-product] section */
+function updateTotals(root) {
+  const format = root.dataset.moneyFormat || '${{amount}}';
+  root.querySelectorAll('[data-vt-product-form]').forEach((form) => {
+    const button = form.querySelector('[data-vt-add-button]');
+    const total = button?.querySelector('[data-vt-total]');
+    if (!total) return;
+    const quantity = Number(form.querySelector('[data-vt-quantity-input]')?.value) || 1;
+    total.textContent = formatMoney(Number(button.dataset.price) * quantity, format);
+  });
+}
+
+/* ---------- Variant change ---------- */
+
+/** @param {HTMLElement} picker */
+function selectedOptionValueIds(picker) {
+  return [...picker.querySelectorAll('[data-vt-option]')]
+    .map((option) => {
+      const select = option.querySelector('select');
+      const chosen = select ? select.selectedOptions[0] : option.querySelector('input:checked');
+      return chosen?.dataset.optionValueId;
+    })
+    .filter(Boolean);
+}
+
+/**
+ * Swap each marked region for its fresh version, keeping keyboard focus on the
+ * same control (the radio the shopper just picked is replaced too).
+ * @param {HTMLElement} root
+ * @param {Document} doc
+ */
+function swapRegions(root, doc) {
+  const focusedId = root.contains(document.activeElement) ? document.activeElement.id : '';
+
+  root.querySelectorAll('[data-vt-product-region]').forEach((region) => {
+    const key = region.dataset.vtProductRegion;
+    const fresh = doc.querySelector(`[data-vt-product-region="${CSS.escape(key)}"]`);
+    if (fresh) region.replaceWith(document.importNode(fresh, true));
+  });
+
+  const target = focusedId ? document.getElementById(focusedId) : null;
+  if (target && document.activeElement !== target) target.focus({ preventScroll: true });
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {Document} doc
+ */
+function syncQuantityRules(root, doc) {
+  root.querySelectorAll('[data-vt-quantity-input]').forEach((input) => {
+    const fresh = doc.getElementById(input.id);
+    if (!fresh) return;
+    for (const attribute of ['min', 'max', 'step']) {
+      if (fresh.hasAttribute(attribute)) input.setAttribute(attribute, fresh.getAttribute(attribute));
+      else input.removeAttribute(attribute);
+    }
+    clampQuantity(input);
+  });
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {HTMLElement} picker
+ */
+async function changeVariant(root, picker) {
+  controllers.get(root)?.abort();
+  const controller = new AbortController();
+  controllers.set(root, controller);
+
+  const url = new URL(root.dataset.productUrl, window.location.origin);
+  url.searchParams.set('option_values', selectedOptionValueIds(picker).join(','));
+  url.searchParams.set('section_id', root.dataset.sectionId);
+
+  const details = root.querySelector('.vt-product__details');
+  details?.setAttribute('aria-busy', 'true');
+
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Variant request failed: ${response.status}`);
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+
+    const variantData = doc.querySelector('[data-vt-product-variant]');
+    const variant = variantData ? JSON.parse(variantData.textContent) : null;
+    if (!variant) throw new Error('Variant data missing');
+
+    swapRegions(root, doc);
+    syncQuantityRules(root, doc);
+
+    const canBuy = variant.available && !variant.unavailable;
+
+    // Every product form in the section (buy buttons, Shop Pay Installments)
+    root.querySelectorAll('form input[type="hidden"][name="id"]').forEach((input) => {
+      if (input.value === String(variant.id)) return;
+      input.value = String(variant.id);
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    root.querySelectorAll('[data-vt-payment-button]').forEach((payment) => {
+      payment.hidden = !canBuy;
+    });
+
+    root.querySelector('[data-vt-product-variant]').textContent = variantData.textContent;
+    updateTotals(root);
+
+    if (!variant.unavailable) {
+      const pageUrl = new URL(window.location.href);
+      pageUrl.searchParams.set('variant', variant.id);
+      window.history.replaceState(window.history.state, '', pageUrl);
+    }
+
+    document.dispatchEvent(
+      new CustomEvent('vt:variant:change', { detail: { sectionId: root.dataset.sectionId, variant } })
+    );
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+    // Anything goes wrong: load the page for the chosen values
+    url.searchParams.delete('section_id');
+    window.location.href = url.href;
+  } finally {
+    if (controllers.get(root) === controller) details?.removeAttribute('aria-busy');
+  }
+}
+
+/* ---------- Event delegation ---------- */
+
+document.addEventListener('change', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  const root = target.closest('[data-vt-product]');
+  if (!root) return;
+
+  // Variant picker
+  const picker = target.closest('[data-vt-variant-picker]');
+  if (picker) {
+    const chosen = target instanceof HTMLSelectElement ? target.selectedOptions[0] : target;
+    // Combined listings: another product page holds this value
+    const productUrl = chosen?.dataset.productUrl;
+    if (productUrl && productUrl !== root.dataset.productUrl) {
+      window.location.href = productUrl;
+      return;
+    }
+    // Show the picked value right away; the server render follows
+    const output = target.closest('[data-vt-option]')?.querySelector('[data-vt-option-selected]');
+    if (output && target instanceof HTMLInputElement) output.textContent = target.value;
+    changeVariant(root, picker);
+    return;
+  }
+
+  // Quantity typed in
+  if (target.matches('[data-vt-quantity-input]')) {
+    clampQuantity(target);
+    updateTotals(root);
+    return;
+  }
+
+  if (target.matches('[data-vt-gift-card-toggle]')) syncGiftCard(target);
+});
+
+/**
+ * Gift card recipient: the fields go with the form only while "send as a gift"
+ * is ticked, and the email is required then. Without JavaScript the fields
+ * always post and Shopify ignores them unless the box is ticked.
+ * @param {HTMLInputElement} toggle
+ */
+function syncGiftCard(toggle) {
+  const fields = toggle.closest('[data-vt-gift-card-recipient]')?.querySelector('[data-vt-gift-card-fields]');
+  if (!fields) return;
+  fields.querySelectorAll('input, textarea').forEach((field) => {
+    field.disabled = !toggle.checked;
+  });
+  const email = fields.querySelector('input[type="email"]');
+  if (email) email.required = toggle.checked;
+  const offset = fields.querySelector('[data-vt-timezone-offset]');
+  if (offset) offset.value = String(new Date().getTimezoneOffset());
+}
+
+function initGiftCards(scope = document) {
+  scope.querySelectorAll('[data-vt-gift-card-toggle]').forEach(syncGiftCard);
+}
+
+initGiftCards();
+// Theme editor: a section re-rendered after a setting change
+document.addEventListener('shopify:section:load', (event) => initGiftCards(event.target));
+
+document.addEventListener('input', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || !target.matches('[data-vt-quantity-input]')) return;
+  const root = target.closest('[data-vt-product]');
+  if (root) updateTotals(root);
+});
+
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-vt-quantity-step]') : null;
+  if (!button) return;
+  const input = button.closest('[data-vt-quantity]')?.querySelector('[data-vt-quantity-input]');
+  const root = button.closest('[data-vt-product]');
+  if (!input || !root) return;
+
+  if (Number(button.dataset.vtQuantityStep) > 0) input.stepUp();
+  else input.stepDown();
+  clampQuantity(input);
+  updateTotals(root);
+});

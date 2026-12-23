@@ -1,0 +1,345 @@
+{% doc %}
+  Buy buttons: quantity selector, Add to cart (with the running total) and
+  Shopify's accelerated checkout buttons. Gift cards also get the recipient
+  form, so the card can be emailed to someone else on a chosen date.
+
+  The form posts to the cart with AJAX (assets/quick-add.js, shared with the
+  product cards) and falls back to a normal submit. assets/product.js keeps the
+  variant id, quantity rules, total and button state in step with the variant
+  picker. Without JavaScript a plain variant dropdown is shown.
+
+  Renders nothing outside a product context. Self-contained: callers leave the
+  body empty.
+
+  @example
+  {% content_for 'block', type: 'buy-buttons', id: 'buy-buttons' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_product = closest.product
+  assign vt_variant = vt_product.selected_or_first_available_variant
+  assign bs = block.settings
+  assign vt_form_id = 'vt-product-form-' | append: block.id
+  assign vt_rule = vt_variant.quantity_rule
+
+  # Same check as sections/product.liquid: the requested option values may name a
+  # combination that doesn't exist (Shopify then falls back to another variant)
+  assign vt_unavailable = false
+  unless vt_product.has_only_default_variant
+    for option in vt_product.options_with_values
+      assign vt_index = forloop.index0
+      if option.selected_value != vt_variant.options[vt_index]
+        assign vt_unavailable = true
+      endif
+    endfor
+  endunless
+
+  assign vt_can_buy = vt_variant.available
+  if vt_unavailable
+    assign vt_can_buy = false
+  endif
+
+  # Add to cart is the main action unless the Buy it now button sits under it
+  assign vt_add_style = bs.add_button_style
+  if vt_add_style == 'auto'
+    if bs.show_dynamic_checkout
+      assign vt_add_style = 'outline'
+    else
+      assign vt_add_style = 'primary'
+    endif
+  endif
+
+  assign vt_total = vt_variant.price | times: vt_rule.min
+-%}
+
+{%- if vt_product != blank -%}
+  <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
+
+  <div class="vt-buy-buttons" data-vt-buy-buttons {{ block.shopify_attributes }}>
+    {%- form 'product',
+      vt_product,
+      id: vt_form_id,
+      class: 'vt-buy-buttons__form',
+      data-vt-cart-form: '',
+      data-vt-product-form: ''
+    -%}
+      <input type="hidden" name="id" value="{{ vt_variant.id }}" data-vt-variant-id>
+
+      {%- unless vt_product.has_only_default_variant -%}
+        <noscript>
+          <div class="vt-buy-buttons__noscript">
+            <label class="vt-paragraph-medium" for="vt-variant-select-{{ block.id }}">
+              {{- 'products.product.choose_option' | t -}}
+            </label>
+            <span class="vt-select">
+            <select id="vt-variant-select-{{ block.id }}" name="id" class="vt-input">
+              {%- for variant in vt_product.variants -%}
+                <option
+                  value="{{ variant.id }}"
+                  {% if variant == vt_variant %}
+                    selected
+                  {% endif %}
+                  {% unless variant.available %}
+                    disabled
+                  {% endunless %}
+                >
+                  {{ variant.title | escape }} – {{ variant.price | money }}
+                  {%- unless variant.available %} – {{ 'products.product.sold_out' | t }}{% endunless %}
+                </option>
+              {%- endfor -%}
+            </select>
+            <span class="vt-select__icon" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+            </span>
+          </div>
+        </noscript>
+      {%- endunless -%}
+
+      {%- if vt_product.gift_card? and bs.show_gift_card_recipient -%}
+        {%- assign vt_gc_id = 'vt-gift-card-' | append: block.id -%}
+        <div class="vt-gift-card-recipient" data-vt-gift-card-recipient>
+          <div class="vt-gift-card-recipient__toggle">
+            <input
+              type="checkbox"
+              id="{{ vt_gc_id }}-toggle"
+              class="vt-gift-card-recipient__checkbox"
+              name="properties[__shopify_send_gift_card_to_recipient]"
+              value="on"
+              data-vt-gift-card-toggle
+              {% if form.errors %}
+                checked
+              {% endif %}
+            >
+            <label for="{{ vt_gc_id }}-toggle" class="vt-paragraph-medium">
+              {{- 'products.gift_card.recipient.checkbox' | t -}}
+            </label>
+          </div>
+
+          <div class="vt-gift-card-recipient__fields" data-vt-gift-card-fields>
+            <div class="vt-field vt-field--above">
+              <label class="vt-field__label" for="{{ vt_gc_id }}-email">
+                {{- 'products.gift_card.recipient.email' | t -}}
+              </label>
+              <input
+                type="email"
+                id="{{ vt_gc_id }}-email"
+                class="vt-input"
+                name="properties[Recipient email]"
+                value="{{ form.email | escape }}"
+                autocomplete="email"
+                {% if form.errors contains 'email' %}
+                  aria-invalid="true"
+                  aria-describedby="{{ vt_gc_id }}-email-error"
+                {% endif %}
+              >
+              {%- if form.errors contains 'email' -%}
+                <p id="{{ vt_gc_id }}-email-error" class="vt-field__error vt-paragraph-small">
+                  {{- form.errors.translated_fields.email | capitalize }}
+                  {{ form.errors.messages.email -}}
+                </p>
+              {%- endif -%}
+            </div>
+            <div class="vt-field vt-field--above">
+              <label class="vt-field__label" for="{{ vt_gc_id }}-name">
+                {{- 'products.gift_card.recipient.name' | t -}}
+              </label>
+              <input
+                type="text"
+                id="{{ vt_gc_id }}-name"
+                class="vt-input"
+                name="properties[Recipient name]"
+                value="{{ form.name | escape }}"
+                autocomplete="name"
+              >
+            </div>
+            <div class="vt-field vt-field--above">
+              <label class="vt-field__label" for="{{ vt_gc_id }}-message">
+                {{- 'products.gift_card.recipient.message' | t -}}
+              </label>
+              <textarea
+                id="{{ vt_gc_id }}-message"
+                class="vt-input"
+                name="properties[Message]"
+                rows="3"
+                maxlength="200"
+                aria-describedby="{{ vt_gc_id }}-message-hint"
+              >{{ form.message | escape }}</textarea>
+              <p id="{{ vt_gc_id }}-message-hint" class="vt-field__hint vt-paragraph-small">
+                {{- 'products.gift_card.recipient.max_characters' | t: max_characters: 200 -}}
+              </p>
+            </div>
+            <div class="vt-field vt-field--above">
+              <label class="vt-field__label" for="{{ vt_gc_id }}-send-on">
+                {{- 'products.gift_card.recipient.send_on' | t -}}
+              </label>
+              <input
+                type="date"
+                id="{{ vt_gc_id }}-send-on"
+                class="vt-input"
+                name="properties[Send on]"
+                value="{{ form.send_on | escape }}"
+                pattern="\d{4}-\d{2}-\d{2}"
+                min="{{ 'now' | date: '%Y-%m-%d' }}"
+              >
+            </div>
+            <input type="hidden" name="properties[__shopify_offset]" value="" data-vt-timezone-offset>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="vt-buy-buttons__row">
+        {%- if bs.show_quantity -%}
+          <div class="vt-quantity" data-vt-quantity>
+            <label class="vt-visually-hidden" for="vt-quantity-{{ block.id }}">
+              {{- 'products.product.quantity' | t -}}
+            </label>
+            <button
+              type="button"
+              class="vt-quantity__button"
+              data-vt-quantity-step="-1"
+              aria-label="{{ 'products.product.quantity_decrease' | t: product: vt_product.title | escape }}"
+            >
+              {%- render 'icons', icon: 'minus' -%}
+            </button>
+            <input
+              type="number"
+              id="vt-quantity-{{ block.id }}"
+              class="vt-quantity__input vt-paragraph-medium"
+              name="quantity"
+              value="{{ vt_rule.min }}"
+              min="{{ vt_rule.min }}"
+              {% if vt_rule.max %}
+                max="{{ vt_rule.max }}"
+              {% endif %}
+              step="{{ vt_rule.increment }}"
+              inputmode="numeric"
+              data-vt-quantity-input
+            >
+            <button
+              type="button"
+              class="vt-quantity__button"
+              data-vt-quantity-step="1"
+              aria-label="{{ 'products.product.quantity_increase' | t: product: vt_product.title | escape }}"
+            >
+              {%- render 'icons', icon: 'plus' -%}
+            </button>
+          </div>
+        {%- endif -%}
+
+        <button
+          type="submit"
+          name="add"
+          class="vt-button vt-button--{{ vt_add_style }}{% if settings.buttons_hover_effect == 'standard' %} vt-button--hover-standard{% endif %} vt-buy-buttons__add"
+          data-vt-product-region="add-{{ block.id }}"
+          data-vt-add-button
+          data-price="{{ vt_variant.price }}"
+          {% unless vt_can_buy %}
+            disabled
+          {% endunless %}
+        >
+          {%- if vt_unavailable -%}
+            <span>{{ 'products.product.unavailable' | t }}</span>
+          {%- elsif vt_variant.available -%}
+            {%- comment -%}
+              Label and dash stay together; on a narrow button the total moves to a
+              second line instead of the label breaking. Spaces keep the accessible
+              name readable ("Add to cart – $90.00").
+            {%- endcomment -%}
+            <span class="vt-buy-buttons__label">
+              {{- 'products.product.add_to_cart' | t -}}
+              {%- if bs.show_total %}<span class="vt-buy-buttons__dash"> –</span>{% endif -%}
+            </span>
+            {%- if bs.show_total %} <span class="vt-buy-buttons__total" data-vt-total>{{ vt_total | money }}</span>{% endif -%}
+          {%- else -%}
+            <span>{{ 'products.product.sold_out' | t }}</span>
+          {%- endif -%}
+        </button>
+      </div>
+
+      {%- if bs.show_dynamic_checkout -%}
+        <div
+          class="vt-buy-buttons__payment"
+          data-vt-payment-button
+          {% unless vt_can_buy %}
+            hidden
+          {% endunless %}
+        >
+          {{ form | payment_button }}
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} Add-to-cart result and errors (quick-add.js writes here) {%- endcomment -%}
+      <p
+        class="vt-buy-buttons__status vt-paragraph-small"
+        role="status"
+        data-vt-cart-status
+        data-added="{{ 'products.product.added_to_cart' | t }}"
+      ></p>
+    {%- endform -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Buy buttons",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_total",
+      "label": "Show total in Add to cart",
+      "info": "Price × quantity, for example \"Add to cart – $90.00\".",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show accelerated checkout buttons",
+      "info": "Buy it now, Shop Pay, PayPal and others, depending on your [payment settings](https://help.shopify.com/manual/online-store/dynamic-checkout).",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "add_button_style",
+      "label": "Add to cart style",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic"
+        },
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        }
+      ],
+      "default": "auto",
+      "info": "Automatic is Outline when the accelerated checkout buttons show, Primary when they don't."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_gift_card_recipient",
+      "label": "Show gift card recipient form",
+      "info": "Gift cards only. Shoppers can send the card to someone else's email on a date they choose.",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buy buttons"
+    }
+  ]
+}
+{% endschema %}

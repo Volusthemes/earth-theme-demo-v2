@@ -1,0 +1,140 @@
+{% doc %}
+  Product price: current price, compare-at price, unit price, the taxes and
+  shipping note and Shop Pay Installments. Shows the variant chosen in the
+  variant picker (assets/product.js swaps the [data-vt-product-region] part).
+
+  Renders nothing outside a product context (closest.product is empty).
+  Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'product-price', id: 'price' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_product = closest.product
+  assign vt_variant = vt_product.selected_or_first_available_variant
+  assign bs = block.settings
+-%}
+
+{%- if vt_product != blank -%}
+  <div class="vt-product-price" {{ block.shopify_attributes }}>
+    <div class="vt-product-price__region" data-vt-product-region="price-{{ block.id }}">
+      <p class="vt-product-price__amounts {{ bs.price_size }}">
+        {%- if vt_variant.compare_at_price > vt_variant.price -%}
+          <span class="vt-visually-hidden">{{ 'products.product.sale_price' | t }}</span>
+          <span class="vt-product-price__current">{{ vt_variant.price | money }}</span>
+          <span class="vt-visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+          <s class="vt-product-price__compare">{{ vt_variant.compare_at_price | money }}</s>
+        {%- else -%}
+          <span class="vt-product-price__current">{{ vt_variant.price | money }}</span>
+        {%- endif -%}
+      </p>
+
+      {%- if vt_variant.unit_price_measurement -%}
+        <p class="vt-product-price__unit vt-paragraph-small">
+          <span class="vt-visually-hidden">{{ 'products.product.unit_price' | t }}</span>
+          {{- vt_variant.unit_price | money -}}
+          <span aria-hidden="true">/</span>
+          <span class="vt-visually-hidden">&nbsp;{{ 'products.product.unit_price_separator' | t }}&nbsp;</span>
+          {%- if vt_variant.unit_price_measurement.reference_value != 1 -%}
+            {{- vt_variant.unit_price_measurement.reference_value -}}
+          {%- endif -%}
+          {{- vt_variant.unit_price_measurement.reference_unit -}}
+        </p>
+      {%- endif -%}
+    </div>
+
+    {%- if bs.show_tax_note -%}
+      <p class="vt-product-price__note vt-paragraph-small vt-underline-links">
+        {%- liquid
+          assign vt_has_shipping_policy = false
+          if shop.shipping_policy.body != blank
+            assign vt_has_shipping_policy = true
+          endif
+        -%}
+        {%- if cart.taxes_included or cart.duties_included -%}
+          {%- if cart.duties_included and cart.taxes_included -%}
+            {{ 'products.product.duties_and_taxes_included' | t }}
+          {%- elsif cart.taxes_included -%}
+            {{ 'products.product.taxes_included' | t }}
+          {%- else -%}
+            {{ 'products.product.duties_included' | t }}
+          {%- endif -%}
+          {%- if vt_has_shipping_policy %} {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}{% endif -%}
+        {%- elsif vt_has_shipping_policy -%}
+          {{ 'products.product.taxes_and_shipping_policy_html' | t: link: shop.shipping_policy.url }}
+        {%- else -%}
+          {{ 'products.product.taxes_and_shipping_at_checkout' | t }}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    {%- if bs.show_installments -%}
+      {%- comment -%}
+        Shop Pay Installments needs its own product form. Its hidden variant id is kept
+        in step by product.js, and Shopify's element re-renders the line on change.
+      {%- endcomment -%}
+      {%- assign vt_installment_form_id = 'vt-installments-' | append: block.id -%}
+      {%- form 'product', vt_product, id: vt_installment_form_id, class: 'vt-product-price__installments vt-paragraph-medium' -%}
+        <input type="hidden" name="id" value="{{ vt_variant.id }}">
+        {{ form | payment_terms }}
+      {%- endform -%}
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Price",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the price of the selected variant, with the compare-at price and unit price when the product has them."
+    },
+    {
+      "type": "select",
+      "id": "price_size",
+      "label": "Price size",
+      "options": [
+        {
+          "value": "vt-heading-h4",
+          "label": "Heading 4"
+        },
+        {
+          "value": "vt-heading-h5",
+          "label": "Heading 5"
+        },
+        {
+          "value": "vt-heading-h6",
+          "label": "Heading 6"
+        },
+        {
+          "value": "vt-paragraph-large",
+          "label": "Paragraph large"
+        }
+      ],
+      "default": "vt-heading-h5"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tax_note",
+      "label": "Show taxes and shipping note",
+      "info": "Follows your tax and duty settings, for example \"Duties and taxes included\".",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_installments",
+      "label": "Show Shop Pay Installments",
+      "info": "Shows only when [Shop Pay Installments](https://help.shopify.com/manual/payments/shop-pay-installments) is available for your store and the price.",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Price"
+    }
+  ]
+}
+{% endschema %}

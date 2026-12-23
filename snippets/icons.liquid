@@ -13,7 +13,7 @@
     arrow-down-right, orders-tracking, message, shipping-delivery,
     returns-exchange, payment-account, products-care, let-talk, clock,
     calendar, comment, copy, document, grid-two-column, grid-three-column,
-    grid-four-column, filter.
+    grid-four-column, filter, plus, minus.
 
   Usage:
   {% render 'icons', icon: block.settings.icon %}
@@ -166,6 +166,14 @@
   {%- when 'vegan-cruelty-free' -%}
     <svg viewBox="0 0 16 15" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
       <path d="M15.9999 4.80626C15.9686 3.55314 15.4811 2.36877 14.628 1.47189C13.7655 0.56564 12.6186 0.043765 11.3999 0.00626499C10.1218 -0.037485 8.90613 0.450015 7.99988 1.33439C7.12175 0.481265 5.95613 -0.00310997 4.73113 1.50279e-05C3.49675 0.00626503 2.33113 0.50314 1.4405 1.40314C0.515504 2.34064 -0.0094957 3.64064 -0.000120694 4.97189C0.00925431 6.26876 0.499879 7.48751 1.38425 8.40939L7.43738 14.6844C7.5905 14.8438 7.79363 14.9219 7.99988 14.9219C8.19363 14.9219 8.3905 14.85 8.54363 14.7031C8.853 14.4031 8.86238 13.9094 8.56238 13.5969L2.50925 7.32814C1.90613 6.69689 1.56863 5.85626 1.56238 4.95939C1.55613 4.04064 1.9155 3.14689 2.54988 2.50314C3.14363 1.90002 3.92175 1.56564 4.73738 1.56251H4.74988C5.78113 1.56251 6.753 2.09377 7.34988 2.98127C7.49363 3.19689 7.73738 3.32502 7.99675 3.32502C8.25613 3.32502 8.49988 3.19689 8.64363 2.98127C9.2655 2.05939 10.2749 1.52814 11.3436 1.56251C12.1499 1.58751 12.9124 1.93752 13.4905 2.54377C14.078 3.15939 14.4124 3.97501 14.4311 4.83751C14.453 5.75939 14.128 6.62814 13.5186 7.28751C13.5186 7.29064 13.5155 7.29064 13.5155 7.29377L9.578 11.3844C9.278 11.6938 9.28738 12.1906 9.59988 12.4875C9.90925 12.7875 10.4061 12.7781 10.703 12.4656L14.653 8.35939L14.678 8.33439C15.5624 7.38439 16.0311 6.13126 15.9999 4.80626Z"/>
+    </svg>
+  {%- when 'plus' -%}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+      <path d="M8 2v12M2 8h12"/>
+    </svg>
+  {%- when 'minus' -%}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+      <path d="M2 8h12"/>
     </svg>
   {%- when 'dropdown' -%}
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12.88 6.6" aria-hidden="true" focusable="false">

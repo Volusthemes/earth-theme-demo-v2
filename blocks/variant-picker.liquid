@@ -1,0 +1,196 @@
+{% doc %}
+  Variant picker: one selector per product option (Color, Size…). Color
+  options show swatches (Shopify swatches first, then the color name), the
+  others show buttons or a dropdown. Values that are sold out or don't exist
+  with the current selection are crossed out but stay selectable, so shoppers
+  can still see the price and status.
+
+  assets/product.js turns a choice into a variant: it asks the Section
+  Rendering API for the new state and swaps the [data-vt-product-region] parts.
+  Without JavaScript, the Buy buttons block shows a plain variant dropdown.
+
+  Renders nothing for products without options or outside a product context.
+  Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'variant-picker', id: 'variant-picker' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_product = closest.product
+  assign bs = block.settings
+-%}
+
+{%- if vt_product != blank and vt_product.has_only_default_variant == false -%}
+  <div
+    class="vt-variant-picker{% if bs.show_dividers %} vt-variant-picker--dividers{% endif %}"
+    data-vt-variant-picker
+    {{ block.shopify_attributes }}
+  >
+    <div class="vt-variant-picker__region" data-vt-product-region="picker-{{ block.id }}">
+      {%- for option in vt_product.options_with_values -%}
+        {%- liquid
+          assign vt_option_handle = option.name | handle
+          assign vt_is_color = false
+          if option.values.first.swatch or vt_option_handle == 'color' or vt_option_handle == 'colour'
+            assign vt_is_color = true
+          endif
+
+          if vt_is_color
+            assign vt_style = bs.color_style
+          else
+            assign vt_style = bs.option_style
+          endif
+
+          assign vt_group_id = 'vt-option-' | append: block.id | append: '-' | append: option.position
+        -%}
+
+        {%- if vt_style == 'dropdown' -%}
+          <div class="vt-variant-picker__option" data-vt-option>
+            <label class="vt-variant-picker__legend vt-paragraph-medium" for="{{ vt_group_id }}">
+              <span class="vt-variant-picker__name">{{ option.name | escape }}</span>
+            </label>
+            <span class="vt-select">
+              <select id="{{ vt_group_id }}" name="{{ vt_group_id }}" class="vt-input">
+                {%- for value in option.values -%}
+                  <option
+                    value="{{ value | escape }}"
+                    data-option-value-id="{{ value.id }}"
+                    {% if value.product_url != blank %}
+                      data-product-url="{{ value.product_url }}"
+                    {% endif %}
+                    {% if value.selected %}
+                      selected
+                    {% endif %}
+                  >
+                    {{- value | escape -}}
+                    {%- unless value.available %} – {{ 'products.product.unavailable_value' | t }}{% endunless -%}
+                  </option>
+                {%- endfor -%}
+              </select>
+              <span class="vt-select__icon" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+            </span>
+          </div>
+        {%- else -%}
+          <fieldset class="vt-variant-picker__option" data-vt-option>
+            <legend class="vt-variant-picker__legend vt-paragraph-medium">
+              <span class="vt-variant-picker__name">{{ option.name | escape }}:</span>
+              <span class="vt-variant-picker__selected" data-vt-option-selected>{{ option.selected_value | escape }}</span>
+            </legend>
+
+            <div class="vt-variant-picker__values vt-variant-picker__values--{{ vt_style }}">
+              {%- for value in option.values -%}
+                {%- assign vt_input_id = vt_group_id | append: '-' | append: forloop.index -%}
+                <input
+                  type="radio"
+                  class="vt-variant-picker__input"
+                  id="{{ vt_input_id }}"
+                  name="{{ vt_group_id }}"
+                  value="{{ value | escape }}"
+                  data-option-value-id="{{ value.id }}"
+                  {% if value.product_url != blank %}
+                    data-product-url="{{ value.product_url }}"
+                  {% endif %}
+                  {% if value.selected %}
+                    checked
+                  {% endif %}
+                >
+                {%- if vt_style == 'swatch' -%}
+                  {%- liquid
+                    # Shopify swatch first (image, then color); otherwise the color name
+                    # itself ("Sage green" → sagegreen works for CSS names like "Brown")
+                    assign vt_swatch_color = value.swatch.color
+                    if vt_swatch_color == blank
+                      assign vt_swatch_color = value | handle | replace: '-', ''
+                    endif
+                  -%}
+                  <label
+                    for="{{ vt_input_id }}"
+                    class="vt-variant-picker__swatch{% unless value.available %} is-unavailable{% endunless %}"
+                    style="--vt-swatch: {{ vt_swatch_color }};{% if value.swatch.image %} --vt-swatch-image: url({{ value.swatch.image | image_url: width: 96 }});{% endif %}"
+                    title="{{ value | escape }}"
+                  >
+                    <span class="vt-visually-hidden">
+                      {{- value | escape -}}
+                      {%- unless value.available %}, {{ 'products.product.unavailable_value' | t }}{% endunless -%}
+                    </span>
+                  </label>
+                {%- else -%}
+                  <label
+                    for="{{ vt_input_id }}"
+                    class="vt-variant-picker__button vt-paragraph-medium{% unless value.available %} is-unavailable{% endunless %}"
+                  >
+                    {{- value | escape -}}
+                    {%- unless value.available -%}
+                      <span class="vt-visually-hidden">, {{ 'products.product.unavailable_value' | t }}</span>
+                    {%- endunless -%}
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Variant picker",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Swatch colors and images come from [Shopify swatches](https://help.shopify.com/manual/online-store/themes/theme-structure/extend/product-swatches). Without them, the color name is used when it's a CSS color (for example \"Olive\")."
+    },
+    {
+      "type": "select",
+      "id": "color_style",
+      "label": "Color options",
+      "options": [
+        {
+          "value": "swatch",
+          "label": "Swatches"
+        },
+        {
+          "value": "button",
+          "label": "Buttons"
+        },
+        {
+          "value": "dropdown",
+          "label": "Dropdown"
+        }
+      ],
+      "default": "swatch"
+    },
+    {
+      "type": "select",
+      "id": "option_style",
+      "label": "Other options",
+      "options": [
+        {
+          "value": "button",
+          "label": "Buttons"
+        },
+        {
+          "value": "dropdown",
+          "label": "Dropdown"
+        }
+      ],
+      "default": "button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dividers",
+      "label": "Show divider lines",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Variant picker"
+    }
+  ]
+}
+{% endschema %}

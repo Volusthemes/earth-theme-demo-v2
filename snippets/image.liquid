@@ -6,16 +6,10 @@
 
   @param {image} image - The image to be rendered
   @param {string} [url] - An optional destination URL for the image
-  @param {string} [class] - Optional class to be added to the image wrapper
 
   @example
   {% render 'image', image: product.featured_image %}
   {% render 'image', image: product.featured_image, url: product.url %}
-  {% render 'image',
-    class: 'product__image',
-    image: product.featured_image,
-    url: product.url
-  %}
 {% enddoc %}
 
 {% liquid
@@ -27,7 +21,7 @@
 %}
 
 <{{ wrapper }}
-  class="image {{ class }}"
+  class="image"
   {% if url %}
     href="{{ url }}"
   {% endif %}

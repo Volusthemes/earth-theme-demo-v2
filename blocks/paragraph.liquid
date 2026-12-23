@@ -73,7 +73,12 @@
     "
     {{ block.shopify_attributes }}
   >
-    {{ block.settings.text }}
+    {%- comment -%}
+      One wrapper inside the flex box: rich text from a dynamic source (product or
+      collection description) can be bare inline HTML without a <p>, and every <b>,
+      <i> or text run would otherwise become its own flex item
+    {%- endcomment -%}
+    <div class="vt-paragraph__text">{{ block.settings.text }}</div>
   </div>
 {%- endif -%}
 

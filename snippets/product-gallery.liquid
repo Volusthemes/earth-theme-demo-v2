@@ -1,0 +1,434 @@
+{%- doc -%}
+  Product media gallery for the Product information section (sections/product.liquid).
+
+  - Phones and tablets: a swipe carousel (CSS scroll snap, works without
+    JavaScript) with a "2 / 6" counter, a zoom button and a row of thumbnails.
+  - Desktop: every media item in a grid (mixed, one column or two columns).
+  - Images open the lightbox (assets/product-lightbox.js) for pinch, double-tap
+    or click zoom. Videos and 3D models play in place; they are not in the lightbox.
+  - The selected variant's image comes first. With "hide_variant_media", only
+    the media of the selected variant's group shows (see the grouping below).
+
+  Behaviour: assets/product-gallery.js. Styles: assets/product.css.
+
+  @param {product} product - The product
+  @param {section} section - The Product information section (gallery settings)
+
+  @example
+  {% render 'product-gallery', product: product, section: section %}
+{%- enddoc -%}
+
+{%- liquid
+  assign s = section.settings
+  assign vt_featured = product.selected_or_first_available_variant.featured_media
+
+  # Variant media groups. A variant's image starts a group; the images after it
+  # (until the next variant's image) belong to that variant. Images before the
+  # first variant image belong to every variant ("0"). Merchants order their
+  # media like this already: Sage front, Sage back…, Terracotta front…
+  assign vt_variant_ids = ','
+  for variant in product.variants
+    if variant.featured_media
+      assign vt_variant_ids = vt_variant_ids | append: variant.featured_media.id | append: ','
+    endif
+  endfor
+
+  assign vt_group = '0'
+  assign vt_groups = ''
+  for media in product.media
+    assign vt_key = ',' | append: media.id | append: ','
+    if vt_variant_ids contains vt_key
+      assign vt_group = media.id | append: ''
+    endif
+    assign vt_groups = vt_groups | append: vt_group | append: ','
+  endfor
+  assign vt_groups = vt_groups | split: ','
+
+  assign vt_selected_group = '0'
+  if vt_featured
+    assign vt_featured_index = product.media | find_index: 'id', vt_featured.id
+    assign vt_selected_group = vt_groups[vt_featured_index]
+  endif
+
+  # The selected variant's media first, then the rest in the merchant's order
+  if vt_featured
+    assign vt_first = product.media | where: 'id', vt_featured.id
+    assign vt_rest = product.media | reject: 'id', vt_featured.id
+    assign vt_media = vt_first | concat: vt_rest
+  else
+    assign vt_media = product.media
+  endif
+
+  assign vt_count = product.media.size
+  assign vt_image_count = product.media | where: 'media_type', 'image' | size
+  assign vt_models = product.media | where: 'media_type', 'model'
+
+  case s.media_ratio
+    when 'square'
+      assign vt_ratio = '1'
+    when 'portrait'
+      assign vt_ratio = '0.8'
+    else
+      assign vt_ratio = product.media.first.aspect_ratio | default: 0.8
+  endcase
+
+  assign vt_media_vw = s.media_width | plus: 0
+  assign vt_half_vw = vt_media_vw | divided_by: 2
+
+  assign vt_gallery_classes = 'vt-product-gallery vt-product-gallery--' | append: s.desktop_media_layout
+  assign vt_gallery_classes = vt_gallery_classes | append: ' vt-product-gallery--mobile-' | append: s.mobile_media_style
+  assign vt_gallery_classes = vt_gallery_classes | append: ' vt-product-gallery--fit-' | append: s.media_ratio
+-%}
+
+<div
+  class="{{ vt_gallery_classes }}"
+  style="--vt-gallery-ratio: {{ vt_ratio }};"
+  data-vt-gallery
+  data-section-id="{{ section.id }}"
+  {% if s.hide_variant_media %}
+    data-hide-variant-media
+  {% endif %}
+  {% if s.enable_zoom and vt_image_count > 0 %}
+    data-lightbox-script="{{ 'product-lightbox.js' | asset_url }}"
+    data-lightbox-style="{{ 'product-lightbox.css' | asset_url }}"
+  {% endif %}
+>
+  {%- if vt_count == 0 -%}
+    <div class="vt-product-gallery__viewport">
+      {{ 'product-apparel-1' | placeholder_svg_tag: 'vt-product-gallery__placeholder' }}
+    </div>
+  {%- else -%}
+    <div class="vt-product-gallery__viewport" data-vt-gallery-viewport>
+      <ul
+        class="vt-product-gallery__list"
+        role="list"
+        aria-label="{{ 'products.media.gallery_label' | t: product: product.title | escape }}"
+      >
+        {%- for media in vt_media -%}
+          {%- liquid
+            assign vt_index = product.media | find_index: 'id', media.id
+            assign vt_item_group = vt_groups[vt_index]
+            assign vt_hidden = false
+            if s.hide_variant_media and vt_item_group != '0' and vt_item_group != vt_selected_group
+              assign vt_hidden = true
+            endif
+
+            if forloop.first
+              assign vt_loading = 'eager'
+              assign vt_priority = 'high'
+            else
+              assign vt_loading = 'lazy'
+              assign vt_priority = 'auto'
+            endif
+
+            # Desktop width of this item: full media column, or half of it in the grids
+            assign vt_item_vw = vt_media_vw
+            if s.desktop_media_layout == 'grid'
+              assign vt_item_vw = vt_half_vw
+            elsif s.desktop_media_layout == 'mixed'
+              assign vt_mod = forloop.index0 | modulo: 3
+              if vt_mod != 0
+                assign vt_item_vw = vt_half_vw
+              endif
+            endif
+            if s.mobile_media_style == 'edge'
+              assign vt_sizes = '(min-width: 990px) ' | append: vt_item_vw | append: 'vw, 100vw'
+            else
+              assign vt_sizes = '(min-width: 990px) ' | append: vt_item_vw | append: 'vw, calc(100vw - 40px)'
+            endif
+
+            assign vt_alt = media.alt | default: product.title
+          -%}
+          <li
+            class="vt-product-gallery__item vt-product-gallery__item--{{ media.media_type }}"
+            id="{{ section.id }}-media-{{ media.id }}"
+            data-media-id="{{ media.id }}"
+            data-media-group="{{ vt_item_group }}"
+            {% if vt_hidden %}
+              hidden
+            {% endif %}
+          >
+            {%- case media.media_type -%}
+              {%- when 'image' -%}
+                {%- capture vt_image -%}
+                  {{
+                    media
+                    | image_url: width: 1800
+                    | image_tag:
+                      loading: vt_loading,
+                      fetchpriority: vt_priority,
+                      widths: '400, 600, 800, 1000, 1200, 1500, 1800',
+                      sizes: vt_sizes,
+                      class: 'vt-product-gallery__image',
+                      alt: vt_alt
+                  }}
+                {%- endcapture -%}
+                {%- if s.enable_zoom -%}
+                  {%- assign vt_hires = media.width | at_most: 3000 -%}
+                  {%- comment -%} Without JavaScript the link opens the large image {%- endcomment -%}
+                  <a
+                    class="vt-product-gallery__zoom"
+                    href="{{ media | image_url: width: vt_hires }}"
+                    data-vt-lightbox-open
+                    aria-label="{{ 'products.media.open_zoom' | t: alt: vt_alt | escape }}"
+                  >
+                    {{ vt_image }}
+                    <span class="vt-product-gallery__zoom-icon" aria-hidden="true">
+                      {%- render 'icons', icon: 'plus' -%}
+                    </span>
+                  </a>
+                {%- else -%}
+                  {{ vt_image }}
+                {%- endif -%}
+
+              {%- when 'video' -%}
+                <div class="vt-product-gallery__video" data-vt-gallery-video>
+                  {{
+                    media
+                    | video_tag:
+                      image_size: '1800x',
+                      controls: true,
+                      playsinline: true,
+                      preload: 'none',
+                      class: 'vt-product-gallery__video-element'
+                  }}
+                </div>
+
+              {%- when 'external_video' -%}
+                {%- liquid
+                  # The player API lets assets/product-gallery.js pause a video swiped away
+                  if media.host == 'youtube'
+                    assign vt_video_url = media | external_video_url: enablejsapi: 1, playsinline: 1, rel: 0
+                  else
+                    assign vt_video_url = media | external_video_url: api: 1
+                  endif
+                -%}
+                <div class="vt-product-gallery__video" data-vt-gallery-video>
+                  {{
+                    vt_video_url
+                    | external_video_tag:
+                      class: 'vt-product-gallery__video-element',
+                      loading: 'lazy',
+                      title: vt_alt
+                  }}
+                </div>
+
+              {%- when 'model' -%}
+                <div class="vt-product-gallery__model" data-vt-gallery-model>
+                  {{
+                    media.preview_image
+                    | image_url: width: 1800
+                    | image_tag:
+                      loading: vt_loading,
+                      widths: '400, 600, 800, 1000, 1200, 1500, 1800',
+                      sizes: vt_sizes,
+                      class: 'vt-product-gallery__image',
+                      alt: vt_alt
+                  }}
+                  <button type="button" class="vt-product-gallery__model-button" data-vt-model-load>
+                    <span class="vt-product-gallery__badge" aria-hidden="true">3D</span>
+                    {{ 'products.media.view_in_3d' | t }}
+                  </button>
+                  <template data-vt-model-template>
+                    {{ media | model_viewer_tag: image_size: '1800x', reveal: 'interaction', toggleable: true }}
+                  </template>
+                </div>
+            {%- endcase -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if vt_count > 1 -%}
+        {%- comment -%} Phones and tablets; each slide is announced by its list position instead {%- endcomment -%}
+        <p class="vt-product-gallery__counter" aria-hidden="true">
+          <span data-vt-gallery-current>1</span> / <span data-vt-gallery-total>{{ vt_count }}</span>
+        </p>
+      {%- endif -%}
+    </div>
+
+    {%- if vt_count > 1 -%}
+      <ul
+        class="vt-product-gallery__thumbs"
+        role="list"
+        aria-label="{{ 'products.media.thumbnails_label' | t | escape }}"
+        data-vt-gallery-thumbs
+      >
+        {%- for media in vt_media -%}
+          {%- liquid
+            assign vt_index = product.media | find_index: 'id', media.id
+            assign vt_item_group = vt_groups[vt_index]
+            assign vt_hidden = false
+            if s.hide_variant_media and vt_item_group != '0' and vt_item_group != vt_selected_group
+              assign vt_hidden = true
+            endif
+            assign vt_alt = media.alt | default: product.title
+          -%}
+          <li
+            class="vt-product-gallery__thumb-item"
+            data-media-id="{{ media.id }}"
+            {% if vt_hidden %}
+              hidden
+            {% endif %}
+          >
+            <a
+              class="vt-product-gallery__thumb"
+              href="#{{ section.id }}-media-{{ media.id }}"
+              {% if forloop.first %}
+                aria-current="true"
+              {% endif %}
+            >
+              {{
+                media.preview_image
+                | image_url: width: 160
+                | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: ''
+              }}
+              <span class="vt-visually-hidden">
+                {%- case media.media_type -%}
+                  {%- when 'video', 'external_video' -%}
+                    {{ 'products.media.show_video' | t: alt: vt_alt }}
+                  {%- when 'model' -%}
+                    {{ 'products.media.show_model' | t: alt: vt_alt }}
+                  {%- else -%}
+                    {{ 'products.media.show_image' | t: alt: vt_alt }}
+                {%- endcase -%}
+              </span>
+              {%- case media.media_type -%}
+                {%- when 'video', 'external_video' -%}
+                  <span class="vt-product-gallery__badge" aria-hidden="true">{% render 'icons', icon: 'play' %}</span>
+                {%- when 'model' -%}
+                  <span class="vt-product-gallery__badge" aria-hidden="true">3D</span>
+              {%- endcase -%}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if vt_models.size > 0 -%}
+      {%- comment -%} Augmented reality on supported phones; Shopify hides it elsewhere (data-shopify-xr-hidden) {%- endcomment -%}
+      <button
+        type="button"
+        class="vt-button vt-button--outline vt-product-gallery__xr"
+        data-shopify-xr
+        data-shopify-model3d-id="{{ vt_models.first.id }}"
+        data-shopify-title="{{ product.title | escape }}"
+        data-shopify-xr-hidden
+      >
+        {{ 'products.media.view_in_space' | t }}
+      </button>
+      <script type="application/json" data-vt-gallery-models>
+        {{ vt_models | json }}
+      </script>
+    {%- endif -%}
+
+    {%- if s.enable_zoom and vt_image_count > 0 -%}
+      {%- comment -%}
+        The lightbox, inert until opened: assets/product-lightbox.js clones it and
+        drops the images that are hidden on the page (other variants' media).
+        Images inside a template don't load until then.
+      {%- endcomment -%}
+      <template data-vt-lightbox-template>
+        <dialog
+          class="vt-lightbox"
+          scroll-lock
+          data-slide-label="{{ 'accessibility.column_layout.slide_label' | t: index: '%i', total: '%t' | escape }}"
+          aria-label="{{ 'products.media.lightbox_label' | t: product: product.title | escape }}"
+        >
+          <div class="vt-lightbox__swiper swiper">
+            <div class="swiper-wrapper">
+              {%- for media in vt_media -%}
+                {%- if media.media_type == 'image' -%}
+                  {%- liquid
+                    assign vt_hires = media.width | at_most: 3000
+                    assign vt_hires_url = media | image_url: width: vt_hires
+                  -%}
+                  <div class="swiper-slide vt-lightbox__slide" data-media-id="{{ media.id }}">
+                    <div class="swiper-zoom-container">
+                      {{
+                        media
+                        | image_url: width: 1500
+                        | image_tag:
+                          class: 'vt-lightbox__image',
+                          loading: 'lazy',
+                          widths: '750, 1000, 1500',
+                          sizes: '(min-width: 990px) 60vw, 100vw',
+                          alt: media.alt,
+                          data-vt-hires: vt_hires_url
+                      }}
+                    </div>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </div>
+
+          <p class="vt-lightbox__counter vt-lightbox__chrome" data-vt-lightbox-counter aria-live="polite">
+            <span class="vt-visually-hidden">{{ 'products.media.image' | t }}</span>
+            <span data-vt-lightbox-current>1</span> / <span data-vt-lightbox-total>{{ vt_image_count }}</span>
+          </p>
+
+          <button
+            type="button"
+            class="vt-lightbox__round vt-lightbox__close"
+            data-vt-lightbox-close
+            autofocus
+            aria-label="{{ 'products.media.close_zoom' | t | escape }}"
+          >
+            {%- render 'icons', icon: 'close' -%}
+          </button>
+
+          <button
+            type="button"
+            class="vt-lightbox__round vt-lightbox__arrow vt-lightbox__arrow--prev vt-lightbox__chrome"
+            data-vt-lightbox-prev
+            aria-label="{{ 'products.media.previous_image' | t | escape }}"
+          >
+            {%- render 'icons', icon: 'arrow-left' -%}
+          </button>
+          <button
+            type="button"
+            class="vt-lightbox__round vt-lightbox__arrow vt-lightbox__arrow--next vt-lightbox__chrome"
+            data-vt-lightbox-next
+            aria-label="{{ 'products.media.next_image' | t | escape }}"
+          >
+            {%- render 'icons', icon: 'arrow-right' -%}
+          </button>
+
+          <p class="vt-lightbox__pill vt-lightbox__loading" data-vt-lightbox-loading hidden>
+            <span class="vt-lightbox__spinner" aria-hidden="true"></span>
+            {{ 'products.media.loading_detail' | t }}
+          </p>
+          <p class="vt-lightbox__pill vt-lightbox__hint" data-vt-lightbox-hint hidden>
+            {{ 'products.media.zoom_hint' | t }}
+          </p>
+
+          <div class="vt-lightbox__dots vt-lightbox__chrome swiper-pagination" data-vt-lightbox-dots></div>
+
+          <ul
+            class="vt-lightbox__thumbs vt-lightbox__chrome"
+            role="list"
+            aria-label="{{ 'products.media.thumbnails_label' | t | escape }}"
+          >
+            {%- for media in vt_media -%}
+              {%- if media.media_type == 'image' -%}
+                {%- assign vt_alt = media.alt | default: product.title -%}
+                <li data-media-id="{{ media.id }}">
+                  <button type="button" class="vt-lightbox__thumb" data-vt-lightbox-thumb>
+                    {{
+                      media
+                      | image_url: width: 200
+                      | image_tag: loading: 'lazy', widths: '100, 200', sizes: '80px', alt: ''
+                    }}
+                    <span class="vt-visually-hidden">
+                      {{- 'products.media.show_image' | t: alt: vt_alt -}}
+                    </span>
+                  </button>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </dialog>
+      </template>
+    {%- endif -%}
+  {%- endif -%}
+</div>

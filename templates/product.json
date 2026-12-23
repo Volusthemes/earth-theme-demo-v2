@@ -11,6 +11,83 @@
   "sections": {
     "main": {
       "type": "product",
+      "blocks": {
+        "product-breadcrumbs": {
+          "type": "breadcrumbs",
+          "static": true,
+          "settings": {
+            "show_home": true,
+            "show_previous_icon": true,
+            "previous_icon": "arrow",
+            "show_separator_icon": true,
+            "separator_icon": "chevron",
+            "icon_size": 14,
+            "text_size": "vt-paragraph-medium",
+            "gap_desktop": 12,
+            "gap_mobile": 10,
+            "truncate_style": "mobile",
+            "max_width_mobile": 250,
+            "max_width_desktop": 600,
+            "animation_type": "none"
+          }
+        },
+        "title": {
+          "type": "heading",
+          "settings": {
+            "heading": "{{ closest.product.title }}",
+            "heading_size": "vt-heading-h2",
+            "heading_tag": "h1",
+            "animation_type": "none"
+          }
+        },
+        "price": {
+          "type": "product-price",
+          "settings": {
+            "price_size": "vt-heading-h5",
+            "show_tax_note": true,
+            "show_installments": true
+          }
+        },
+        "description": {
+          "type": "paragraph",
+          "settings": {
+            "text": "{{ closest.product.description }}",
+            "paragraph_size": "vt-paragraph-large",
+            "paragraph_alignment": "text-inherit",
+            "animation_type": "none"
+          }
+        },
+        "variant_picker": {
+          "type": "variant-picker",
+          "settings": {
+            "color_style": "swatch",
+            "option_style": "button",
+            "show_dividers": true
+          }
+        },
+        "buy_buttons": {
+          "type": "buy-buttons",
+          "settings": {
+            "show_quantity": true,
+            "show_total": true,
+            "show_dynamic_checkout": true,
+            "add_button_style": "auto",
+            "show_gift_card_recipient": true
+          }
+        },
+        "pickup": {
+          "type": "pickup-availability",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "description",
+        "variant_picker",
+        "buy_buttons",
+        "pickup"
+      ],
       "settings": {}
     }
   },

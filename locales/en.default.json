@@ -293,7 +293,21 @@
       "quick_add": "Quick add",
       "quick_add_label": "Quick add: {{ title }}",
       "sold_out_label": "Sold out: {{ title }}",
-      "added_to_cart": "Added to cart"
+      "added_to_cart": "Added to cart",
+      "unavailable": "Unavailable",
+      "unavailable_value": "Unavailable",
+      "choose_option": "Choose an option",
+      "quantity": "Quantity",
+      "quantity_decrease": "Decrease quantity for {{ product }}",
+      "quantity_increase": "Increase quantity for {{ product }}",
+      "unit_price": "Unit price",
+      "unit_price_separator": "per",
+      "duties_and_taxes_included": "Duties and taxes included.",
+      "taxes_included": "Taxes included.",
+      "duties_included": "Duties included.",
+      "shipping_policy_html": "<a href=\"{{ link }}\">Shipping</a> calculated at checkout.",
+      "taxes_and_shipping_policy_html": "Taxes and <a href=\"{{ link }}\">shipping</a> calculated at checkout.",
+      "taxes_and_shipping_at_checkout": "Taxes and shipping calculated at checkout."
     },
     "badges": {
       "sale": "Sale",
@@ -318,6 +332,42 @@
         "one": "{{ count }} product",
         "other": "{{ count }} products"
       }
+    },
+    "gift_card": {
+      "recipient": {
+        "checkbox": "I want to send this as a gift",
+        "email": "Recipient email",
+        "name": "Recipient name (optional)",
+        "message": "Message (optional)",
+        "max_characters": "{{ max_characters }} characters max",
+        "send_on": "Send on (optional)"
+      }
+    },
+    "media": {
+      "gallery_label": "{{ product }} media",
+      "thumbnails_label": "Choose media",
+      "open_zoom": "Zoom image: {{ alt }}",
+      "show_image": "Show image: {{ alt }}",
+      "show_video": "Show video: {{ alt }}",
+      "show_model": "Show 3D model: {{ alt }}",
+      "view_in_3d": "View in 3D",
+      "view_in_space": "View in your space",
+      "lightbox_label": "{{ product }} images, zoom view",
+      "image": "Image",
+      "close_zoom": "Close zoom view",
+      "previous_image": "Previous image",
+      "next_image": "Next image",
+      "loading_detail": "Loading detail",
+      "zoom_hint": "Pinch or double-tap to zoom"
+    },
+    "pickup": {
+      "available_at": "Pickup available – {{ location }}",
+      "unavailable_at": "Pickup currently unavailable – {{ location }}",
+      "check_other_stores": "Check other stores",
+      "view_store_info": "View store information",
+      "drawer_title": "Pickup options",
+      "available": "Available",
+      "unavailable": "Unavailable"
     }
   },
   "contact_form": {

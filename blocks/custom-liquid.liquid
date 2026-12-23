@@ -1,0 +1,33 @@
+{% doc %}
+  Custom Liquid: merchant-written Liquid, HTML or app snippets, for anything the
+  theme's own blocks don't cover. Works in any section that takes theme blocks,
+  including Product information (where closest.product is the product shown).
+  Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'custom-liquid', id: 'custom-liquid' %}
+{% enddoc %}
+
+<div class="vt-custom-liquid" {{ block.shopify_attributes }}>
+  {{ block.settings.custom_liquid }}
+</div>
+
+{% schema %}
+{
+  "name": "Custom Liquid",
+  "tag": null,
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "custom_liquid",
+      "label": "Liquid code",
+      "info": "Add app snippets or other code to create advanced customizations. Use closest.product for the product on a product page."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Liquid"
+    }
+  ]
+}
+{% endschema %}
