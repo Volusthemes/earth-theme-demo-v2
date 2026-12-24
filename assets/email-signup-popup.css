@@ -165,14 +165,6 @@
   cursor: pointer;
 }
 
-/* Same underline as the note's links (.vt-underline-link in theme.css); the
-   whole button, padding included, draws it back on hover */
-@media (hover: hover) {
-  .vt-popup__dismiss:hover .vt-underline-link {
-    background-size: 0 1px;
-  }
-}
-
 .vt-popup__dismiss:focus-visible {
   outline: 2px solid var(--vt-foreground-color);
   outline-offset: 3px;

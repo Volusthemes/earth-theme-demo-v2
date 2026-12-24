@@ -1,0 +1,72 @@
+{% doc %}
+  Icon list: icon rows stacked in one outlined box, divided by lines
+  ("Estimated delivery", "Free 30-day returns", "Zero-plastic packaging",
+  "Pickup available"). Holds Icon row and Pickup availability blocks.
+
+  Rows that render nothing (an empty title, or pickup when local pickup is
+  off) get no divider, and the box hides itself when every row is empty.
+
+  The rows are child theme blocks (content_for 'blocks'); callers leave the
+  body empty.
+
+  @example
+  {% content_for 'block', type: 'icon-list', id: 'icon-list' %}
+{% enddoc %}
+
+<div class="vt-icon-list{% if block.settings.show_border %} vt-icon-list--bordered{% endif %}" {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+
+{% schema %}
+{
+  "name": "Icon list",
+  "tag": null,
+  "blocks": [
+    { "type": "icon-row" },
+    { "type": "pickup-availability" }
+  ],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_border",
+      "label": "Show outline",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Icon list",
+      "blocks": {
+        "delivery": {
+          "type": "icon-row",
+          "settings": {
+            "icon": "shipping-delivery",
+            "title": "Estimated delivery: 3–7 business days",
+            "text": "Carbon-neutral shipping on every order."
+          }
+        },
+        "returns": {
+          "type": "icon-row",
+          "settings": {
+            "icon": "30-day-returns",
+            "title": "Free 30-day returns & exchanges",
+            "text": "A prepaid return label is included in your parcel."
+          }
+        },
+        "packaging": {
+          "type": "icon-row",
+          "settings": {
+            "icon": "zero-plastic",
+            "title": "Zero-plastic packaging",
+            "text": "Recycled paper and water-activated sealing tape."
+          }
+        },
+        "pickup": {
+          "type": "pickup-availability"
+        }
+      },
+      "block_order": ["delivery", "returns", "packaging", "pickup"]
+    }
+  ]
+}
+{% endschema %}

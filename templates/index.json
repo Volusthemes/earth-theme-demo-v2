@@ -3514,9 +3514,9 @@
                         "animation_duration": 1,
                         "animation_easing": "ease-out-sine",
                         "hover_highlight": "background",
-                        "hover_background": "{{ settings.color_palette.cactus_green }}",
+                        "hover_background": "{{ settings.color_palette.primary_light }}",
                         "open_highlight": "background",
-                        "open_background": "{{ settings.color_palette.cactus_green }}"
+                        "open_background": "{{ settings.color_palette.primary_light }}"
                     },
                     "blocks": {
                         "item_why_block": {

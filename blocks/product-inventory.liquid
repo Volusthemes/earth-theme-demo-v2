@@ -1,0 +1,82 @@
+{% doc %}
+  Inventory status for the selected variant: "Only 8 left in size M – low
+  stock" when the real quantity is at or under the threshold, and optionally
+  "In stock" above it. Uses the real inventory_quantity, so the numbers are
+  never made up; nothing shows when Shopify doesn't track the variant's
+  inventory, or when it's sold out (the Add to cart button says so).
+
+  The block is a [data-vt-product-region]: assets/product.js refreshes it on a
+  variant change. Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'product-inventory', id: 'inventory' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_product = closest.product
+  assign vt_variant = vt_product.selected_or_first_available_variant
+  assign bs = block.settings
+  assign vt_quantity = vt_variant.inventory_quantity | default: 0
+  assign vt_threshold = bs.threshold | default: 10
+
+  assign vt_message = ''
+  assign vt_state = ''
+  if vt_product != blank and vt_variant.available and vt_variant.inventory_management == 'shopify'
+    if vt_quantity > 0 and vt_quantity <= vt_threshold
+      assign vt_state = 'low'
+      # Name the option that usually runs out (the last one, for example Size)
+      if vt_product.has_only_default_variant
+        assign vt_message = 'products.inventory.low_stock' | t: count: vt_quantity
+      else
+        assign vt_option = vt_product.options_with_values.last
+        assign vt_option_name = vt_option.name | downcase
+        assign vt_message = 'products.inventory.low_stock_in' | t: count: vt_quantity, option: vt_option_name, value: vt_option.selected_value
+      endif
+    elsif vt_quantity > vt_threshold and bs.show_in_stock
+      assign vt_state = 'in-stock'
+      assign vt_message = 'products.inventory.in_stock' | t
+    endif
+  endif
+-%}
+
+<div class="vt-inventory" data-vt-product-region="inventory-{{ block.id }}" {{ block.shopify_attributes }}>
+  {%- if vt_message != blank -%}
+    <p class="vt-inventory__status vt-inventory__status--{{ vt_state }} vt-paragraph-medium">
+      <span class="vt-inventory__dot" aria-hidden="true"></span>
+      {{- vt_message -}}
+    </p>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Inventory status",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Uses the inventory Shopify tracks for each variant. Hidden when inventory isn't tracked."
+    },
+    {
+      "type": "range",
+      "id": "threshold",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 10,
+      "label": "Low stock at or below"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_in_stock",
+      "label": "Show \"In stock\" above that",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Inventory status"
+    }
+  ]
+}
+{% endschema %}

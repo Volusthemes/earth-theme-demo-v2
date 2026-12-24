@@ -323,6 +323,7 @@
   margin: 0;
   padding: 2px;
   border: 1px solid transparent;
+  border-radius: min(var(--vt-media-radius, 0px), 0.5rem);
   background: none;
   cursor: pointer;
 }
@@ -334,6 +335,7 @@
   /* The dialog sits inside the gallery, so it has the gallery's media shape */
   aspect-ratio: var(--vt-gallery-ratio, 0.8);
   object-fit: cover;
+  border-radius: max(0px, min(var(--vt-media-radius, 0px), 0.5rem) - 3px);
   /* Other images step back; the one on screen (and hover) is full strength */
   opacity: 0.65;
   transition: opacity 0.2s ease;

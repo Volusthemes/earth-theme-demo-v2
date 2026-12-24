@@ -1,0 +1,99 @@
+{% doc %}
+  One figure of the Impact block: a big value and a short label, for example
+  "2,060L · Water saved vs conventional cotton".
+
+  Value and label can be connected to product metafields, so each product
+  shows its own numbers; a stat without a value is hidden. "Cost per wear"
+  works the value out from the selected variant's price divided by the
+  number of wears, and updates when the shopper picks another variant (the
+  value is a [data-vt-product-region] refreshed by assets/product.js; only the
+  value is swapped, so the carousel slide around it stays in place).
+
+  Only used inside blocks/impact.liquid. Self-contained: callers leave the
+  body empty.
+
+  @example
+  {% content_for 'block', type: '_impact-stat', id: 'impact-stat' %}
+{% enddoc %}
+
+{%- liquid
+  assign bs = block.settings
+  assign vt_value = bs.value | strip
+  assign vt_label = bs.label
+
+  if bs.source == 'cost_per_wear'
+    assign vt_variant = closest.product.selected_or_first_available_variant
+    assign vt_wears = bs.wears | strip_html | remove: ',' | plus: 0 | round
+    assign vt_value = ''
+    if vt_variant != blank and vt_wears > 0
+      assign vt_cents = vt_variant.price | times: 1.0 | divided_by: vt_wears | round
+      assign vt_value = vt_cents | money
+      if vt_label == blank
+        assign vt_label = 'products.impact.cost_per_wear' | t: count: vt_wears
+      endif
+    endif
+  endif
+-%}
+
+{%- if vt_value != blank -%}
+  <div class="vt-impact__stat" {{ block.shopify_attributes }}>
+    <p
+      class="vt-impact__value vt-heading-h4"
+      {% if bs.source == 'cost_per_wear' %}
+        data-vt-product-region="impact-{{ block.id }}"
+      {% endif %}
+    >
+      {{- vt_value -}}
+    </p>
+    {%- if vt_label != blank -%}
+      <p class="vt-impact__label vt-paragraph-medium">{{ vt_label }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Impact stat",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Value",
+      "options": [
+        { "value": "custom", "label": "Custom" },
+        { "value": "cost_per_wear", "label": "Cost per wear" }
+      ],
+      "default": "custom",
+      "info": "Cost per wear: the selected variant's price divided by the number of wears."
+    },
+    {
+      "type": "text",
+      "id": "value",
+      "label": "Value",
+      "default": "2,060L",
+      "info": "Connect a metafield to show each product's own figure. Stats without a value are hidden.",
+      "visible_if": "{{ block.settings.source == 'custom' }}"
+    },
+    {
+      "type": "text",
+      "id": "wears",
+      "label": "Number of wears",
+      "default": "150",
+      "visible_if": "{{ block.settings.source == 'cost_per_wear' }}"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "label",
+      "label": "Label",
+      "default": "Water saved vs conventional cotton",
+      "info": "For Cost per wear, leave empty to show \"Cost per wear over [wears] wears\"."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Impact stat"
+    }
+  ]
+}
+{% endschema %}

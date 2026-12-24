@@ -261,6 +261,35 @@ body {
   transform-origin: right;
 }
 
+/* Always underlined (.vt-text-link--underline on the .vt-link): an underline
+   at rest, for links inside content (Text link block, "Change", "Check other
+   stores"…). It is the same line as the Sliding underline (offset, thickness),
+   shown at rest; with that effect, hovering redraws it with the swipe the
+   theme's link buttons use (swipeLine, below), so there is only ever one
+   line. With the other effects it stays and they play on top of it. */
+.vt-text-link--underline .vt-link-label::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--vt-link-underline-offset);
+  height: var(--vt-link-underline-thickness, 1px);
+  background: currentColor;
+  /* scaleX(1), not none: drawn the same way as at the end of the swipe */
+  transform: scaleX(1);
+  transform-origin: left;
+  transition: none;
+}
+
+.vt-link-hover--underline .vt-text-link--underline.vt-link:not(.vt-link--color-only):is(:hover, :focus-visible) .vt-link-label::after {
+  animation: swipeLine 0.5s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-link-hover--underline .vt-text-link--underline.vt-link:is(:hover, :focus-visible) .vt-link-label::after {
+    animation: none;
+  }
+}
+
 /* Labels that can wrap onto several lines (e.g. article titles): .vt-link-label--wrap.
    The underline is a background on the inline text, so it follows each line instead of
    spanning the whole block under the last one. It slides in left to right across the
@@ -444,11 +473,12 @@ body {
 /* Underlined text links: links that are underlined at rest, inside rich text
    (.vt-rte, store policies) or inside an element with .vt-underline-links (form
    notes, Powered by Shopify...). The underline is a background rather than
-   text-decoration, so it can move: on hover it draws back to the start of the
-   link, and runs out again when the pointer leaves. It follows each line of a
-   link that wraps. Links around an image are left alone.
+   text-decoration, so it can move and follows each line of a link that wraps.
+   Hovering redraws it like the theme's other underlined links and link buttons
+   (swipeLine, below): out to the right, then in again from the left, so the
+   link is underlined again while hovered. Links around an image are left alone.
    .vt-underline-link gives one element the same look, e.g. a <span> inside a
-   link-style <button>. */
+   link-style <button>: hovering anywhere on the button plays it. */
 :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)),
 .vt-underline-link {
   color: inherit;
@@ -456,26 +486,29 @@ body {
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-position: 0 100%;
-  background-size: 100% 1px;
-  transition: background-size 0.3s ease-in-out;
+  background-size: 100% var(--vt-link-underline-thickness, 1px);
 }
 
-[dir='rtl'] :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)),
-[dir='rtl'] .vt-underline-link {
-  background-position: 100% 100%;
-}
-
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)):hover,
-  .vt-underline-link:hover {
-    background-size: 0 1px;
+  .vt-underline-link:hover,
+  :is(a, button):hover .vt-underline-link {
+    animation: swipeTextLine 0.5s cubic-bezier(0.77, 0, 0.175, 1);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :is(.vt-underline-links, .vt-rte, :where(.shopify-policy__body .rte)) a:not(:has(img)),
-  .vt-underline-link {
-    transition: none;
+/* swipeLine for a background underline */
+@keyframes swipeTextLine {
+  0% {
+    background-position: 100% 100%;
+  }
+  45% {
+    background-position: 100% 100%;
+    background-size: 0% var(--vt-link-underline-thickness, 1px);
+  }
+  55% {
+    background-position: 0 100%;
+    background-size: 0% var(--vt-link-underline-thickness, 1px);
   }
 }
 
@@ -673,6 +706,9 @@ body {
 }
 
 
+/* A disabled button (Sold out, Unavailable…) keeps its look on hover: no
+   fill and no text color change, which would hide its label */
+
 /* ============================================================
   PRIMARY HOVER
   ============================================================ */
@@ -681,11 +717,11 @@ body {
   background-color: var(--vt-button-primary-hover-background);    
 }
 
-.vt-button--primary.vt-button--hover-standard:hover::before {  
+.vt-button--primary.vt-button--hover-standard:not(:disabled, [aria-disabled="true"]):hover::before {  
   transform: scaleX(1);
 }
 
-.vt-button--primary.vt-button--hover-standard:hover {  
+.vt-button--primary.vt-button--hover-standard:not(:disabled, [aria-disabled="true"]):hover {  
   color: var(--vt-button-primary-hover-text);
   border-color: var(--vt-button-primary-hover-border);    
 }
@@ -699,11 +735,11 @@ body {
   background-color: var(--vt-button-secondary-hover-background);    
 }
 
-.vt-button--secondary.vt-button--hover-standard:hover::before {
+.vt-button--secondary.vt-button--hover-standard:not(:disabled, [aria-disabled="true"]):hover::before {
   transform: scaleX(1);
 }
 
-.vt-button--secondary.vt-button--hover-standard:hover {
+.vt-button--secondary.vt-button--hover-standard:not(:disabled, [aria-disabled="true"]):hover {
   color: var(--vt-button-secondary-hover-text);    
   border-color: var(--vt-button-secondary-hover-border);    
 }
@@ -717,11 +753,11 @@ body {
   background-color: var(--vt-button-outline-hover-background);    
 }
 
-.vt-button--outline.vt-button--hover-standard:hover::before {
+.vt-button--outline.vt-button--hover-standard:not(:disabled, [aria-disabled="true"]):hover::before {
   transform: scaleX(1);
 }
 
-.vt-button--outline.vt-button--hover-standard:hover {
+.vt-button--outline.vt-button--hover-standard:not(:disabled, [aria-disabled="true"]):hover {
   color: var(--vt-button-outline-hover-text);
   border-color: var(--vt-button-outline-hover-border);      
 }
@@ -735,11 +771,11 @@ body {
   background-color: var(--vt-button-accent-hover-background);    
 }
 
-.vt-button--accent.vt-button--hover-standard:hover::before {
+.vt-button--accent.vt-button--hover-standard:not(:disabled, [aria-disabled="true"]):hover::before {
   transform: scaleX(1);
 }
 
-.vt-button--accent.vt-button--hover-standard:hover {
+.vt-button--accent.vt-button--hover-standard:not(:disabled, [aria-disabled="true"]):hover {
   color: var(--vt-button-accent-hover-text);
   border-color: var(--vt-button-accent-hover-border);      
 }

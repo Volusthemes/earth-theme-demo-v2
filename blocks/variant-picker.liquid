@@ -49,6 +49,9 @@
           <div class="vt-variant-picker__option" data-vt-option>
             <label class="vt-variant-picker__legend vt-paragraph-medium" for="{{ vt_group_id }}">
               <span class="vt-variant-picker__name">{{ option.name | escape }}</span>
+              {%- if vt_is_color and bs.color_note != blank -%}
+                <span class="vt-variant-picker__note">{{ bs.color_note | escape }}</span>
+              {%- endif -%}
             </label>
             <span class="vt-select">
               <select id="{{ vt_group_id }}" name="{{ vt_group_id }}" class="vt-input">
@@ -76,6 +79,9 @@
             <legend class="vt-variant-picker__legend vt-paragraph-medium">
               <span class="vt-variant-picker__name">{{ option.name | escape }}:</span>
               <span class="vt-variant-picker__selected" data-vt-option-selected>{{ option.selected_value | escape }}</span>
+              {%- if vt_is_color and bs.color_note != blank -%}
+                <span class="vt-variant-picker__note">{{ bs.color_note | escape }}</span>
+              {%- endif -%}
             </legend>
 
             <div class="vt-variant-picker__values vt-variant-picker__values--{{ vt_style }}">
@@ -163,6 +169,12 @@
         }
       ],
       "default": "swatch"
+    },
+    {
+      "type": "text",
+      "id": "color_note",
+      "label": "Color note",
+      "info": "Short text beside the color name, for example \"Natural plant dye\". Connect a metafield to vary it by product."
     },
     {
       "type": "select",

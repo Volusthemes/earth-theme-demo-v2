@@ -133,25 +133,8 @@
     order: -1;
   }
 
-  /* Always underlined: a text underline at rest */
-  .vt-text-link--underline .vt-link-label {
-    text-decoration: underline;
-    text-decoration-thickness: var(--vt-link-underline-thickness, 1px);
-    text-underline-offset: 0.2em;
-    transition: text-decoration-color var(--vt-link-transition, 0.25s ease-out);
-  }
-
-  /* With the Sliding underline effect, the rest underline steps aside on hover
-     and the sliding one draws it again; the other effects play on top of it */
-  .vt-link-hover--underline .vt-text-link--underline.vt-link:not(.vt-link--color-only):is(:hover, :focus-visible) .vt-link-label {
-    text-decoration-color: transparent;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .vt-text-link--underline .vt-link-label {
-      transition: none;
-    }
-  }
+  /* The always-underlined style (.vt-text-link--underline) is shared with
+     other text links, so it lives in assets/theme.css (Text links) */
 {% endstylesheet %}
 
 {% schema %}

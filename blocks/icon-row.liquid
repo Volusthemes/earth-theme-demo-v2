@@ -1,0 +1,136 @@
+{% doc %}
+  Icon row: an icon in a circle, a bold title and a short text, for product
+  promises ("Estimated delivery", "Free 30-day returns") or, in the Card style,
+  a tinted promo card. The Trade-in block (blocks/trade-in.liquid) reuses
+  these styles for its card.
+
+  Link: with a link label, the label shows as an underlined link under the
+  text; without one, the whole row is the link (the title is the link text,
+  so it reads well to screen readers) and an arrow shows at the top-right.
+
+  Shares the .vt-icon-row styles with the pickup availability row, so rows
+  look the same inside an Icon list. Hidden when the title is empty, so it can
+  be connected to a metafield that some products leave blank.
+  Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'icon-row', id: 'trade-in' %}
+{% enddoc %}
+
+{%- liquid
+  assign bs = block.settings
+  assign vt_cover = false
+  if bs.link != blank and bs.link_label == blank
+    assign vt_cover = true
+  endif
+-%}
+
+{%- if bs.title != blank -%}
+  <div
+    class="vt-icon-row vt-icon-row--{{ bs.style }}{% if vt_cover %} vt-icon-row--linked{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if bs.icon != 'none' -%}
+      <span class="vt-icon-row__icon" aria-hidden="true">{% render 'icons', icon: bs.icon %}</span>
+    {%- endif -%}
+    <div class="vt-icon-row__body">
+      <p class="vt-icon-row__title vt-heading-h6">
+        {%- if vt_cover -%}
+          <a class="vt-icon-row__cover" href="{{ bs.link }}">{{ bs.title | escape }}</a>
+        {%- else -%}
+          {{- bs.title | escape -}}
+        {%- endif -%}
+      </p>
+      {%- if bs.text != blank -%}
+        <p class="vt-icon-row__text vt-paragraph-small">{% render 'keep-hyphenated', text: bs.text %}</p>
+      {%- endif -%}
+      {%- if bs.link != blank and bs.link_label != blank -%}
+        <a class="vt-icon-row__link vt-paragraph-small vt-link vt-text-link--underline" href="{{ bs.link }}">
+          <span class="vt-link-label">{{ bs.link_label | escape }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+    {%- if vt_cover -%}
+      <span class="vt-icon-row__arrow" aria-hidden="true">{% render 'icons', icon: 'arrow-down-right' %}</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Icon row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "shipping-delivery", "label": "Delivery" },
+        { "value": "30-day-returns", "label": "Returns" },
+        { "value": "returns-exchange", "label": "Exchange" },
+        { "value": "zero-plastic", "label": "Plastic-free packaging" },
+        { "value": "trade-in", "label": "Trade-in" },
+        { "value": "stores", "label": "Store" },
+        { "value": "orders-tracking", "label": "Order tracking" },
+        { "value": "payment-account", "label": "Payment" },
+        { "value": "discount", "label": "Discount" },
+        { "value": "clock", "label": "Clock" },
+        { "value": "calendar", "label": "Calendar" },
+        { "value": "products-care", "label": "Garment care" },
+        { "value": "washing", "label": "Washing" },
+        { "value": "recycle", "label": "Recycle" },
+        { "value": "leaf", "label": "Leaf" },
+        { "value": "impact", "label": "Impact" },
+        { "value": "handshake", "label": "Fair trade" },
+        { "value": "certificate-regulation", "label": "Certified" },
+        { "value": "ai-sizing", "label": "Sizing" },
+        { "value": "help", "label": "Help" },
+        { "value": "info-circle", "label": "Info" },
+        { "value": "location", "label": "Location" }
+      ],
+      "default": "shipping-delivery"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Estimated delivery: 3–7 business days",
+      "info": "Connect a metafield to vary it by product. Rows with an empty title are hidden."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "Carbon-neutral shipping on every order."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "info": "Leave empty to make the whole row the link, with an arrow."
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "plain", "label": "Plain" },
+        { "value": "card", "label": "Card" }
+      ],
+      "default": "plain"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Icon row"
+    }
+  ]
+}
+{% endschema %}

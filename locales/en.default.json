@@ -159,7 +159,7 @@
       "price_separator": "to",
       "price_min": "Minimum price",
       "price_max": "Maximum price",
-      "price_range": "{{ min }} – {{ max }}",
+      "price_range": "{{ min }} - {{ max }}",
       "highest_price": "The highest price is {{ price }}",
       "apply": "Apply",
       "loading": "Loading products",
@@ -361,13 +361,43 @@
       "zoom_hint": "Pinch or double-tap to zoom"
     },
     "pickup": {
-      "available_at": "Pickup available – {{ location }}",
-      "unavailable_at": "Pickup currently unavailable – {{ location }}",
+      "available_at": "Pickup available - {{ location }}",
+      "unavailable_at": "Pickup currently unavailable - {{ location }}",
       "check_other_stores": "Check other stores",
-      "view_store_info": "View store information",
-      "drawer_title": "Pickup options",
-      "available": "Available",
-      "unavailable": "Unavailable"
+      "view_store_info": "Check other stores",
+      "drawer_title": "Pickup in store",
+      "unavailable": "Unavailable",
+      "change": "Change",
+      "change_label": "product options",
+      "in_stock": "In stock",
+      "unavailable_note": "Not available for this selection",
+      "call_store": "Call store",
+      "get_directions": "Get directions"
+    },
+    "rating": {
+      "rated": "Rated {{ rating }} out of {{ max }}",
+      "count": {
+        "one": "{{ count }} review",
+        "other": "{{ count }} reviews"
+      },
+      "editor_notice": "Product rating: shows when a reviews app saves a rating for this product."
+    },
+    "inventory": {
+      "low_stock": {
+        "one": "Only {{ count }} left - low stock",
+        "other": "Only {{ count }} left - low stock"
+      },
+      "low_stock_in": {
+        "one": "Only {{ count }} left in {{ option }} {{ value }} - low stock",
+        "other": "Only {{ count }} left in {{ option }} {{ value }} - low stock"
+      },
+      "in_stock": "In stock"
+    },
+    "impact": {
+      "cost_per_wear": {
+        "one": "Cost per wear over {{ count }} wear",
+        "other": "Cost per wear over {{ count }} wears"
+      }
     }
   },
   "contact_form": {
@@ -377,7 +407,7 @@
     "subject": "What can we help with?",
     "subject_label": "Topic",
     "message": "Message",
-    "success": "Thanks for your message. We’ll get back to you as soon as we can.",
+    "success": "Thanks for your message. We'll get back to you as soon as we can.",
     "error": "Please check the following:",
     "placeholders": {
       "name": "Your full name",

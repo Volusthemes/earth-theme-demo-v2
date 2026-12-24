@@ -58,7 +58,7 @@
         "sticky_header": "scroll-up",
         "make_section_page_width": false,
         "border_home": false,
-        "border_product": false,
+        "border_product": true,
         "border_collection": true,
         "border_blog": true,
         "border_article": true,

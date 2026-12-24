@@ -58,7 +58,10 @@
 >
   <div class="{{ inner_classes }}">
     {%- if s.show_breadcrumbs -%}
-      <div class="vt-product__breadcrumbs">
+      <div
+        class="vt-product__breadcrumbs"
+        style="--vt-product-breadcrumbs-space: {% render 'fluid-clamp', min_px: s.breadcrumbs_space_mobile, max_px: s.breadcrumbs_space %};"
+      >
         {% content_for 'block', type: 'breadcrumbs', id: 'product-breadcrumbs' %}
       </div>
     {%- endif -%}
@@ -146,6 +149,10 @@
       "content": "Media"
     },
     {
+      "type": "paragraph",
+      "content": "Corner radius of media, boxes and icons: Theme settings > Corner radius. Swatch shape: Theme settings > Swatches."
+    },
+    {
       "type": "select",
       "id": "desktop_media_layout",
       "label": "Desktop layout",
@@ -225,6 +232,28 @@
       "id": "show_breadcrumbs",
       "label": "Show breadcrumbs",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "breadcrumbs_space",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 28,
+      "label": "Space below breadcrumbs (desktop)",
+      "visible_if": "{{ section.settings.show_breadcrumbs }}"
+    },
+    {
+      "type": "range",
+      "id": "breadcrumbs_space_mobile",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 36,
+      "label": "Space below breadcrumbs (mobile)",
+      "visible_if": "{{ section.settings.show_breadcrumbs }}"
     },
     {
       "type": "range",
@@ -406,20 +435,52 @@
             "animation_type": "none"
           }
         },
+        "rating": {
+          "type": "product-rating"
+        },
         "price": {
           "type": "product-price"
         },
         "variant_picker": {
           "type": "variant-picker"
         },
+        "inventory": {
+          "type": "product-inventory"
+        },
         "buy_buttons": {
           "type": "buy-buttons"
         },
-        "pickup": {
-          "type": "pickup-availability"
+        "icon_list": {
+          "type": "icon-list",
+          "blocks": {
+            "delivery": {
+              "type": "icon-row",
+              "settings": { "icon": "shipping-delivery" }
+            },
+            "returns": {
+              "type": "icon-row",
+              "settings": {
+                "icon": "30-day-returns",
+                "title": "Free 30-day returns & exchanges",
+                "text": "A prepaid return label is included in your parcel."
+              }
+            },
+            "packaging": {
+              "type": "icon-row",
+              "settings": {
+                "icon": "zero-plastic",
+                "title": "Zero-plastic packaging",
+                "text": "Recycled paper and water-activated sealing tape."
+              }
+            },
+            "pickup": {
+              "type": "pickup-availability"
+            }
+          },
+          "block_order": ["delivery", "returns", "packaging", "pickup"]
         }
       },
-      "block_order": ["title", "price", "variant_picker", "buy_buttons", "pickup"]
+      "block_order": ["title", "rating", "price", "variant_picker", "inventory", "buy_buttons", "icon_list"]
     }
   ]
 }

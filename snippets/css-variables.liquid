@@ -608,6 +608,24 @@
         --vt-input-padding: {{ settings.input_padding | divided_by: 16.0 }}rem;
         --vt-chip-radius: {{ settings.chip_radius }}px;
 
+        /* Corner radius: media, boxes, floating drawers; swatch and icon shapes */
+        --vt-media-radius: {{ settings.media_radius | default: 0 }}px;
+        --vt-box-radius: {{ settings.box_radius | default: 0 }}px;
+        --vt-drawer-radius: {{ settings.drawer_radius | default: 0 }}px;
+        {%- case settings.swatch_shape -%}
+          {%- when 'square' %}
+        --vt-swatch-radius: 0;
+          {%- when 'rounded' %}
+        --vt-swatch-radius: 25%;
+          {%- else %}
+        --vt-swatch-radius: 50%;
+        {%- endcase -%}
+        {%- if settings.icon_shape == 'box' %}
+        --vt-icon-radius: var(--vt-box-radius);
+        {%- else %}
+        --vt-icon-radius: 50%;
+        {%- endif %}
+
         --vt-button-border-width: {{ settings.buttons_border_width }}px;
         --vt-button-border-opacity: {{ settings.buttons_border_opacity | divided_by: 100.0 }}; 
         
@@ -788,7 +806,8 @@
       --vt-color-primary: {{ settings.color_palette.primary }};
       --vt-color-secondary: {{ settings.color_palette.secondary }};
       --vt-color-accent: {{ settings.color_palette.accent }};
-      --vt-color-cactus-green: {{ settings.color_palette.cactus_green }};
+      --vt-color-primary-light: {{ settings.color_palette.primary_light }};
+      --vt-color-secondary-light: {{ settings.color_palette.secondary_light }};
       --vt-color-red: {{ settings.color_palette.red }};
 
     }

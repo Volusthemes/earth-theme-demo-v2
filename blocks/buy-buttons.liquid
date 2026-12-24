@@ -257,7 +257,7 @@
 
       {%- if bs.show_dynamic_checkout -%}
         <div
-          class="vt-buy-buttons__payment"
+          class="vt-buy-buttons__payment{% if settings.buttons_hover_effect == 'standard' %} vt-buy-buttons__payment--hover-standard{% endif %}"
           data-vt-payment-button
           {% unless vt_can_buy %}
             hidden

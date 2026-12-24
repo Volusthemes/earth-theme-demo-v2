@@ -1301,7 +1301,8 @@
 					"primary": "#224E09",
 					"secondary": "#71CC3B",
 					"accent": "#EAE060",
-					"cactus_green": "#34601B",
+					"primary_light": "#34601B",
+					"secondary_light": "#EBF7BE",
 					"red": "#F01316"
 				}
 			}
@@ -1974,7 +1975,7 @@
 		"settings": [
 			{
 				"type": "paragraph",
-				"content": "Applies to panels that open over the page: collection filters and Quick add."
+				"content": "Applies to panels that open over the page: collection filters, Quick add and the product page drawers (pickup, Trade-in)."
 			},
 			{
 				"type": "select",
@@ -2008,6 +2009,90 @@
 					}
 				],
 				"default": "text"
+			},
+			{
+				"type": "range",
+				"id": "drawer_radius",
+				"label": "Corner radius",
+				"min": 0,
+				"max": 24,
+				"step": 1,
+				"unit": "px",
+				"default": 0,
+				"info": "Floating style only."
+			}
+		]
+	},
+	{
+		"name": "Corner radius",
+		"settings": [
+			{
+				"type": "paragraph",
+				"content": "Buttons, inputs and drawers have their own corner radius in their settings."
+			},
+			{
+				"type": "range",
+				"id": "media_radius",
+				"label": "Media",
+				"min": 0,
+				"max": 40,
+				"step": 1,
+				"unit": "px",
+				"default": 0,
+				"info": "Product images, videos and 3D models, and their thumbnails."
+			},
+			{
+				"type": "range",
+				"id": "box_radius",
+				"label": "Boxes",
+				"min": 0,
+				"max": 24,
+				"step": 1,
+				"unit": "px",
+				"default": 0,
+				"info": "Outlined and tinted boxes, such as the icon list, Trade-in card, impact figures and the boxes inside drawers."
+			},
+			{
+				"type": "select",
+				"id": "icon_shape",
+				"label": "Icon background",
+				"options": [
+					{
+						"value": "circle",
+						"label": "Circle"
+					},
+					{
+						"value": "box",
+						"label": "Match boxes"
+					}
+				],
+				"default": "circle"
+			}
+		]
+	},
+	{
+		"name": "Swatches",
+		"settings": [
+			{
+				"type": "select",
+				"id": "swatch_shape",
+				"label": "Shape",
+				"options": [
+					{
+						"value": "circle",
+						"label": "Circle"
+					},
+					{
+						"value": "square",
+						"label": "Square"
+					},
+					{
+						"value": "rounded",
+						"label": "Rounded square"
+					}
+				],
+				"default": "circle",
+				"info": "Color swatches on product pages, in Quick add and in filters."
 			}
 		]
 	},

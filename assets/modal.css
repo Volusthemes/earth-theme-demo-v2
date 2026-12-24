@@ -244,6 +244,11 @@
   width: min(var(--vt-modal-width), 100%);
 }
 
+/* Drawers > Corner radius */
+.vt-modal--floating .vt-modal__panel {
+  border-radius: var(--vt-drawer-radius, 0);
+}
+
 /* Rises a little and fades in over the backdrop, on every screen size */
 .vt-modal.vt-modal--floating[open] .vt-modal__sheet {
   /* Ease-out cubic: visibly rises, then settles, without feeling slow */

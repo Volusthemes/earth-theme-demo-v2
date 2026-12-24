@@ -8,8 +8,14 @@
 /* ---------- Layout ---------- */
 
 /* Breadcrumbs to the media/details row: a fixed rhythm, not the block gap */
+/* Breadcrumbs, then the media and details: the space between them is the
+   section's "Space below breadcrumbs" setting */
+.vt-product__breadcrumbs {
+  margin-block-end: var(--vt-product-breadcrumbs-space, 1.75rem);
+}
+
 .vt-product > .vt-section__inner {
-  gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  gap: 0;
 }
 
 .vt-product__layout {
@@ -91,6 +97,11 @@
     --vt-gallery-gap: 2px;
   }
 
+  /* Out to the screen edges: square corners, a rounded edge would look cut */
+  .vt-product-gallery--mobile-edge .vt-product-gallery__item {
+    border-radius: 0;
+  }
+
   .vt-product-gallery--mobile-edge .vt-product-gallery__viewport {
     margin-inline: calc(-1 * var(--vt-section-padding-inline-start, 1.25rem))
       calc(-1 * var(--vt-section-padding-inline-end, 1.25rem));
@@ -119,6 +130,9 @@
   position: relative;
   flex: 0 0 100%;
   min-width: 0;
+  /* Corner radius > Media; the zoom button and badges sit inside it */
+  border-radius: var(--vt-media-radius, 0);
+  overflow: hidden;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
@@ -312,6 +326,8 @@
   height: calc(var(--vt-gallery-thumb) / var(--vt-gallery-ratio, 0.8));
   padding: 2px;
   border: 1px solid transparent;
+  /* Corner radius > Media, scaled down for a small frame */
+  border-radius: min(var(--vt-media-radius, 0px), 0.5rem);
   color: inherit;
 }
 
@@ -328,6 +344,8 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* Inside the frame: its radius less the 3px gap */
+  border-radius: max(0px, min(var(--vt-media-radius, 0px), 0.5rem) - 3px);
   object-fit: cover;
   /* Thumbnails not on screen step back; the active one (and hover) is full strength */
   opacity: 0.65;
@@ -520,6 +538,7 @@ label.vt-variant-picker__legend {
   min-height: 3rem;
   padding: 0.375rem 0.75rem;
   border: 1px solid currentColor;
+  border-radius: var(--vt-button-radius, 0);
   text-align: center;
   cursor: pointer;
   transition:
@@ -565,13 +584,14 @@ label.vt-variant-picker__legend {
   );
 }
 
-/* Swatches: 44px tap area on phones, a ring around the chosen one */
+/* Swatches: 32px (the minimum tap target is 24px), a ring around the chosen one */
 .vt-variant-picker__swatch {
   position: relative;
   display: block;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  /* Swatches > Shape */
+  border-radius: var(--vt-swatch-radius, 50%);
   /* Separate properties: a color name that isn't a CSS color only drops the
      color and the image still shows (one shorthand would drop both) */
   background-color: var(--vt-swatch, transparent);
@@ -581,13 +601,6 @@ label.vt-variant-picker__legend {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
   cursor: pointer;
   transition: box-shadow 0.2s ease;
-}
-
-@media screen and (min-width: 990px) {
-  .vt-variant-picker__swatch {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
 }
 
 @media (hover: hover) {
@@ -696,11 +709,6 @@ label.vt-variant-picker__legend {
   cursor: not-allowed;
 }
 
-/* No hover effect on a sold out / unavailable button */
-.vt-buy-buttons__add.vt-button--hover-standard:disabled::before {
-  transform: scaleX(0);
-}
-
 .vt-buy-buttons__add[aria-busy='true'] {
   cursor: progress;
 }
@@ -770,6 +778,14 @@ label.vt-variant-picker__legend {
 }
 
 .vt-buy-buttons__payment .shopify-payment-button__button--unbranded {
+  /* Shopify sets display: block and its own padding, which puts the label
+     low; centre it like the theme's buttons */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 0;
+  padding-inline: var(--vt-button-horizontal-padding);
+  line-height: 1.25;
   font-family: var(--vt-button-font-family);
   font-size: var(--vt-button-size);
   font-weight: var(--vt-button-font-weight);
@@ -781,10 +797,48 @@ label.vt-variant-picker__legend {
   transition: opacity 0.2s ease;
 }
 
-.vt-buy-buttons__payment .shopify-payment-button__button--unbranded:hover:not([disabled]) {
-  color: var(--vt-button-primary-text);
+/* Hover like the theme's primary buttons (Buttons > Hover effect): Standard
+   wipes in the hover background, None leaves it as it is. The button is
+   Shopify's markup, so the wrapper carries the setting. Not when disabled. */
+.vt-buy-buttons__payment--hover-standard .shopify-payment-button__button--unbranded {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+    border-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.vt-buy-buttons__payment--hover-standard .shopify-payment-button__button--unbranded::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-color: var(--vt-button-primary-hover-background);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+[dir='rtl'] .vt-buy-buttons__payment--hover-standard .shopify-payment-button__button--unbranded::before {
+  transform-origin: right;
+}
+
+.vt-buy-buttons__payment--hover-standard .shopify-payment-button__button--unbranded:not([disabled], [aria-disabled='true']):hover {
+  color: var(--vt-button-primary-hover-text);
   background-color: var(--vt-button-primary-background);
-  opacity: 0.88;
+  border-color: var(--vt-button-primary-hover-border);
+}
+
+.vt-buy-buttons__payment--hover-standard .shopify-payment-button__button--unbranded:not([disabled], [aria-disabled='true']):hover::before {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-buy-buttons__payment--hover-standard .shopify-payment-button__button--unbranded,
+  .vt-buy-buttons__payment--hover-standard .shopify-payment-button__button--unbranded::before {
+    transition: none;
+  }
 }
 
 .vt-buy-buttons__payment .shopify-payment-button__button--unbranded:focus-visible {
@@ -861,13 +915,103 @@ label.vt-variant-picker__legend {
   font-weight: 600;
 }
 
+/* ---------- Rating (blocks/product-rating.liquid) ---------- */
+
+.vt-rating {
+  --vt-rating-size: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.vt-rating__stars {
+  position: relative;
+  display: inline-flex;
+  color: var(--vt-rating-color, var(--vt-foreground-color));
+}
+
+.vt-rating__row {
+  display: inline-flex;
+  gap: 0.125rem;
+}
+
+.vt-rating__row svg {
+  flex: none;
+  width: var(--vt-rating-size);
+  height: var(--vt-rating-size);
+}
+
+/* Outline row underneath, filled row on top cut to the rating */
+.vt-rating__row--empty svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.vt-rating__row--filled {
+  position: absolute;
+  inset: 0;
+  fill: currentColor;
+  clip-path: inset(0 calc(100% - var(--vt-rating-percent, 0%)) 0 0);
+}
+
+[dir='rtl'] .vt-rating__row--filled {
+  clip-path: inset(0 0 0 calc(100% - var(--vt-rating-percent, 0%)));
+}
+
+.vt-rating__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.vt-rating__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.vt-rating__notice {
+  margin: 0;
+  opacity: 0.7;
+}
+
+/* ---------- Inventory (blocks/product-inventory.liquid) ----------
+   The square is the palette's secondary green; the text uses the darker
+   lighter primary green (Primary light) so it stays readable (4.5:1) on the background. */
+
+.vt-inventory__status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--vt-color-primary-light, var(--vt-foreground-color));
+}
+
+.vt-inventory__dot {
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  /* Centre on the first line when the message wraps */
+  margin-block-start: calc((1lh - 0.4375rem) / 2);
+  background: var(--vt-color-secondary, currentColor);
+}
+
+/* ---------- Variant picker note ("Natural plant dye") ---------- */
+
+.vt-variant-picker__note {
+  margin-inline-start: auto;
+  padding-inline-start: 1rem;
+}
+
 /* ---------- Icon row (Pickup availability; later the icon list) ----------
    A round tinted icon beside a bold line, a note and an optional link. */
 
 .vt-icon-row {
   display: flex;
   align-items: flex-start;
-  gap: 0.875rem;
+  gap: 1.125rem;
 }
 
 .vt-icon-row__icon {
@@ -876,21 +1020,27 @@ label.vt-variant-picker__legend {
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--vt-color-accent, var(--vt-foreground-color)) 25%, transparent);
-  color: var(--vt-foreground-color);
+  /* Corner radius > Icon background */
+  border-radius: var(--vt-icon-radius, 50%);
+  background: var(--vt-color-secondary, var(--vt-foreground-color));
+  color: var(--vt-background-color);
+}
+
+/* Beside a title and text, the circle starts level with the title's capitals */
+.vt-icon-row:has(.vt-icon-row__text, .vt-icon-row__link) .vt-icon-row__icon {
+  margin-top: 0.4375rem;
 }
 
 .vt-icon-row__icon svg {
-  width: 1rem;
-  height: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .vt-icon-row__body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.125rem;
+  gap: 0.25rem;
   min-width: 0;
   padding-top: 0.125rem;
 }
@@ -900,15 +1050,18 @@ label.vt-variant-picker__legend {
   margin: 0;
 }
 
-.vt-icon-row__title {
-  font-weight: 600;
-}
-
+/* Secondary text in the palette's primary green, as in the design */
 .vt-icon-row__text {
-  opacity: 0.85;
+  color: var(--vt-color-primary, var(--vt-foreground-color));
 }
 
-/* Text button that looks like a link; 24px tall for touch */
+/* The theme's underlined text link (.vt-text-link--underline) on a button
+   or link; 24px tall for touch */
+/* Pickup: "Check other stores" on its own line under the ready time */
+.vt-pickup .vt-icon-row__text .vt-icon-row__link {
+  display: flex;
+}
+
 .vt-icon-row__link {
   min-height: 1.5rem;
   margin: 0;
@@ -917,13 +1070,8 @@ label.vt-variant-picker__legend {
   background: none;
   color: inherit;
   font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
   cursor: pointer;
-}
-
-.vt-icon-row__link:hover {
-  text-decoration-thickness: 2px;
 }
 
 .vt-icon-row__link:focus-visible {
@@ -931,20 +1079,186 @@ label.vt-variant-picker__legend {
   outline-offset: 2px;
 }
 
-/* Pickup drawer */
+/* Card style (blocks/icon-row.liquid): a tinted promo panel, e.g. Trade-in */
+.vt-icon-row--card {
+  --vt-icon-row-card-background: var(--vt-color-secondary-light, color-mix(in srgb, var(--vt-color-secondary, var(--vt-foreground-color)) 15%, var(--vt-background-color)));
+  padding: 1.25rem;
+  border-radius: var(--vt-box-radius, 0);
+  background: var(--vt-icon-row-card-background);
+  transition: background-color 0.3s ease;
+}
+
+/* A linked card: the background deepens a little (and the arrow nudges, below);
+   the title stays without an underline, the whole card is the target */
+.vt-icon-row--card.vt-icon-row--linked:is(:hover, :has(.vt-icon-row__cover:focus-visible)) {
+  background-color: color-mix(in srgb, var(--vt-foreground-color) 5%, var(--vt-icon-row-card-background));
+}
+
+/* Whole row as one link: the title link stretches over the row */
+.vt-icon-row--linked {
+  position: relative;
+}
+
+/* Only the title makes room for the arrow (0.75rem, plus the row's gap); the
+   text below runs the full width */
+.vt-icon-row--linked .vt-icon-row__body {
+  flex: 1;
+}
+
+.vt-icon-row--linked .vt-icon-row__title {
+  padding-inline-end: 1.875rem;
+}
+
+.vt-icon-row__cover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vt-icon-row__cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.vt-icon-row__cover:focus-visible {
+  outline: none;
+}
+
+.vt-icon-row__cover:focus-visible::after {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: -2px;
+}
+
+/* ↗: the shared arrow-down-right icon, flipped */
+.vt-icon-row__arrow {
+  display: flex;
+  flex: none;
+  margin-inline-start: -1.875rem;
+  padding-top: 0.25rem;
+  transition: translate 0.2s ease;
+}
+
+.vt-icon-row__arrow svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  scale: 1 -1;
+}
+
+[dir='rtl'] .vt-icon-row__arrow svg {
+  scale: -1 -1;
+}
+
+.vt-icon-row--linked:hover .vt-icon-row__arrow {
+  translate: 2px -2px;
+}
+
+/* Icon list (blocks/icon-list.liquid): rows divided by lines. Each row draws
+   its top line 1px above itself, so the first one is clipped by the box and
+   empty rows (no .vt-icon-row) draw nothing. */
+.vt-icon-list {
+  --vt-icon-list-line: color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.vt-icon-list--bordered {
+  border: 1px solid var(--vt-icon-list-line);
+  border-radius: var(--vt-box-radius, 0);
+}
+
+.vt-icon-list:not(:has(.vt-icon-row)) {
+  display: none;
+}
+
+.vt-icon-list .vt-icon-row {
+  margin-top: -1px;
+  padding-block: 1.375rem;
+  border-top: 1px solid var(--vt-icon-list-line);
+}
+
+.vt-icon-list--bordered .vt-icon-row {
+  padding-inline: 1.125rem;
+}
+
+/* Pickup in store drawer: the item, a note, the store list and a footer note.
+   Light green panels use the palette's Secondary light. */
+.vt-pickup__drawer {
+  --vt-pickup-tint: var(--vt-color-secondary-light, color-mix(in srgb, var(--vt-color-secondary, var(--vt-foreground-color)) 15%, var(--vt-background-color)));
+  --vt-pickup-line: color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
+}
+
 .vt-pickup__body {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding-top: 1.25rem;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
 }
 
-.vt-pickup__product p {
+.vt-pickup__body p {
   margin: 0;
 }
 
-.vt-pickup__product-title {
+.vt-pickup__product {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem;
+  background: var(--vt-pickup-tint);
+}
+
+.vt-pickup__product-image {
+  flex: none;
+  width: 4.5rem;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.vt-pickup__product-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.vt-pickup__product-title,
+.vt-pickup__name {
   font-weight: 600;
+}
+
+/* "Change", "Call store", "Get directions": the theme's underlined text link
+   (.vt-link + .vt-text-link--underline), so they take the Link hover effect */
+.vt-pickup__change {
+  flex: none;
+  min-height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vt-pickup__note {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  background: color-mix(in srgb, var(--vt-foreground-color) 6%, transparent);
+}
+
+.vt-pickup__note-icon,
+.vt-pickup__action-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.vt-pickup__note-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .vt-pickup__list {
@@ -956,51 +1270,411 @@ label.vt-variant-picker__legend {
 .vt-pickup__location {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding-block: 1.25rem;
-  border-top: 1px solid color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
+  gap: 0.25rem;
+  padding-block: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--vt-pickup-line);
 }
 
-.vt-pickup__name,
-.vt-pickup__status {
+.vt-pickup__location:first-child {
+  padding-top: 0.25rem;
+}
+
+.vt-pickup__location-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vt-pickup__name {
   margin: 0;
 }
 
-.vt-pickup__status {
+.vt-pickup__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--vt-foreground-color) 8%, transparent);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.vt-pickup__badge--in-stock {
+  background: var(--vt-color-secondary, var(--vt-foreground-color));
+  color: var(--vt-foreground-color);
+}
+
+.vt-pickup__badge-icon svg {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.vt-pickup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.vt-pickup__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.vt-pickup__action-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.vt-pickup__action:focus-visible,
+.vt-pickup__change:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+/* No stock at this store: softer, but still readable (4.5:1) */
+.vt-pickup__location.is-unavailable {
+  color: color-mix(in srgb, var(--vt-foreground-color) 68%, var(--vt-background-color));
+}
+
+/* Inside the drawer footer (drawer.css keeps footer items on one line) */
+.vt-drawer__footer > .vt-pickup__footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--vt-pickup-tint);
+  white-space: normal;
+}
+
+.vt-pickup__footer p {
+  margin: 0;
+}
+
+.vt-pickup__footer-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--vt-icon-radius, 50%);
+  background: var(--vt-color-secondary, var(--vt-foreground-color));
+  color: var(--vt-background-color);
+}
+
+.vt-pickup__footer-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ---------- Trade-in (blocks/trade-in.liquid) ----------
+   The card is an Icon row in the Card style; its title is a button that
+   opens the drawer, stretched over the card like a linked row. */
+.vt-icon-row__cover:is(button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Product page drawers are wider than the filters drawer, as designed.
+   Doubled class: drawer.css loads after this file and sets the default. */
+.vt-drawer.vt-pickup__drawer,
+.vt-drawer.vt-trade-in__drawer {
+  --vt-drawer-width: 36rem;
+}
+
+.vt-trade-in__drawer {
+  --vt-trade-in-tint: var(--vt-color-secondary-light, color-mix(in srgb, var(--vt-color-secondary, var(--vt-foreground-color)) 15%, var(--vt-background-color)));
+  --vt-trade-in-muted: color-mix(in srgb, var(--vt-foreground-color) 6%, var(--vt-background-color));
+}
+
+.vt-trade-in__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.vt-trade-in__body p,
+.vt-trade-in__body ol,
+.vt-trade-in__body ul {
+  margin: 0;
+}
+
+.vt-trade-in__offer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem 1rem 1.125rem;
+  background: var(--vt-color-accent, var(--vt-trade-in-tint));
+}
+
+.vt-trade-in__heading {
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--vt-color-primary, var(--vt-foreground-color));
+}
+
+.vt-trade-in__step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0;
+  list-style: none;
+}
+
+.vt-trade-in__step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6875rem 1rem;
+  background: var(--vt-trade-in-muted);
+  color: var(--vt-color-primary, var(--vt-foreground-color));
+}
+
+.vt-trade-in__step-number {
+  flex: none;
+  font-weight: 700;
+  color: var(--vt-foreground-color);
+}
+
+.vt-trade-in__step-icon,
+.vt-trade-in__perk-icon {
+  display: flex;
+  flex: none;
+}
+
+.vt-trade-in__step-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.vt-trade-in__accepted {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--vt-trade-in-tint);
+  color: var(--vt-color-primary, var(--vt-foreground-color));
+}
+
+.vt-trade-in__accepted-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--vt-icon-radius, 50%);
+  background: var(--vt-color-secondary, var(--vt-foreground-color));
+  color: var(--vt-background-color);
+}
+
+.vt-trade-in__accepted-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Perks: icons in a row on phones, three tinted tiles in a wider drawer */
+.vt-trade-in__perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--vt-color-primary, var(--vt-foreground-color));
+}
+
+.vt-trade-in__perk {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The extra width lets wide icons (a truck) look as large as square ones, which
+   the height still holds at 1.5rem. */
+.vt-trade-in__perk-icon svg {
+  width: 1.75rem;
+  height: 1.5rem;
+  overflow: visible;
+}
+
+/* One line weight for every outlined icon, whatever its viewBox */
+.vt-trade-in__perk-icon svg [stroke="currentColor"] {
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+@media screen and (min-width: 750px) {
+  .vt-trade-in__perks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .vt-trade-in__perk {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 1rem 0.75rem;
+    background: var(--vt-trade-in-muted);
+    text-align: center;
+  }
+}
+
+/* Footer: the full-width button above a centred note */
+.vt-drawer__footer.vt-trade-in__footer {
+  gap: 1rem;
+}
+
+.vt-drawer__footer > .vt-trade-in__button {
+  flex: 1 1 100%;
+}
+
+.vt-drawer__footer > .vt-trade-in__note {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Corner radius > Boxes, for the boxes inside the product page drawers */
+.vt-pickup__product,
+.vt-pickup__note,
+.vt-pickup__footer,
+.vt-trade-in__offer,
+.vt-trade-in__step,
+.vt-trade-in__accepted,
+.vt-trade-in__perk {
+  border-radius: var(--vt-box-radius, 0);
+}
+
+/* Corner radius > Media, scaled down for the small product image */
+.vt-pickup__product-image {
+  border-radius: min(var(--vt-media-radius, 0px), 0.5rem);
+}
+
+/* ---------- Your impact (blocks/impact.liquid, blocks/_impact-stat.liquid) ----------
+   Outlined boxes; three or more become a Swiper carousel (assets/slider.js)
+   showing two boxes and the edge of the next. */
+.vt-impact {
+  --vt-impact-gap: 0.625rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vt-impact__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
 }
 
-/* Status dot: filled when available, an outline when not (not color alone) */
-.vt-pickup__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 1px solid currentColor;
-  border-radius: 50%;
+.vt-impact__heading {
+  margin: 0;
 }
 
-.vt-pickup__dot--available {
-  background: currentColor;
+.vt-impact__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  color: inherit;
+  text-decoration: none;
 }
 
-.vt-pickup__address {
+.vt-impact__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.vt-impact__link:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+.vt-impact__link-icon {
+  display: flex;
+}
+
+.vt-impact__link-icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.vt-impact__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--vt-impact-gap);
+}
+
+.vt-impact__carousel {
+  overflow: hidden;
+  width: 100%;
+  /* No layout effect on a block box; slider.js reads it as the resolved px gap */
+  column-gap: var(--vt-impact-gap);
+}
+
+.vt-impact__carousel .swiper-wrapper {
+  display: flex;
+}
+
+/* Before Swiper starts: the same widths, so nothing jumps */
+.vt-impact__carousel:not(.swiper-initialized) .swiper-wrapper {
+  gap: var(--vt-impact-gap);
+}
+
+.vt-impact__carousel:not(.swiper-initialized) .vt-impact__stat {
+  flex: none;
+  width: calc((100% - var(--vt-impact-gap) * 1.2) / 2.2);
+}
+
+.vt-impact__stat {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 0.25rem;
-  font-style: normal;
-  opacity: 0.85;
+  box-sizing: border-box;
+  /* Boxes in a row share the tallest one's height */
+  height: auto;
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--vt-foreground-color);
+  border-radius: var(--vt-box-radius, 0);
+  text-align: center;
 }
 
-.vt-pickup__address p {
+.vt-impact__value,
+.vt-impact__label {
   margin: 0;
+}
+
+.vt-impact__label {
+  color: var(--vt-color-primary, var(--vt-foreground-color));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .vt-product__media,
   .vt-product__details,
   .vt-product-gallery__zoom-icon,
+  .vt-icon-row__arrow,
+  .vt-icon-row--card,
   .vt-product-gallery__thumb img,
   .vt-variant-picker__button,
   .vt-variant-picker__swatch {

@@ -1,0 +1,120 @@
+{% doc %}
+  Your impact: a heading, an optional "See our impact" link and the product's
+  impact figures as outlined boxes (Impact stat blocks).
+
+  With three or more figures they become a swipe carousel that shows two
+  boxes and the edge of the next one, on every screen size. It uses the
+  theme's shared Swiper carousel (assets/slider.js): touch swipe, mouse drag
+  on desktop, keyboard and screen reader labels. It never plays on its own.
+  One or two figures sit side by side without a carousel.
+
+  Hidden when no figure has a value (for example a product whose metafields
+  are empty). The figures are child theme blocks (content_for 'blocks');
+  callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'impact', id: 'impact' %}
+{% enddoc %}
+
+{%- liquid
+  assign bs = block.settings
+  assign vt_heading_id = 'vt-impact-heading-' | append: block.id
+-%}
+
+{%- capture vt_stats -%}{% content_for 'blocks' %}{%- endcapture -%}
+{%- assign vt_count = vt_stats | split: 'class="vt-impact__stat"' | size | minus: 1 -%}
+
+{%- if vt_count > 0 or request.design_mode -%}
+  <div class="vt-impact" {{ block.shopify_attributes }}>
+    {%- if bs.heading != blank or bs.link != blank -%}
+      <div class="vt-impact__header">
+        {%- if bs.heading != blank -%}
+          <h2 class="vt-impact__heading vt-heading-h5" id="{{ vt_heading_id }}">{{ bs.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if bs.link != blank and bs.link_label != blank -%}
+          <a class="vt-impact__link vt-paragraph-medium" href="{{ bs.link }}">
+            <span class="vt-impact__link-icon" aria-hidden="true">{% render 'icons', icon: 'impact' %}</span>
+            {{- bs.link_label | escape -}}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if vt_count > 2 -%}
+      <div
+        class="swiper vt-impact__carousel"
+        data-swiper
+        data-swiper-auto
+        data-swiper-block-select
+        data-slide-children="true"
+        data-slides-desktop="2.2"
+        data-slides-tablet="2.2"
+        data-slides-mobile="2.2"
+        {% if bs.heading != blank %}
+          aria-labelledby="{{ vt_heading_id }}"
+        {% endif %}
+      >
+        <div class="swiper-wrapper">{{ vt_stats }}</div>
+      </div>
+    {%- else -%}
+      <div class="vt-impact__grid">{{ vt_stats }}</div>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Impact",
+  "tag": null,
+  "blocks": [{ "type": "_impact-stat" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your impact"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "See our impact"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Impact",
+      "blocks": {
+        "water": {
+          "type": "_impact-stat",
+          "settings": {
+            "value": "2,060L",
+            "label": "Water saved vs conventional cotton"
+          }
+        },
+        "carbon": {
+          "type": "_impact-stat",
+          "settings": {
+            "value": "-40%",
+            "label": "Lower carbon footprint"
+          }
+        },
+        "cost": {
+          "type": "_impact-stat",
+          "settings": {
+            "source": "cost_per_wear",
+            "wears": "150",
+            "label": ""
+          }
+        }
+      },
+      "block_order": ["water", "carbon", "cost"]
+    }
+  ]
+}
+{% endschema %}

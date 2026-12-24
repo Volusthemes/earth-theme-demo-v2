@@ -1,0 +1,24 @@
+{% doc %}
+  Keeps hyphenated words ("pre-loved") on one line: adds an invisible word
+  joiner after each hyphen of the text. Tags are left as they are, so links in
+  an inline_richtext setting keep working.
+
+  @param {string} text - inline_richtext value
+
+  @example
+  {% render 'keep-hyphenated', text: block.settings.text %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_parts = text | split: '<'
+  for part in vt_parts
+    if forloop.first
+      echo part | replace: '-', '-&#8288;'
+    else
+      assign vt_tag = part | split: '>' | first | append: '>'
+      echo '<'
+      echo vt_tag
+      echo part | remove_first: vt_tag | replace: '-', '-&#8288;'
+    endif
+  endfor
+-%}

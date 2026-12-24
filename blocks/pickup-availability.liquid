@@ -1,17 +1,21 @@
 {% doc %}
   Pickup availability: whether the selected variant can be picked up in store,
-  at the closest location, with a drawer listing every pickup location
-  (address, phone, ready time).
+  at the closest location, and a "Pickup in store" drawer listing every pickup
+  location (ready time, address, Call store, Get directions).
 
-  Shows only when the merchant offers local pickup (Settings > Shipping and
-  delivery > Local pickup). The whole block is a [data-vt-product-region], so
-  assets/product.js refreshes it with the rest of the section on a variant
-  change; no extra request. The drawer reuses the modal and drawer shells
-  (assets/modal.js, assets/modal.css, assets/drawer.css), loaded on first open
-  by assets/pickup-availability.js.
+  Data: variant.store_availabilities (only locations with pickup enabled). It
+  says whether a location has the variant and its pickup time; Shopify gives no
+  stock count, opening hours or distance. Shows only when the merchant offers
+  local pickup (Settings > Shipping and delivery > Local pickup).
 
-  Renders nothing outside a product context (closest.product is empty).
-  Self-contained: callers leave the body empty.
+  The whole block is a [data-vt-product-region]: assets/product.js refreshes it
+  through the Section Rendering API together with the price and buy buttons on
+  a variant change, so it needs no request of its own. The drawer reuses the
+  modal and drawer shells (assets/modal.js, modal.css, drawer.css), loaded on
+  first open by assets/drawer-open.js.
+
+  Renders nothing outside a product context (closest.product is empty) and for
+  gift cards. Self-contained: callers leave the body empty.
 
   @example
   {% content_for 'block', type: 'pickup-availability', id: 'pickup' %}
@@ -23,6 +27,7 @@
   assign vt_locations = vt_variant.store_availabilities | where: 'pick_up_enabled', true
   assign vt_drawer_id = 'vt-pickup-drawer-' | append: block.id
   assign vt_title_id = 'vt-pickup-title-' | append: block.id
+  assign bs = block.settings
 -%}
 
 <div class="vt-pickup" data-vt-product-region="pickup-{{ block.id }}" {{ block.shopify_attributes }}>
@@ -33,40 +38,47 @@
       assign vt_location_name = vt_closest.location.name
     -%}
     <script src="{{ 'pickup-availability.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'drawer-open.js' | asset_url }}" type="module"></script>
 
     <div class="vt-icon-row">
-      <span class="vt-icon-row__icon" aria-hidden="true">{% render 'icons', icon: 'location' %}</span>
+      <span class="vt-icon-row__icon" aria-hidden="true">{% render 'icons', icon: 'stores' %}</span>
       <div class="vt-icon-row__body">
         {%- if vt_closest.available -%}
-          <p class="vt-icon-row__title vt-paragraph-medium">
+          <p class="vt-icon-row__title vt-heading-h6">
             {{- 'products.pickup.available_at' | t: location: vt_location_name -}}
           </p>
-          <p class="vt-icon-row__text vt-paragraph-small">{{ vt_closest.pick_up_time | escape }}</p>
         {%- else -%}
-          <p class="vt-icon-row__title vt-paragraph-medium">
+          <p class="vt-icon-row__title vt-heading-h6">
             {{- 'products.pickup.unavailable_at' | t: location: vt_location_name -}}
           </p>
         {%- endif -%}
 
-        <button
-          type="button"
-          class="vt-icon-row__link vt-paragraph-small"
-          aria-haspopup="dialog"
-          aria-controls="{{ vt_drawer_id }}"
-          data-vt-pickup-open
-          data-styles="{{ 'modal.css' | asset_url }} {{ 'drawer.css' | asset_url }}"
-        >
-          {%- if vt_locations.size > 1 -%}
-            {{- 'products.pickup.check_other_stores' | t -}}
-          {%- else -%}
-            {{- 'products.pickup.view_store_info' | t -}}
+        <p class="vt-icon-row__text vt-paragraph-small">
+          {%- if vt_closest.available and vt_closest.pick_up_time != blank -%}
+            {{ vt_closest.pick_up_time | escape }}{{ ' ' }}
           {%- endif -%}
-        </button>
+          <button
+            type="button"
+            class="vt-icon-row__link vt-link vt-text-link--underline"
+            aria-haspopup="dialog"
+            aria-controls="{{ vt_drawer_id }}"
+            data-vt-drawer-open
+            data-styles="{{ 'modal.css' | asset_url }} {{ 'drawer.css' | asset_url }}"
+          >
+            <span class="vt-link-label">
+              {%- if vt_locations.size > 1 -%}
+                {{- 'products.pickup.check_other_stores' | t -}}
+              {%- else -%}
+                {{- 'products.pickup.view_store_info' | t -}}
+              {%- endif -%}
+            </span>
+          </button>
+        </p>
       </div>
     </div>
 
     <dialog
-      class="vt-modal vt-drawer vt-drawer--end{% if settings.drawer_style == 'floating' %} vt-modal--floating{% endif %}"
+      class="vt-modal vt-drawer vt-drawer--end vt-pickup__drawer{% if settings.drawer_style == 'floating' %} vt-modal--floating{% endif %}"
       id="{{ vt_drawer_id }}"
       aria-labelledby="{{ vt_title_id }}"
     >
@@ -76,40 +88,124 @@
           {% render 'drawer-header', title: vt_drawer_title, title_id: vt_title_id %}
 
           <div class="vt-drawer__body vt-pickup__body">
+            {%- comment -%} The item being checked {%- endcomment -%}
             <div class="vt-pickup__product">
-              <p class="vt-paragraph-medium vt-pickup__product-title">{{ vt_product.title | escape }}</p>
+              {%- assign vt_image = vt_variant.featured_image | default: vt_product.featured_image -%}
+              {%- if vt_image -%}
+                {{
+                  vt_image
+                  | image_url: width: 160
+                  | image_tag: class: 'vt-pickup__product-image', widths: '80, 160', sizes: '80px', loading: 'lazy', alt: ''
+                }}
+              {%- endif -%}
+              <div class="vt-pickup__product-info">
+                <p class="vt-pickup__product-title vt-paragraph-large">{{ vt_product.title | escape }}</p>
+                {%- unless vt_product.has_only_default_variant -%}
+                  <p class="vt-paragraph-medium">{{ vt_variant.title | escape }}</p>
+                {%- endunless -%}
+                <p class="vt-paragraph-medium">{{ vt_variant.price | money }}</p>
+              </div>
               {%- unless vt_product.has_only_default_variant -%}
-                <p class="vt-paragraph-small">{{ vt_variant.title | escape }}</p>
+                <button type="button" class="vt-pickup__change vt-paragraph-medium vt-link vt-text-link--underline" data-vt-pickup-change>
+                  <span class="vt-link-label">{{- 'products.pickup.change' | t -}}</span>
+                  <span class="vt-visually-hidden">{{ 'products.pickup.change_label' | t }}</span>
+                </button>
               {%- endunless -%}
             </div>
 
+            {%- if bs.note != blank -%}
+              <p class="vt-pickup__note vt-paragraph-medium">
+                <span class="vt-pickup__note-icon" aria-hidden="true">{% render 'icons', icon: 'alert' %}</span>
+                <span>{{ bs.note | escape }}</span>
+              </p>
+            {%- endif -%}
+
             <ul class="vt-pickup__list" role="list">
               {%- for availability in vt_locations -%}
-                <li class="vt-pickup__location">
-                  <h3 class="vt-pickup__name vt-heading-h6">{{ availability.location.name | escape }}</h3>
-                  <p class="vt-pickup__status vt-paragraph-small">
+                {%- liquid
+                  assign vt_location = availability.location
+                  assign vt_address = vt_location.address
+
+                  # One line: street, city, region and postcode
+                  assign vt_line = vt_address.address1
+                  if vt_address.address2 != blank
+                    assign vt_line = vt_line | append: ', ' | append: vt_address.address2
+                  endif
+                  if vt_address.city != blank
+                    assign vt_line = vt_line | append: ', ' | append: vt_address.city
+                  endif
+                  assign vt_region = vt_address.province_code | append: ' ' | append: vt_address.zip | strip
+                  if vt_region != blank
+                    assign vt_line = vt_line | append: ', ' | append: vt_region
+                  endif
+
+                  if vt_location.latitude and vt_location.longitude
+                    assign vt_destination = vt_location.latitude | append: ',' | append: vt_location.longitude
+                  else
+                    assign vt_destination = vt_line | append: ', ' | append: vt_address.country | url_encode
+                  endif
+                -%}
+                <li class="vt-pickup__location{% unless availability.available %} is-unavailable{% endunless %}">
+                  <div class="vt-pickup__location-head">
+                    <h3 class="vt-pickup__name vt-paragraph-large">{{ vt_location.name | escape }}</h3>
                     {%- if availability.available -%}
-                      <span class="vt-pickup__dot vt-pickup__dot--available" aria-hidden="true"></span>
-                      {{ 'products.pickup.available' | t }}
-                      <span aria-hidden="true">·</span>
+                      <span class="vt-pickup__badge vt-pickup__badge--in-stock vt-paragraph-small">
+                        <span class="vt-pickup__badge-icon" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
+                        {{- 'products.pickup.in_stock' | t -}}
+                      </span>
+                    {%- else -%}
+                      <span class="vt-pickup__badge vt-paragraph-small">
+                        <span class="vt-pickup__badge-icon" aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
+                        {{- 'products.pickup.unavailable' | t -}}
+                      </span>
+                    {%- endif -%}
+                  </div>
+
+                  <p class="vt-pickup__time vt-paragraph-medium">
+                    {%- if availability.available -%}
                       {{ availability.pick_up_time | escape }}
                     {%- else -%}
-                      <span class="vt-pickup__dot" aria-hidden="true"></span>
-                      {{ 'products.pickup.unavailable' | t }}
+                      {{ 'products.pickup.unavailable_note' | t }}
                     {%- endif -%}
                   </p>
-                  <address class="vt-pickup__address vt-paragraph-small">
-                    {{- availability.location.address | format_address -}}
-                    {%- if availability.location.address.phone != blank -%}
-                      <a class="vt-link" href="tel:{{ availability.location.address.phone | remove: ' ' | escape }}">
-                        {{- availability.location.address.phone | escape -}}
+                  {%- if vt_line != blank -%}
+                    <p class="vt-pickup__address vt-paragraph-medium">{{ vt_line | escape }}</p>
+                  {%- endif -%}
+
+                  <div class="vt-pickup__actions vt-paragraph-medium">
+                    {%- if vt_address.phone != blank -%}
+                      <a class="vt-pickup__action vt-link vt-text-link--underline" href="tel:{{ vt_address.phone | remove: ' ' | escape }}">
+                        <span class="vt-pickup__action-icon" aria-hidden="true">{% render 'icons', icon: 'phone' %}</span>
+                        <span class="vt-pickup__action-label vt-link-label">{{ 'products.pickup.call_store' | t }}</span>
+                        <span class="vt-visually-hidden">{{ vt_location.name | escape }}</span>
                       </a>
                     {%- endif -%}
-                  </address>
+                    <a
+                      class="vt-pickup__action vt-link vt-text-link--underline"
+                      href="https://www.google.com/maps/dir/?api=1&destination={{ vt_destination }}"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <span class="vt-pickup__action-icon" aria-hidden="true">{% render 'icons', icon: 'location' %}</span>
+                      <span class="vt-pickup__action-label vt-link-label">{{ 'products.pickup.get_directions' | t }}</span>
+                      <span class="vt-visually-hidden">
+                        {{- vt_location.name | escape }} {{ 'accessibility.new_window' | t -}}
+                      </span>
+                    </a>
+                  </div>
                 </li>
               {%- endfor -%}
             </ul>
           </div>
+
+          {%- if bs.footer_text != blank -%}
+            <div class="vt-drawer__footer">
+              <div class="vt-pickup__footer">
+                <span class="vt-pickup__footer-icon" aria-hidden="true">{% render 'icons', icon: 'handshake' %}</span>
+                <p class="vt-paragraph-medium">{{ bs.footer_text | escape }}</p>
+              </div>
+            </div>
+          {%- endif -%}
         </div>
       </div>
     </dialog>
@@ -123,7 +219,25 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "Shows when local pickup is set up in Settings > Shipping and delivery. Each location's pickup time comes from that setting."
+      "content": "Shows when local pickup is set up in Settings > Shipping and delivery. Each location's pickup time, address and phone come from there."
+    },
+    {
+      "type": "header",
+      "content": "Pickup drawer"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Note",
+      "default": "Free pickup. Choose your store at checkout.",
+      "info": "Shown above the store list. Leave empty to hide."
+    },
+    {
+      "type": "text",
+      "id": "footer_text",
+      "label": "Footer text",
+      "default": "We'll email you when your order is ready to collect. Bring your order confirmation.",
+      "info": "Shown at the bottom of the drawer. Leave empty to hide."
     }
   ],
   "presets": [

@@ -1,0 +1,104 @@
+{% doc %}
+  Product rating: stars, the average and the number of reviews, from the
+  standard review metafields that review apps fill in
+  (product.metafields.reviews.rating and reviews.rating_count). The reviews
+  themselves come from the app's own block.
+
+  The stars are two rows of the same outline: the filled row is cut to the
+  exact share of the rating (4.8 of 5 fills 96%). They are decorative; screen
+  readers hear "Rated 4.8 out of 5" and the review count.
+
+  Nothing shows without a rating (no made-up numbers); in the theme editor a
+  short notice takes its place. Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'product-rating', id: 'rating' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_product = closest.product
+  assign vt_rating = vt_product.metafields.reviews.rating.value
+  assign vt_count = vt_product.metafields.reviews.rating_count.value | default: 0
+  assign bs = block.settings
+-%}
+
+{%- if vt_rating != blank -%}
+  {%- liquid
+    assign vt_max = vt_rating.scale_max | default: 5 | times: 1.0
+    assign vt_value = vt_rating.rating | times: 1.0
+    assign vt_percent = vt_value | divided_by: vt_max | times: 100 | at_most: 100 | at_least: 0
+    assign vt_value_text = vt_value | round: 1
+    assign vt_max_text = vt_max | round
+    assign vt_stars = vt_max | ceil | at_most: 10
+
+    if bs.star_color != blank
+      assign vt_style = '--vt-rating-color: ' | append: bs.star_color | append: ';'
+    endif
+
+    assign vt_anchor = bs.reviews_anchor | strip | remove: '#'
+  -%}
+  {%- capture vt_star -%}
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 2.6l2.82 5.92 6.48.82-4.76 4.5 1.2 6.44L12 17.14l-5.74 3.14 1.2-6.44-4.76-4.5 6.48-.82z"/>
+    </svg>
+  {%- endcapture -%}
+
+  <div class="vt-rating vt-paragraph-medium" style="{{ vt_style }}" {{ block.shopify_attributes }}>
+    <span class="vt-rating__stars" style="--vt-rating-percent: {{ vt_percent }}%;" aria-hidden="true">
+      <span class="vt-rating__row vt-rating__row--empty">
+        {%- for i in (1..vt_stars) -%}{{ vt_star }}{%- endfor -%}
+      </span>
+      <span class="vt-rating__row vt-rating__row--filled">
+        {%- for i in (1..vt_stars) -%}{{ vt_star }}{%- endfor -%}
+      </span>
+    </span>
+
+    {%- capture vt_text -%}
+      <span class="vt-visually-hidden">
+        {{- 'products.rating.rated' | t: rating: vt_value_text, max: vt_max_text -}}
+      </span>
+      <span aria-hidden="true">{{ vt_value_text }}</span>
+      {% if vt_count > 0 %}({{ 'products.rating.count' | t: count: vt_count }}){% endif %}
+    {%- endcapture -%}
+
+    {%- if vt_anchor != blank -%}
+      <a class="vt-rating__link" href="#{{ vt_anchor | escape }}">{{ vt_text }}</a>
+    {%- else -%}
+      <span class="vt-rating__text">{{ vt_text }}</span>
+    {%- endif -%}
+  </div>
+{%- elsif request.design_mode -%}
+  <p class="vt-paragraph-small vt-rating__notice" {{ block.shopify_attributes }}>
+    {{- 'products.rating.editor_notice' | t -}}
+  </p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product rating",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the rating that a product reviews app saves to the product. Hidden on products without a rating."
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star color",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "text",
+      "id": "reviews_anchor",
+      "label": "Link to reviews",
+      "info": "ID of the reviews block on the page, for example judgeme_product_reviews. Leave empty for plain text."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product rating"
+    }
+  ]
+}
+{% endschema %}

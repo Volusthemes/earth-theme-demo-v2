@@ -52,7 +52,7 @@
           "type": "paragraph",
           "settings": {
             "text": "{{ closest.product.description }}",
-            "paragraph_size": "vt-paragraph-large",
+            "paragraph_size": "vt-paragraph-medium",
             "paragraph_alignment": "text-inherit",
             "animation_type": "none"
           }
@@ -75,18 +75,75 @@
             "show_gift_card_recipient": true
           }
         },
-        "pickup": {
-          "type": "pickup-availability",
+        "rating": {
+          "type": "product-rating",
           "settings": {}
+        },
+        "inventory": {
+          "type": "product-inventory",
+          "settings": {}
+        },
+        "icon_list": {
+          "type": "icon-list",
+          "settings": {
+            "show_border": true
+          },
+          "blocks": {
+            "delivery": {
+              "type": "icon-row",
+              "settings": {
+                "icon": "shipping-delivery",
+                "title": "Estimated delivery: 3–7 business days",
+                "text": "Carbon-neutral shipping on every order.",
+                "link": "",
+                "link_label": "",
+                "style": "plain"
+              }
+            },
+            "returns": {
+              "type": "icon-row",
+              "settings": {
+                "icon": "30-day-returns",
+                "title": "Free 30-day returns & exchanges",
+                "text": "A prepaid return label is included in your parcel.",
+                "link": "",
+                "link_label": "",
+                "style": "plain"
+              }
+            },
+            "packaging": {
+              "type": "icon-row",
+              "settings": {
+                "icon": "zero-plastic",
+                "title": "Zero-plastic packaging",
+                "text": "Recycled paper and water-activated sealing tape.",
+                "link": "",
+                "link_label": "",
+                "style": "plain"
+              }
+            },
+            "pickup": {
+              "type": "pickup-availability",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "delivery",
+            "returns",
+            "packaging",
+            "pickup"
+          ]
         }
       },
       "block_order": [
         "title",
+        "rating",
         "price",
         "description",
         "variant_picker",
+        "inventory",
         "buy_buttons",
-        "pickup"
+        "icon_list"
       ],
       "settings": {}
     }

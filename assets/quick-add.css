@@ -120,7 +120,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border: 0.125rem solid currentColor;
-  border-radius: 50%;
+  border-radius: var(--vt-swatch-radius, 50%);
   /* Separate properties: a color name that isn't a CSS color (e.g. "oatmeal")
      only drops the color, and the image still shows. In one background
      shorthand, the whole declaration would be dropped. */
@@ -163,15 +163,7 @@
   cursor: not-allowed;
 }
 
-/* No hover effect on a sold out / unavailable button */
-.vt-quick-add__submit.vt-button--hover-standard:disabled::before {
-  transform: scaleX(0);
-}
-
-.vt-quick-add__submit:disabled:hover {
-  color: var(--vt-button-primary-text);
-  border-color: var(--vt-button-primary-border);
-}
+/* Disabled: no hover effect, from the shared button styles (assets/theme.css) */
 
 .vt-quick-add__status {
   margin: 0;

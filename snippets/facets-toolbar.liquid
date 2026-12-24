@@ -350,19 +350,13 @@
 
   /* Underlined at rest, like the design. The underline sits on the text
      (.vt-underline-link in theme.css), so the 44px tap area doesn't push it
-     down; hovering anywhere on the link draws it back. */
+     down; hovering anywhere on the link redraws it. */
   .vt-facets__clear {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
     color: inherit;
     text-decoration: none;
-  }
-
-  @media (hover: hover) {
-    .vt-facets__clear:hover .vt-underline-link {
-      background-size: 0 1px;
-    }
   }
 
   .vt-link-hover--underline .vt-facets__clear {

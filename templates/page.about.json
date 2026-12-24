@@ -817,11 +817,11 @@
                                         "hover_highlight": "none",
                                         "hover_gradient": "linear-gradient(225deg, rgba(34, 78, 9, 1) 35%, rgba(56, 110, 26, 1) 100%)",
                                         "hover_text": "{{ settings.color_palette.background }}",
-                                        "hover_border": "{{ settings.color_palette.cactus_green }}",
+                                        "hover_border": "{{ settings.color_palette.primary_light }}",
                                         "open_highlight": "gradient_text",
                                         "open_gradient": "linear-gradient(225deg, rgba(34, 78, 9, 1) 35%, rgba(56, 110, 26, 1) 100%)",
                                         "open_text": "{{ settings.color_palette.background }}",
-                                        "open_border": "{{ settings.color_palette.cactus_green }}",
+                                        "open_border": "{{ settings.color_palette.primary_light }}",
                                         "icon_gap_mobile": 14
                                     },
                                     "blocks": {
