@@ -508,8 +508,23 @@
 		"blog": "Blog",		
 		"cart": "Cart",
 		"badge": "Badge",	
-      	"categories": {
-			"basic": "Basic"
+		"categories": {
+			"banners": "Banners",
+			"basic": "Basic",
+			"collection": "Collection",
+			"collections": "Collections",
+			"content": "Content",
+			"custom": "Custom",
+			"footer": "Footer",
+			"forms": "Forms",
+			"header": "Header",
+			"help_and_contact": "Help and contact",
+			"layout": "Layout",
+			"navigation": "Navigation",
+			"product": "Product",
+			"products": "Products",
+			"storytelling": "Storytelling",
+			"text_and_images": "Text and images"
 		},
 		"collection": "Collection",
 		"collections": "Collections",
@@ -1478,9 +1493,6 @@
 		},
 		"products_list": {
 			"name": "Products list",
-			"categories": {
-				"product": "Products"
-			},
 			"settings": {
 				"source_info": { "content": "On the collection page, products and pagination come from the section. The settings below are used when the block isn't given products by its section." },
 				"collection": {

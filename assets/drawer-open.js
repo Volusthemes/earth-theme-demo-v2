@@ -16,6 +16,9 @@
 
 import { loadStylesheet, setupModal } from '@theme/modal';
 
+const loadStyles = (button) =>
+  Promise.all((button.dataset.styles || '').split(' ').filter(Boolean).map(loadStylesheet));
+
 document.addEventListener('click', async (event) => {
   const target = event.target instanceof Element ? event.target : null;
   const button = target?.closest('[data-vt-drawer-open]');
@@ -24,10 +27,26 @@ document.addEventListener('click', async (event) => {
   const dialog = document.getElementById(button.getAttribute('aria-controls') || '');
   if (!(dialog instanceof HTMLDialogElement)) return;
 
-  const styles = (button.dataset.styles || '').split(' ').filter(Boolean);
-  await Promise.all(styles.map(loadStylesheet));
+  await loadStyles(button);
 
   // A keyboard click has no pointer position (0, 0): don't place the round close there
   const pointer = event.detail > 0 ? { x: event.clientX, y: event.clientY } : undefined;
   setupModal(dialog).open({ pointer });
 });
+
+// Theme editor: selecting a block that shows inside a drawer opens the drawer,
+// leaving it closes it. The opener button knows the stylesheets to load.
+if (window.Shopify?.designMode) {
+  const drawerOf = (event) => event.target.closest?.('dialog.vt-drawer');
+
+  document.addEventListener('shopify:block:select', async (event) => {
+    const dialog = drawerOf(event);
+    const button = dialog?.id && document.querySelector(`[data-vt-drawer-open][aria-controls="${CSS.escape(dialog.id)}"]`);
+    if (!button) return;
+    await loadStyles(button);
+    if (dialog.isConnected) setupModal(dialog).open();
+    event.target.scrollIntoView({ block: 'nearest' });
+  });
+
+  document.addEventListener('shopify:block:deselect', (event) => drawerOf(event)?.close());
+}

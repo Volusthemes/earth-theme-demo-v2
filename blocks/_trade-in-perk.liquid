@@ -1,0 +1,55 @@
+{% doc %}
+  One perk (free shipping label, fast credit…) in the Trade-in drawer
+  (blocks/trade-in.liquid). Hidden without
+  text. Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: '_trade-in-perk', id: 'trade-in-perk' %}
+{% enddoc %}
+
+{%- assign bs = block.settings -%}
+
+{%- if bs.text != blank -%}
+  <li class="vt-trade-in__perk vt-paragraph-medium" {{ block.shopify_attributes }}>
+    {%- if bs.icon != 'none' -%}
+      <span class="vt-trade-in__perk-icon" aria-hidden="true">{% render 'icons', icon: bs.icon %}</span>
+    {%- endif -%}
+    <span>{{ bs.text | escape }}</span>
+  </li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Trade-in perk",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Describe this perk"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "transit", "label": "Delivery" },
+        { "value": "clock", "label": "Clock" },
+        { "value": "discount", "label": "Price tag" },
+        { "value": "wallet", "label": "Wallet" },
+        { "value": "package", "label": "Parcel" },
+        { "value": "check", "label": "Check" }
+      ],
+      "default": "check"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trade-in perk",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

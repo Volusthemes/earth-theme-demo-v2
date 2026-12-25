@@ -128,41 +128,44 @@
     assign first_attrs = item_attrs | append: ' open'
     assign items = items | replace_first: 'data-vt-accordion-item-pending', first_attrs
   endif
-  assign items = items | replace: 'data-vt-accordion-item-pending', item_attrs
+  assign items = items | replace: 'data-vt-accordion-item-pending', item_attrs | strip
 -%}
 
-<vt-accordion
-  class="{{ root_class }}"
-  data-effect="{{ block.settings.expand_effect }}"
-  {% if block.settings.open_one_at_a_time %}
-    data-exclusive
-  {% endif %}
-  style="
-    --vt-accordion-gap: {{ block.settings.gap }}px;
-    --vt-accordion-border-width: {{ block.settings.border_thickness }}px;
-    --vt-accordion-border-color: {{ border_color }};
-    --vt-accordion-radius: {{ block.settings.border_radius }}px;
-    --vt-accordion-pad-x: {% render 'fluid-clamp', min_px: block.settings.padding_x_mobile, max_px: block.settings.padding_x_desktop %};
-    --vt-accordion-pad-y: {% render 'fluid-clamp', min_px: block.settings.padding_y_mobile, max_px: block.settings.padding_y_desktop %};
-    --vt-accordion-content-gap: {% render 'fluid-clamp', min_px: block.settings.content_gap_mobile, max_px: block.settings.content_gap_desktop %};
-    --vt-accordion-icon-gap: {% render 'fluid-clamp', min_px: block.settings.icon_gap_mobile, max_px: block.settings.icon_gap_desktop %};
-    --vt-accordion-indicator-size: {% render 'fluid-clamp', min_px: block.settings.indicator_size_mobile, max_px: block.settings.indicator_size_desktop %};
-    {%- if block.settings.item_background != blank %}
-    --vt-accordion-item-bg: {{ block.settings.item_background }};
-    {%- endif %}
-    {{- state_vars }}
-    {%- if is_animated %}
-    --vt-duration: {{ block.settings.animation_duration }}s;
-    --vt-delay: {{ block.settings.animation_delay }}s;
-    --vt-easing: {{ vt_easing }};
-    --vt-blur: {{ block.settings.animation_blur_intensity }}px;
-    {%- endif %}
-  "
-  {{ block.shopify_attributes }}
->
-  {{ items }}
-</vt-accordion>
-<script src="{{ 'accordion.js' | asset_url }}" type="module"></script>
+{%- comment -%} Every item left out (no content): leave the accordion out too {%- endcomment -%}
+{%- if items != blank or request.design_mode -%}
+  <vt-accordion
+    class="{{ root_class }}"
+    data-effect="{{ block.settings.expand_effect }}"
+    {% if block.settings.open_one_at_a_time %}
+      data-exclusive
+    {% endif %}
+    style="
+      --vt-accordion-gap: {{ block.settings.gap }}px;
+      --vt-accordion-border-width: {{ block.settings.border_thickness }}px;
+      --vt-accordion-border-color: {{ border_color }};
+      --vt-accordion-radius: {{ block.settings.border_radius }}px;
+      --vt-accordion-pad-x: {% render 'fluid-clamp', min_px: block.settings.padding_x_mobile, max_px: block.settings.padding_x_desktop %};
+      --vt-accordion-pad-y: {% render 'fluid-clamp', min_px: block.settings.padding_y_mobile, max_px: block.settings.padding_y_desktop %};
+      --vt-accordion-content-gap: {% render 'fluid-clamp', min_px: block.settings.content_gap_mobile, max_px: block.settings.content_gap_desktop %};
+      --vt-accordion-icon-gap: {% render 'fluid-clamp', min_px: block.settings.icon_gap_mobile, max_px: block.settings.icon_gap_desktop %};
+      --vt-accordion-indicator-size: {% render 'fluid-clamp', min_px: block.settings.indicator_size_mobile, max_px: block.settings.indicator_size_desktop %};
+      {%- if block.settings.item_background != blank %}
+      --vt-accordion-item-bg: {{ block.settings.item_background }};
+      {%- endif %}
+      {{- state_vars }}
+      {%- if is_animated %}
+      --vt-duration: {{ block.settings.animation_duration }}s;
+      --vt-delay: {{ block.settings.animation_delay }}s;
+      --vt-easing: {{ vt_easing }};
+      --vt-blur: {{ block.settings.animation_blur_intensity }}px;
+      {%- endif %}
+    "
+    {{ block.shopify_attributes }}
+  >
+    {{ items }}
+  </vt-accordion>
+  <script src="{{ 'accordion.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {% stylesheet %}
   .vt-accordion {
@@ -197,7 +200,8 @@
     border-block: var(--vt-accordion-border);
   }
 
-  .vt-accordion--border-bottom > .vt-accordion__item {
+  .vt-accordion--border-bottom > .vt-accordion__item,
+  .vt-accordion--border-between > .vt-accordion__item:not(:last-child) {
     border-block-end: var(--vt-accordion-border);
   }
 
@@ -248,7 +252,9 @@
 
   .vt-accordion__summary:focus-visible {
     outline: 2px solid currentColor;
-    outline-offset: -4px;
+    /* Inside the header, or just outside it when there is no side padding, so the
+       ring doesn't cross the text */
+    outline-offset: clamp(-4px, calc(2px - var(--vt-accordion-pad-x)), 2px);
   }
 
   .vt-accordion__icon {
@@ -273,8 +279,9 @@
   .vt-accordion__indicator {
     grid-area: indicator;
     position: relative;
-    /* Line weight grows with the size, like the stroke of the SVG icons */
-    --vt-accordion-indicator-stroke: max(1.5px, calc(var(--vt-accordion-indicator-size, 1.25rem) * 0.075));
+    /* Line weight grows with the size, like the stroke of the SVG icons. The product
+       page sets a thicker line (product.css) */
+    --vt-accordion-indicator-stroke: max(var(--vt-accordion-line, 1.5px), calc(var(--vt-accordion-indicator-size, 1.25rem) * 0.075));
     width: var(--vt-accordion-indicator-size, 1.25rem);
     height: var(--vt-accordion-indicator-size, 1.25rem);
     flex-shrink: 0;
@@ -789,6 +796,10 @@
           "label": "Bottom only"
         },
         {
+          "value": "between",
+          "label": "Between items"
+        },
+        {
           "value": "all",
           "label": "All sides"
         }
@@ -1110,7 +1121,7 @@
   "presets": [
     {
       "name": "Accordion",
-      "category": "t:general.categories.basic",
+      "category": "t:general.categories.content",
       "blocks": [
         {
           "type": "_accordion-item",
@@ -1149,7 +1160,7 @@
     },
     {
       "name": "Accordion boxed",
-      "category": "t:general.categories.basic",
+      "category": "t:general.categories.content",
       "settings": {
         "open_one_at_a_time": true,
         "keep_first_open": true,

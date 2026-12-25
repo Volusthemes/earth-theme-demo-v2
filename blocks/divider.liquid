@@ -73,6 +73,9 @@
   --vt-divider-style: {{ block.settings.style }};
   --vt-divider-space-start: {% render 'fluid-clamp', min_px: block.settings.margin_top_mobile, max_px: block.settings.margin_top_desktop %};
   --vt-divider-space-end: {% render 'fluid-clamp', min_px: block.settings.margin_bottom_mobile, max_px: block.settings.margin_bottom_desktop %};
+  {%- if request.visual_preview_mode and is_vertical == false %}
+  min-width: 20rem;
+  {%- endif %}
   {%- if animate_class != blank %}
   --vt-duration: {{ block.settings.animation_duration }}s;
   --vt-delay: {{ block.settings.animation_delay }}s;
@@ -400,11 +403,11 @@
   "presets": [
     {
       "name": "Divider",
-      "category": "t:general.categories.basic"
+      "category": "t:general.categories.layout"
     },
     {
       "name": "Divider with text",
-      "category": "t:general.categories.basic",
+      "category": "t:general.categories.layout",
       "settings": {
         "variant": "horizontal_content"
       },

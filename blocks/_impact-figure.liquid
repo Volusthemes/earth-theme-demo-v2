@@ -1,0 +1,86 @@
+{% doc %}
+  One figure in the Our impact drawer (blocks/_impact-drawer.liquid): an icon, a
+  number with its label, and where it comes from. Uses the Icon row card styles.
+  Hidden without a value. Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: '_impact-figure', id: 'impact-figure' %}
+{% enddoc %}
+
+{%- assign bs = block.settings -%}
+
+{%- if bs.value != blank -%}
+  <li class="vt-icon-row vt-icon-row--card" {{ block.shopify_attributes }}>
+    {%- if bs.icon != 'none' -%}
+      <span class="vt-icon-row__icon" aria-hidden="true">{% render 'icons', icon: bs.icon %}</span>
+    {%- endif -%}
+    <div class="vt-icon-row__body">
+      <p class="vt-icon-row__title vt-impact__figure-title">
+        <span class="vt-impact__figure-value vt-heading-h5">{{ bs.value | escape }}</span>
+        {%- if bs.title != blank %}
+          <span class="vt-impact__figure-label vt-paragraph-small">{{ bs.title | escape }}</span>
+        {%- endif -%}
+      </p>
+      {%- if bs.description != blank -%}
+        <p class="vt-icon-row__text vt-paragraph-small">{% render 'keep-hyphenated', text: bs.description %}</p>
+      {%- endif -%}
+    </div>
+  </li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Impact figure",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "value",
+      "label": "Value",
+      "default": "100",
+      "info": "Use a figure you can back up. Leave empty to hide this block."
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Label",
+      "default": "Name this figure"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "Explain where this number comes from."
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "tree-planted", "label": "Sprout" },
+        { "value": "tree", "label": "Tree" },
+        { "value": "leaf", "label": "Leaf" },
+        { "value": "eco", "label": "Leaf outline" },
+        { "value": "cotton-plant", "label": "Plant" },
+        { "value": "organic-cotton", "label": "Cotton" },
+        { "value": "ecology", "label": "Recycling" },
+        { "value": "recycled-materials", "label": "Recycled materials" },
+        { "value": "take-back", "label": "Take back" },
+        { "value": "zero-plastic", "label": "Plastic-free parcel" },
+        { "value": "zero-emissions", "label": "Zero emissions" },
+        { "value": "drop", "label": "Water" },
+        { "value": "impact", "label": "Impact" },
+        { "value": "quality", "label": "Quality" }
+      ],
+      "default": "leaf"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Impact figure",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

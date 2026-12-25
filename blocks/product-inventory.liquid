@@ -45,6 +45,10 @@
       <span class="vt-inventory__dot" aria-hidden="true"></span>
       {{- vt_message -}}
     </p>
+  {%- elsif vt_product == blank and request.design_mode -%}
+    <p class="vt-paragraph-small m-0 opacity-70">
+      {{- 'products.product.editor_needs_product' | t -}}
+    </p>
   {%- endif -%}
 </div>
 
@@ -75,7 +79,8 @@
   ],
   "presets": [
     {
-      "name": "Inventory status"
+      "name": "Inventory status",
+      "category": "t:general.categories.product"
     }
   ]
 }

@@ -272,6 +272,7 @@
   },
   "products": {
     "product": {
+      "editor_needs_product": "This block needs a product. Add it to a product page.",
       "quick_view": "Quick view",
       "add_to_cart": "Add to cart",
       "sold_out": "Sold out",
@@ -427,6 +428,9 @@
     }
   },
   "general": {
+    "accordion": {
+      "editor_empty_item": "This item is hidden on your store until it has content."
+    },
     "localization": {
       "editor_notice": "Country and language selectors show when the store sells in more than one country or language."
     },

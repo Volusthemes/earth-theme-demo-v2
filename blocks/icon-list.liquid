@@ -17,6 +17,37 @@
   {% content_for 'blocks' %}
 </div>
 
+{% stylesheet %}
+  /* Icon list (blocks/icon-list.liquid): rows divided by lines. Each row draws
+     its top line 1px above itself, so the first one is clipped by the box and
+     empty rows (no .vt-icon-row) draw nothing. */
+  .vt-icon-list {
+    --vt-icon-list-line: color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+
+  .vt-icon-list--bordered {
+    border: 1px solid var(--vt-icon-list-line);
+    border-radius: var(--vt-box-radius, 0);
+  }
+
+  .vt-icon-list:not(:has(.vt-icon-row)) {
+    display: none;
+  }
+
+  .vt-icon-list .vt-icon-row {
+    margin-top: -1px;
+    padding-block: 1.375rem;
+    border-top: 1px solid var(--vt-icon-list-line);
+  }
+
+  .vt-icon-list--bordered .vt-icon-row {
+    padding-inline: 1.125rem;
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "Icon list",
@@ -36,6 +67,7 @@
   "presets": [
     {
       "name": "Icon list",
+      "category": "t:general.categories.content",
       "blocks": {
         "delivery": {
           "type": "icon-row",

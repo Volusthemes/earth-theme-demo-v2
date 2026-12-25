@@ -85,6 +85,9 @@
     --vt-comparison-surface: color-mix(in srgb, white 30%, var(--vt-background-color));
     --vt-comparison-highlight-surface: color-mix(in srgb, var(--vt-comparison-highlight) 20%, var(--vt-background-color));
     container-type: inline-size;
+    /* A size container has no width of its own: without this the table shrinks to
+       nothing in a parent that fits its content (a Stack, the editor's preview) */
+    contain-intrinsic-inline-size: var(--vt-comparison-width);
     width: 100%;
     max-width: var(--vt-comparison-width);
     margin-inline: auto;
@@ -421,7 +424,7 @@
   "presets": [
     {
       "name": "Comparison table",
-      "category": "t:general.categories.basic",
+      "category": "t:general.categories.content",
       "blocks": [
         { "type": "_comparison-row" },
         { "type": "_comparison-row" },

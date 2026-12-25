@@ -1066,7 +1066,7 @@
                                 "campaign_1_badge": {
                                     "type": "badge",
                                     "settings": {
-                                        "text": "12,400 trees funded",
+                                        "text": "5,000 trees funded",
                                         "color_style": "light",
                                         "badge_size": "vt-paragraph-small",
                                         "radius": "3.125rem",

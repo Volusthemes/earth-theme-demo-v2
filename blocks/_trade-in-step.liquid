@@ -1,0 +1,58 @@
+{% doc %}
+  One numbered step under "How it works" in the Trade-in drawer
+  (blocks/trade-in.liquid). The number comes from CSS, so it follows the order. Hidden without
+  text. Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: '_trade-in-step', id: 'trade-in-step' %}
+{% enddoc %}
+
+{%- assign bs = block.settings -%}
+
+{%- if bs.text != blank -%}
+  <li class="vt-trade-in__step vt-paragraph-medium" {{ block.shopify_attributes }}>
+    <span class="vt-trade-in__step-number" aria-hidden="true"></span>
+    {%- if bs.icon != 'none' -%}
+      <span class="vt-trade-in__step-icon" aria-hidden="true">{% render 'icons', icon: bs.icon %}</span>
+    {%- endif -%}
+    <span>{{ bs.text }}</span>
+  </li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Trade-in step",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "Describe this step"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "clipboard", "label": "Clipboard" },
+        { "value": "package", "label": "Parcel" },
+        { "value": "wallet", "label": "Wallet" },
+        { "value": "transit", "label": "Delivery" },
+        { "value": "clock", "label": "Clock" },
+        { "value": "discount", "label": "Price tag" },
+        { "value": "take-back", "label": "Take back" },
+        { "value": "check", "label": "Check" }
+      ],
+      "default": "check"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trade-in step",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

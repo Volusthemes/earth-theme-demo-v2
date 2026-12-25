@@ -38,7 +38,7 @@
 {%- if vt_value != blank -%}
   <div class="vt-impact__stat" {{ block.shopify_attributes }}>
     <p
-      class="vt-impact__value vt-heading-h4"
+      class="vt-impact__value vt-heading-h5"
       {% if bs.source == 'cost_per_wear' %}
         data-vt-product-region="impact-{{ block.id }}"
       {% endif %}
@@ -46,7 +46,7 @@
       {{- vt_value -}}
     </p>
     {%- if vt_label != blank -%}
-      <p class="vt-impact__label vt-paragraph-medium">{{ vt_label }}</p>
+      <p class="vt-impact__label vt-paragraph-extra-small">{{ vt_label }}</p>
     {%- endif -%}
   </div>
 {%- endif -%}
@@ -92,7 +92,8 @@
   ],
   "presets": [
     {
-      "name": "Impact stat"
+      "name": "Impact stat",
+      "category": "t:general.categories.product"
     }
   ]
 }

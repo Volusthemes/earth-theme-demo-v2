@@ -612,6 +612,7 @@
         --vt-media-radius: {{ settings.media_radius | default: 0 }}px;
         --vt-box-radius: {{ settings.box_radius | default: 0 }}px;
         --vt-drawer-radius: {{ settings.drawer_radius | default: 0 }}px;
+        --vt-close-radius: {{ settings.close_radius | default: 0 }}px;
         {%- case settings.swatch_shape -%}
           {%- when 'square' %}
         --vt-swatch-radius: 0;
@@ -751,7 +752,7 @@
         --vt-arrow-size-desktop: {{ arrow_size_desktop | divided_by: 16.0 | round: 4 }}rem;
         --vt-arrow-size-mobile: {{ arrow_size_mobile | divided_by: 16.0 | round: 4 }}rem;
         --vt-arrow-size: clamp(var(--vt-arrow-size-mobile), {{ arrow_size_base | round: 4 }}px + {{ arrow_size_vw | round: 4 }}vw, var(--vt-arrow-size-desktop));
-        --vt-arrow-icon-size: {{ settings.arrow_icon_size | default: 15 | divided_by: 16.0 | round: 4 }}rem;
+        --vt-arrow-icon-size: {{ settings.arrow_icon_size | default: 12 | divided_by: 16.0 | round: 4 }}rem;
         --vt-arrow-radius: {{ settings.arrow_corner_radius | default: 50 | divided_by: 16.0 | round: 4 }}rem;
         
 

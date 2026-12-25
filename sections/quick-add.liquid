@@ -11,7 +11,7 @@
 
 {%- if product != blank -%}
   <div class="vt-quick-add__content" data-vt-qa-content>
-    <button type="button" class="vt-modal__close" data-vt-modal-close aria-label="{{ 'products.quick_add.close' | t }}">
+    <button type="button" class="vt-modal__close{% if settings.buttons_hover_effect == 'standard' %} vt-close--hover-standard{% endif %}" data-vt-modal-close aria-label="{{ 'products.quick_add.close' | t }}">
       <span aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
     </button>
 

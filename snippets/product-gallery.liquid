@@ -369,7 +369,7 @@
 
           <button
             type="button"
-            class="vt-lightbox__round vt-lightbox__close"
+            class="vt-lightbox__round vt-lightbox__close{% if settings.buttons_hover_effect == 'standard' %} vt-close--hover-standard{% endif %}"
             data-vt-lightbox-close
             autofocus
             aria-label="{{ 'products.media.close_zoom' | t | escape }}"
@@ -379,19 +379,19 @@
 
           <button
             type="button"
-            class="vt-lightbox__round vt-lightbox__arrow vt-lightbox__arrow--prev vt-lightbox__chrome"
+            class="vt-lightbox__round vt-lightbox__arrow vt-lightbox__arrow--prev vt-lightbox__chrome vt-arrow vt-arrow--primary{% if settings.arrows_hover_effect == 'standard' %} vt-arrow--hover-standard{% endif %}"
             data-vt-lightbox-prev
             aria-label="{{ 'products.media.previous_image' | t | escape }}"
           >
-            {%- render 'icons', icon: 'arrow-left' -%}
+            <span class="vt-arrow__icon vt-arrow__icon--previous" aria-hidden="true">{% render 'icons', icon: 'arrow-previous' %}</span>
           </button>
           <button
             type="button"
-            class="vt-lightbox__round vt-lightbox__arrow vt-lightbox__arrow--next vt-lightbox__chrome"
+            class="vt-lightbox__round vt-lightbox__arrow vt-lightbox__arrow--next vt-lightbox__chrome vt-arrow vt-arrow--primary{% if settings.arrows_hover_effect == 'standard' %} vt-arrow--hover-standard{% endif %}"
             data-vt-lightbox-next
             aria-label="{{ 'products.media.next_image' | t | escape }}"
           >
-            {%- render 'icons', icon: 'arrow-right' -%}
+            <span class="vt-arrow__icon vt-arrow__icon--next" aria-hidden="true">{% render 'icons', icon: 'arrow-next' %}</span>
           </button>
 
           <p class="vt-lightbox__pill vt-lightbox__loading" data-vt-lightbox-loading hidden>

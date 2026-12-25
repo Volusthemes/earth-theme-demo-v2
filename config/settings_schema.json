@@ -1802,7 +1802,7 @@
 				"step": 1,
 				"unit": "px",
 				"label": "Arrow icon",
-				"default": 15
+				"default": 12
 			},
 			{
 				"type": "range",
@@ -2008,7 +2008,17 @@
 						"label": "Icon"
 					}
 				],
-				"default": "text"
+				"default": "icon"
+			},
+			{
+				"type": "range",
+				"id": "close_radius",
+				"label": "Close button corner radius",
+				"min": 0,
+				"max": 22,
+				"step": 1,
+				"unit": "px",
+				"default": 22			
 			},
 			{
 				"type": "range",
@@ -2028,7 +2038,7 @@
 		"settings": [
 			{
 				"type": "paragraph",
-				"content": "Buttons, inputs and drawers have their own corner radius in their settings."
+				"content": "Buttons, inputs, drawers and close buttons have their own corner radius in their settings."
 			},
 			{
 				"type": "range",

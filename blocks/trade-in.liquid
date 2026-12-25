@@ -1,7 +1,10 @@
 {% doc %}
   Trade-in: a tinted card ("Trade in, trade up") that opens a drawer with the
-  details: an intro, a highlighted offer, three "How it works" steps, what's
-  accepted, three perks, and a button to the store's trade-in page.
+  details: an intro, a highlighted offer, the "How it works" steps, what's
+  accepted, perks, and a button to the store's trade-in page.
+
+  Steps and perks are child theme blocks; each kind shows in its own place in
+  the drawer, in the merchant's order.
 
   The card looks like an Icon row in the Card style (shared .vt-icon-row
   styles). The whole card is one button (its title is the button text), with
@@ -21,6 +24,23 @@
   assign bs = block.settings
   assign vt_drawer_id = 'vt-trade-in-drawer-' | append: block.id
   assign vt_title_id = 'vt-trade-in-title-' | append: block.id
+  assign vt_steps = ''
+  assign vt_perks = ''
+-%}
+
+{%- capture vt_children -%}{% content_for 'blocks' %}{%- endcapture -%}
+
+{%- liquid
+  # Children print in the merchant's order; each kind goes in its own list
+  assign vt_items = vt_children | split: '<li '
+  for item in vt_items offset: 1
+    assign vt_item = item | prepend: '<li '
+    if item contains 'class="vt-trade-in__perk '
+      assign vt_perks = vt_perks | append: vt_item
+    else
+      assign vt_steps = vt_steps | append: vt_item
+    endif
+  endfor
 -%}
 
 {%- if bs.title != blank -%}
@@ -76,34 +96,12 @@
               </div>
             {%- endif -%}
 
-            {%- if bs.step_1 != blank or bs.step_2 != blank or bs.step_3 != blank -%}
+            {%- if vt_steps != blank -%}
               <div class="vt-trade-in__steps">
                 {%- if bs.steps_heading != blank -%}
                   <h3 class="vt-trade-in__heading vt-paragraph-medium">{{ bs.steps_heading | escape }}</h3>
                 {%- endif -%}
-                <ol class="vt-trade-in__step-list" role="list">
-                  {%- assign vt_step_number = 0 -%}
-                  {%- for i in (1..3) -%}
-                    {%- liquid
-                      assign vt_step_key = 'step_' | append: i
-                      assign vt_icon_key = 'step_' | append: i | append: '_icon'
-                      assign vt_step = bs[vt_step_key]
-                      assign vt_step_icon = bs[vt_icon_key]
-                    -%}
-                    {%- if vt_step != blank -%}
-                      {%- assign vt_step_number = vt_step_number | plus: 1 -%}
-                      <li class="vt-trade-in__step vt-paragraph-medium">
-                        <span class="vt-trade-in__step-number" aria-hidden="true">
-                          0{{- vt_step_number }}.
-                        </span>
-                        {%- if vt_step_icon != 'none' -%}
-                          <span class="vt-trade-in__step-icon" aria-hidden="true">{% render 'icons', icon: vt_step_icon %}</span>
-                        {%- endif -%}
-                        <span>{{ vt_step }}</span>
-                      </li>
-                    {%- endif -%}
-                  {%- endfor -%}
-                </ol>
+                <ol class="vt-trade-in__step-list" role="list">{{ vt_steps }}</ol>
               </div>
             {%- endif -%}
 
@@ -114,25 +112,8 @@
               </div>
             {%- endif -%}
 
-            {%- if bs.perk_1 != blank or bs.perk_2 != blank or bs.perk_3 != blank -%}
-              <ul class="vt-trade-in__perks" role="list">
-                {%- for i in (1..3) -%}
-                  {%- liquid
-                    assign vt_perk_key = 'perk_' | append: i
-                    assign vt_icon_key = 'perk_' | append: i | append: '_icon'
-                    assign vt_perk = bs[vt_perk_key]
-                    assign vt_perk_icon = bs[vt_icon_key]
-                  -%}
-                  {%- if vt_perk != blank -%}
-                    <li class="vt-trade-in__perk vt-paragraph-medium">
-                      {%- if vt_perk_icon != 'none' -%}
-                        <span class="vt-trade-in__perk-icon" aria-hidden="true">{% render 'icons', icon: vt_perk_icon %}</span>
-                      {%- endif -%}
-                      <span>{{ vt_perk | escape }}</span>
-                    </li>
-                  {%- endif -%}
-                {%- endfor -%}
-              </ul>
+            {%- if vt_perks != blank -%}
+              <ul class="vt-trade-in__perks" role="list">{{ vt_perks }}</ul>
             {%- endif -%}
           </div>
 
@@ -157,10 +138,197 @@
   </div>
 {%- endif -%}
 
+{% stylesheet %}
+  /* The card is an Icon row in the Card style (blocks/icon-row.liquid); its title
+     is a button that opens the drawer, stretched over the card like a linked row. */
+
+  /* Wider than the filters drawer, as designed. Doubled class: drawer.css loads
+     after this and sets the default. */
+  .vt-drawer.vt-trade-in__drawer {
+    --vt-drawer-width: 36rem;
+  }
+
+  .vt-trade-in__drawer {
+    --vt-trade-in-tint: var(--vt-color-secondary-light, color-mix(in srgb, var(--vt-color-secondary, var(--vt-foreground-color)) 15%, var(--vt-background-color)));
+    --vt-trade-in-muted: color-mix(in srgb, var(--vt-foreground-color) 6%, var(--vt-background-color));
+  }
+
+  .vt-trade-in__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .vt-trade-in__body p,
+  .vt-trade-in__body ol,
+  .vt-trade-in__body ul {
+    margin: 0;
+  }
+
+  .vt-trade-in__offer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 1rem 1rem 1.125rem;
+    background: var(--vt-color-accent, var(--vt-trade-in-tint));
+  }
+
+  .vt-trade-in__heading {
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--vt-color-primary, var(--vt-foreground-color));
+  }
+
+  .vt-trade-in__step-list {
+    counter-reset: vt-trade-in-step;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vt-trade-in__step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6875rem 1rem;
+    background: var(--vt-trade-in-muted);
+    color: var(--vt-color-primary, var(--vt-foreground-color));
+  }
+
+  /* "01.", "02."… in the order of the step blocks */
+  .vt-trade-in__step-number::before {
+    counter-increment: vt-trade-in-step;
+    content: counter(vt-trade-in-step, decimal-leading-zero) '.';
+  }
+
+  .vt-trade-in__step-number {
+    flex: none;
+    font-weight: 700;
+    color: var(--vt-foreground-color);
+  }
+
+  .vt-trade-in__step-icon,
+  .vt-trade-in__perk-icon {
+    display: flex;
+    flex: none;
+  }
+
+  .vt-trade-in__step-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .vt-trade-in__accepted {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--vt-trade-in-tint);
+    color: var(--vt-color-primary, var(--vt-foreground-color));
+  }
+
+  .vt-trade-in__accepted-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--vt-icon-radius, 50%);
+    background: var(--vt-color-secondary, var(--vt-foreground-color));
+    color: var(--vt-background-color);
+  }
+
+  .vt-trade-in__accepted-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* Perks: icons in a row on phones, tinted tiles (up to three a row) in a wider drawer */
+  .vt-trade-in__perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 0;
+    list-style: none;
+    color: var(--vt-color-primary, var(--vt-foreground-color));
+  }
+
+  .vt-trade-in__perk {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* The extra width lets wide icons (a truck) look as large as square ones, which
+     the height still holds at 1.5rem. */
+  .vt-trade-in__perk-icon svg {
+    width: 1.75rem;
+    height: 1.5rem;
+    overflow: visible;
+  }
+
+  /* One line weight for every outlined icon, whatever its viewBox */
+  .vt-trade-in__perk-icon svg [stroke="currentColor"] {
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-trade-in__perks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+      gap: 0.625rem;
+    }
+
+    .vt-trade-in__perk {
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.375rem;
+      padding: 1rem 0.75rem;
+      background: var(--vt-trade-in-muted);
+      text-align: center;
+    }
+  }
+
+  /* Footer: the full-width button above a centred note */
+  .vt-drawer__footer.vt-trade-in__footer {
+    gap: 1rem;
+  }
+
+  .vt-drawer__footer > .vt-trade-in__button {
+    flex: 1 1 100%;
+  }
+
+  .vt-drawer__footer > .vt-trade-in__note {
+    flex: 1 1 100%;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Corner radius > Boxes */
+  .vt-trade-in__offer,
+  .vt-trade-in__step,
+  .vt-trade-in__accepted,
+  .vt-trade-in__perk {
+    border-radius: var(--vt-box-radius, 0);
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "Trade-in",
   "tag": null,
+  "blocks": [
+    { "type": "_trade-in-step" },
+    { "type": "_trade-in-perk" }
+  ],
   "settings": [
     {
       "type": "text",
@@ -201,145 +369,14 @@
       "type": "text",
       "id": "steps_heading",
       "label": "Steps heading",
-      "default": "How it works"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "step_1",
-      "label": "Step 1",
-      "default": "Start your trade-in online"
-    },
-    {
-      "type": "select",
-      "id": "step_1_icon",
-      "label": "Step 1 icon",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "clipboard", "label": "Clipboard" },
-        { "value": "package", "label": "Parcel" },
-        { "value": "wallet", "label": "Wallet" },
-        { "value": "transit", "label": "Delivery" },
-        { "value": "clock", "label": "Clock" },
-        { "value": "discount", "label": "Price tag" },
-        { "value": "take-back", "label": "Take back" },
-        { "value": "check", "label": "Check" }
-      ],
-      "default": "clipboard"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "step_2",
-      "label": "Step 2",
-      "default": "Send it free with a prepaid label"
-    },
-    {
-      "type": "select",
-      "id": "step_2_icon",
-      "label": "Step 2 icon",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "clipboard", "label": "Clipboard" },
-        { "value": "package", "label": "Parcel" },
-        { "value": "wallet", "label": "Wallet" },
-        { "value": "transit", "label": "Delivery" },
-        { "value": "clock", "label": "Clock" },
-        { "value": "discount", "label": "Price tag" },
-        { "value": "take-back", "label": "Take back" },
-        { "value": "check", "label": "Check" }
-      ],
-      "default": "package"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "step_3",
-      "label": "Step 3",
-      "default": "Get credit after we check your item"
-    },
-    {
-      "type": "select",
-      "id": "step_3_icon",
-      "label": "Step 3 icon",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "clipboard", "label": "Clipboard" },
-        { "value": "package", "label": "Parcel" },
-        { "value": "wallet", "label": "Wallet" },
-        { "value": "transit", "label": "Delivery" },
-        { "value": "clock", "label": "Clock" },
-        { "value": "discount", "label": "Price tag" },
-        { "value": "take-back", "label": "Take back" },
-        { "value": "check", "label": "Check" }
-      ],
-      "default": "wallet"
+      "default": "How it works",
+      "info": "Shows when the block has a step."
     },
     {
       "type": "inline_richtext",
       "id": "accepted",
       "label": "What we accept",
       "default": "Clothing, shoes, and bags from any brand, clean and without major damage."
-    },
-    {
-      "type": "text",
-      "id": "perk_1",
-      "label": "Perk 1",
-      "default": "Free shipping label"
-    },
-    {
-      "type": "select",
-      "id": "perk_1_icon",
-      "label": "Perk 1 icon",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "transit", "label": "Delivery" },
-        { "value": "clock", "label": "Clock" },
-        { "value": "discount", "label": "Price tag" },
-        { "value": "wallet", "label": "Wallet" },
-        { "value": "package", "label": "Parcel" },
-        { "value": "check", "label": "Check" }
-      ],
-      "default": "transit"
-    },
-    {
-      "type": "text",
-      "id": "perk_2",
-      "label": "Perk 2",
-      "default": "Credit in about 5 days"
-    },
-    {
-      "type": "select",
-      "id": "perk_2_icon",
-      "label": "Perk 2 icon",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "transit", "label": "Delivery" },
-        { "value": "clock", "label": "Clock" },
-        { "value": "discount", "label": "Price tag" },
-        { "value": "wallet", "label": "Wallet" },
-        { "value": "package", "label": "Parcel" },
-        { "value": "check", "label": "Check" }
-      ],
-      "default": "clock"
-    },
-    {
-      "type": "text",
-      "id": "perk_3",
-      "label": "Perk 3",
-      "default": "Any brand accepted"
-    },
-    {
-      "type": "select",
-      "id": "perk_3_icon",
-      "label": "Perk 3 icon",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "transit", "label": "Delivery" },
-        { "value": "clock", "label": "Clock" },
-        { "value": "discount", "label": "Price tag" },
-        { "value": "wallet", "label": "Wallet" },
-        { "value": "package", "label": "Parcel" },
-        { "value": "check", "label": "Check" }
-      ],
-      "default": "discount"
     },
     {
       "type": "header",
@@ -366,7 +403,53 @@
   ],
   "presets": [
     {
-      "name": "Trade-in card"
+      "name": "Trade-in card",
+      "category": "t:general.categories.product",
+      "blocks": {
+        "start": {
+          "type": "_trade-in-step",
+          "settings": {
+            "text": "Start your trade-in online",
+            "icon": "clipboard"
+          }
+        },
+        "send": {
+          "type": "_trade-in-step",
+          "settings": {
+            "text": "Send it free with a prepaid label",
+            "icon": "package"
+          }
+        },
+        "credit": {
+          "type": "_trade-in-step",
+          "settings": {
+            "text": "Get credit after we check your item",
+            "icon": "wallet"
+          }
+        },
+        "label": {
+          "type": "_trade-in-perk",
+          "settings": {
+            "text": "Free shipping label",
+            "icon": "transit"
+          }
+        },
+        "timing": {
+          "type": "_trade-in-perk",
+          "settings": {
+            "text": "Credit in about 5 days",
+            "icon": "clock"
+          }
+        },
+        "brands": {
+          "type": "_trade-in-perk",
+          "settings": {
+            "text": "Any brand accepted",
+            "icon": "discount"
+          }
+        }
+      },
+      "block_order": ["start", "send", "credit", "label", "timing", "brands"]
     }
   ]
 }

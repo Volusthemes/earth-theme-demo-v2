@@ -27,7 +27,7 @@
   </span>
 
   {%- if settings.drawer_close_style == 'icon' -%}
-    <button type="button" class="vt-drawer__close vt-drawer__close--icon" aria-label="{{ vt_close_label | escape }}" data-vt-modal-close>
+    <button type="button" class="vt-drawer__close vt-drawer__close--icon{% if settings.buttons_hover_effect == 'standard' %} vt-close--hover-standard{% endif %}" aria-label="{{ vt_close_label | escape }}" data-vt-modal-close>
       {%- render 'icons', icon: 'close' -%}
     </button>
   {%- else -%}

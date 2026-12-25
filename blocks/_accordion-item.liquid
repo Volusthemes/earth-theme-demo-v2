@@ -8,6 +8,10 @@
   can't read its parent's settings. Header layout, borders, colors and the
   indicator shape all come from the parent's classes and custom properties.
 
+  A row with nothing to open (its child blocks render nothing, for example text
+  connected to a metafield this product doesn't fill in) is left out on the
+  storefront. The theme editor keeps it, with a notice.
+
   Without JavaScript the row still opens and closes natively.
 
   @example
@@ -17,29 +21,46 @@
 {%- liquid
   assign heading_tag = block.settings.heading_tag | default: 'h3'
   assign heading_class = 'vt-accordion__title ' | append: block.settings.heading_size
+
+  assign show_description = false
+  if block.settings.description != blank and block.settings.description_visibility != 'off'
+    assign show_description = true
+  endif
 -%}
 
-<details class="vt-accordion__item" data-vt-accordion-item-pending {{ block.shopify_attributes }}>
-  <summary class="vt-accordion__summary">
-    {%- if block.settings.show_icon -%}
-      <span class="vt-accordion__icon">
-        {%- content_for 'block', type: 'icons', id: 'accordion-item-icon' -%}
-      </span>
-    {%- endif -%}
-    <{{ heading_tag }} class="{{ heading_class }}">
-      {{- block.settings.heading | escape -}}
-    </{{ heading_tag }}>
-    <span class="vt-accordion__indicator" aria-hidden="true"></span>
-    {%- if block.settings.description != blank and block.settings.description_visibility != 'off' -%}
-      <span class="vt-accordion__description {{ block.settings.description_size }}">
-        {{- block.settings.description | escape -}}
-      </span>
-    {%- endif -%}
-  </summary>
-  <div class="vt-accordion__panel">
-    {% content_for 'blocks' %}
-  </div>
-</details>
+{%- capture panel -%}
+  {%- content_for 'blocks' -%}
+{%- endcapture -%}
+{%- assign panel = panel | strip -%}
+
+{%- if panel != blank or show_description or request.design_mode -%}
+  <details class="vt-accordion__item" data-vt-accordion-item-pending {{ block.shopify_attributes }}>
+    <summary class="vt-accordion__summary">
+      {%- if block.settings.show_icon -%}
+        <span class="vt-accordion__icon">
+          {%- content_for 'block', type: 'icons', id: 'accordion-item-icon' -%}
+        </span>
+      {%- endif -%}
+      <{{ heading_tag }} class="{{ heading_class }}">
+        {{- block.settings.heading | escape -}}
+      </{{ heading_tag }}>
+      <span class="vt-accordion__indicator" aria-hidden="true"></span>
+      {%- if show_description -%}
+        <span class="vt-accordion__description {{ block.settings.description_size }}">
+          {{- block.settings.description | escape -}}
+        </span>
+      {%- endif -%}
+    </summary>
+    <div class="vt-accordion__panel">
+      {{ panel }}
+      {%- if panel == blank and request.design_mode -%}
+        <p class="vt-paragraph-small m-0 opacity-70">
+          {{- 'general.accordion.editor_empty_item' | t -}}
+        </p>
+      {%- endif -%}
+    </div>
+  </details>
+{%- endif -%}
 
 {% schema %}
 {
@@ -138,6 +159,7 @@
   "presets": [
     {
       "name": "Accordion item",
+      "category": "t:general.categories.content",
       "blocks": [
         {
           "type": "paragraph"

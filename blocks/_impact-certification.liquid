@@ -1,0 +1,36 @@
+{% doc %}
+  One certification in the Our impact drawer (blocks/_impact-drawer.liquid), as
+  a small tile. Hidden without a name. Self-contained: callers leave the body
+  empty.
+
+  @example
+  {% content_for 'block', type: '_impact-certification', id: 'impact-certification' %}
+{% enddoc %}
+
+{%- if block.settings.title != blank -%}
+  <li class="vt-impact__cert vt-paragraph-small" {{ block.shopify_attributes }}>
+    {{- block.settings.title | escape -}}
+  </li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Certification",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Name",
+      "default": "Certification name",
+      "info": "Add only certifications your store holds, for example GOTS Organic."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Certification",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

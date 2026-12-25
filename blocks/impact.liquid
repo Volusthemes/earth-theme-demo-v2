@@ -1,6 +1,11 @@
 {% doc %}
-  Your impact: a heading, an optional "See our impact" link and the product's
-  impact figures as outlined boxes (Impact stat blocks).
+  Your impact: a heading, a "See our impact" link and the product's impact
+  figures as tinted boxes (Impact stat blocks).
+
+  The link opens the store's own impact in a drawer: the static Impact drawer
+  block (blocks/_impact-drawer.liquid), which holds figures and certifications
+  as child blocks. Without a link label or a drawer title there is no link and
+  no drawer. Loaded on first open by assets/drawer-open.js.
 
   With three or more figures they become a swipe carousel that shows two
   boxes and the edge of the next one, on every screen size. It uses the
@@ -19,6 +24,17 @@
 {%- liquid
   assign bs = block.settings
   assign vt_heading_id = 'vt-impact-heading-' | append: block.id
+  assign vt_drawer_id = 'vt-impact-drawer-' | append: block.id
+-%}
+
+{%- capture vt_drawer -%}
+  {% content_for 'block', type: '_impact-drawer', id: 'drawer', drawer_id: vt_drawer_id %}
+{%- endcapture -%}
+{%- liquid
+  assign vt_has_drawer = false
+  if bs.link_label != blank and vt_drawer contains '<dialog'
+    assign vt_has_drawer = true
+  endif
 -%}
 
 {%- capture vt_stats -%}{% content_for 'blocks' %}{%- endcapture -%}
@@ -26,16 +42,23 @@
 
 {%- if vt_count > 0 or request.design_mode -%}
   <div class="vt-impact" {{ block.shopify_attributes }}>
-    {%- if bs.heading != blank or bs.link != blank -%}
+    {%- if bs.heading != blank or vt_has_drawer -%}
       <div class="vt-impact__header">
         {%- if bs.heading != blank -%}
           <h2 class="vt-impact__heading vt-heading-h5" id="{{ vt_heading_id }}">{{ bs.heading | escape }}</h2>
         {%- endif -%}
-        {%- if bs.link != blank and bs.link_label != blank -%}
-          <a class="vt-impact__link vt-paragraph-medium" href="{{ bs.link }}">
+        {%- if vt_has_drawer -%}
+          <button
+            type="button"
+            class="vt-impact__link vt-link vt-paragraph-extra-small"
+            aria-haspopup="dialog"
+            aria-controls="{{ vt_drawer_id }}"
+            data-vt-drawer-open
+            data-styles="{{ 'modal.css' | asset_url }} {{ 'drawer.css' | asset_url }}"
+          >
             <span class="vt-impact__link-icon" aria-hidden="true">{% render 'icons', icon: 'impact' %}</span>
-            {{- bs.link_label | escape -}}
-          </a>
+            <span class="vt-link-label">{{ bs.link_label | escape }}</span>
+          </button>
         {%- endif -%}
       </div>
     {%- endif -%}
@@ -59,14 +82,251 @@
     {%- else -%}
       <div class="vt-impact__grid">{{ vt_stats }}</div>
     {%- endif -%}
+
+    {%- if vt_has_drawer -%}
+      <script src="{{ 'drawer-open.js' | asset_url }}" type="module"></script>
+
+      {{ vt_drawer }}
+    {%- endif -%}
   </div>
 {%- endif -%}
+
+{% stylesheet %}
+  /* Tinted boxes (blocks/_impact-stat.liquid); three or more become a Swiper carousel (assets/slider.js)
+     showing two boxes and the edge of the next. */
+  .vt-impact {
+    --vt-impact-gap: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .vt-impact__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .vt-impact__heading {
+    margin: 0;
+  }
+
+  /* Opens the drawer; hover follows the Link hover effect theme setting */
+  .vt-impact__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .vt-impact__link:focus-visible {
+    outline: 2px solid var(--vt-foreground-color);
+    outline-offset: 2px;
+  }
+
+  .vt-impact__link-icon {
+    display: flex;
+  }
+
+  .vt-impact__link-icon svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  /* Lighter lines at this small size, so the details stay clear */
+  .vt-impact__link-icon svg [stroke="currentColor"] {
+    stroke-width: 1px;
+  }
+
+  .vt-impact__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--vt-impact-gap);
+  }
+
+  .vt-impact__carousel {
+    overflow: hidden;
+    width: 100%;
+    /* No layout effect on a block box; slider.js reads it as the resolved px gap */
+    column-gap: var(--vt-impact-gap);
+  }
+
+  .vt-impact__carousel .swiper-wrapper {
+    display: flex;
+  }
+
+  /* Before Swiper starts: the same widths, so nothing jumps */
+  .vt-impact__carousel:not(.swiper-initialized) .swiper-wrapper {
+    gap: var(--vt-impact-gap);
+  }
+
+  .vt-impact__carousel:not(.swiper-initialized) .vt-impact__stat {
+    flex: none;
+    width: calc((100% - var(--vt-impact-gap) * 1.2) / 2.2);
+  }
+
+  .vt-impact__stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    box-sizing: border-box;
+    /* Boxes in a row share the tallest one's height */
+    height: auto;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--vt-box-radius, 0);
+    background: color-mix(in srgb, var(--vt-foreground-color) 5%, transparent);
+    text-align: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-impact__stat {
+      padding: 0.75rem 1rem;
+    }
+  }
+
+  .vt-impact__value,
+  .vt-impact__label {
+    margin: 0;
+  }
+
+  .vt-impact__label {
+    color: var(--vt-color-primary, var(--vt-foreground-color));
+  }
+
+  /* Wider than the filters drawer, as designed. Doubled class: drawer.css loads
+     after this and sets the default. */
+  .vt-drawer.vt-impact__drawer {
+    --vt-drawer-width: 36rem;
+  }
+
+  /* Our impact drawer: tinted figures (Icon row cards), certifications, a source
+     note and the button to the full report */
+  .vt-impact__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    color: var(--vt-color-primary, var(--vt-foreground-color));
+  }
+
+  .vt-impact__body :is(p, ul, h3) {
+    margin: 0;
+  }
+
+  .vt-impact__figures {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vt-impact__figures .vt-icon-row__body {
+    gap: 0;
+  }
+
+  /* The figure and its label share a baseline; a long label wraps below */
+  .vt-impact__figure-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    color: var(--vt-foreground-color);
+  }
+
+  .vt-impact__figure-label {
+    font-weight: 700;
+  }
+
+  .vt-impact__certs-heading {
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .vt-impact__cert-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vt-impact__body .vt-impact__certs-heading {
+    margin-bottom: 0.75rem;
+  }
+
+  /* Two tiles a row on phones, four in a wider drawer; fewer tiles fill the row */
+  .vt-impact__cert {
+    display: grid;
+    flex: 1 1 calc(50% - 0.625rem);
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0.625rem;
+    background: color-mix(in srgb, var(--vt-foreground-color) 6%, var(--vt-background-color));
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-impact__cert {
+      flex-basis: calc(25% - 0.625rem);
+      min-height: 3.5rem;
+    }
+  }
+
+  .vt-impact__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  .vt-impact__note-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.3125rem;
+    border-radius: 50%;
+    background: var(--vt-color-secondary, var(--vt-foreground-color));
+    color: var(--vt-background-color);
+  }
+
+  .vt-impact__note-icon svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .vt-drawer__footer > .vt-impact__button {
+    flex: 1 1 100%;
+  }
+
+  /* Corner radius > Boxes */
+  .vt-impact__cert {
+    border-radius: var(--vt-box-radius, 0);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "Impact",
   "tag": null,
-  "blocks": [{ "type": "_impact-stat" }],
+  "blocks": [
+    { "type": "_impact-stat" }
+  ],
   "settings": [
     {
       "type": "text",
@@ -78,39 +338,67 @@
       "type": "text",
       "id": "link_label",
       "label": "Link label",
-      "default": "See our impact"
-    },
-    {
-      "type": "url",
-      "id": "link",
-      "label": "Link"
+      "default": "See our impact",
+      "info": "Opens the Impact drawer block below."
     }
   ],
   "presets": [
     {
       "name": "Impact",
+      "category": "t:general.categories.product",
       "blocks": {
         "water": {
           "type": "_impact-stat",
-          "settings": {
-            "value": "2,060L",
-            "label": "Water saved vs conventional cotton"
-          }
+          "name": "Water saved",
+          "settings": { "value": "2,060L", "label": "Water saved vs conventional cotton" }
         },
         "carbon": {
           "type": "_impact-stat",
-          "settings": {
-            "value": "-40%",
-            "label": "Lower carbon footprint"
-          }
+          "name": "Carbon footprint",
+          "settings": { "value": "-40%", "label": "Lower carbon footprint" }
         },
         "cost": {
           "type": "_impact-stat",
+          "name": "Cost per wear",
           "settings": {
             "source": "cost_per_wear",
             "wears": "150",
             "label": ""
           }
+        },
+        "drawer": {
+          "type": "_impact-drawer",
+          "static": true,
+          "blocks": {
+            "trees": {
+              "type": "_impact-figure",
+              "settings": {
+                "value": "5,000",
+                "title": "Trees planted",
+                "description": "Planted with our reforestation partner.",
+                "icon": "tree-planted"
+              }
+            },
+            "garments": {
+              "type": "_impact-figure",
+              "settings": {
+                "value": "500",
+                "title": "Garments given a second life",
+                "description": "Collected through our Trade-in program.",
+                "icon": "ecology"
+              }
+            },
+            "plastic": {
+              "type": "_impact-figure",
+              "settings": {
+                "value": "0",
+                "title": "Plastic in our packaging",
+                "description": "Every order ships plastic-free.",
+                "icon": "zero-plastic"
+              }
+            }
+          },
+          "block_order": ["trees", "garments", "plastic"]
         }
       },
       "block_order": ["water", "carbon", "cost"]

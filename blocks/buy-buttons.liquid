@@ -276,6 +276,10 @@
       ></p>
     {%- endform -%}
   </div>
+{%- elsif vt_product == blank and request.design_mode -%}
+  <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
+    {{- 'products.product.editor_needs_product' | t -}}
+  </p>
 {%- endif -%}
 
 {% schema %}
@@ -338,7 +342,8 @@
   ],
   "presets": [
     {
-      "name": "Buy buttons"
+      "name": "Buy buttons",
+      "category": "t:general.categories.product"
     }
   ]
 }

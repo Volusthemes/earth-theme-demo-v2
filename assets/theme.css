@@ -903,6 +903,43 @@ body {
 }
 
 /* ============================================================
+  CLOSE BUTTONS (drawers, Quick add, popup, product image lightbox)
+  Same wipe as the buttons, in the Secondary button's hover colors. The class
+  follows Buttons > Hover effect; each button's look lives with its component.
+  ============================================================ */
+
+.vt-close--hover-standard {
+  overflow: hidden;
+  /* Keeps the hover fill (z-index: -1) inside the button */
+  isolation: isolate;
+}
+
+.vt-close--hover-standard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-color: var(--vt-button-secondary-hover-background);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.vt-close--hover-standard:hover::before {
+  transform: scaleX(1);
+}
+
+.vt-close--hover-standard.vt-close--hover-standard:hover {
+  color: var(--vt-button-secondary-hover-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-close--hover-standard::before {
+    transition: none;
+  }
+}
+
+/* ============================================================
   TABS SCROLLER  
   ============================================================ */
 
@@ -1184,6 +1221,13 @@ body {
 }
 .vt-paragraph__text {
   min-width: 0;
+}
+/* Lists, tables and headings take the rich text styles; the text size stays the
+   one picked in the block */
+.vt-paragraph__text.vt-rte {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
 }
 .vt-paragraph__text > :first-child {
   margin-top: 0;
@@ -2079,5 +2123,169 @@ textarea.vt-input {
 @media screen and (min-width: 750px) {
   .template-policy .shopify-policy__title {
     text-align: center;
+  }
+}
+
+/* ============================================================
+  ICON ROW (blocks/icon-row.liquid)
+  A round tinted icon beside a bold line, a note and an optional link. Shared by
+  Icon list, Pickup availability, Trade-in card and the Impact drawer.
+  ============================================================ */
+
+.vt-icon-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.125rem;
+}
+
+.vt-icon-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  /* Corner radius > Icon background */
+  border-radius: var(--vt-icon-radius, 50%);
+  background: var(--vt-color-secondary, var(--vt-foreground-color));
+  color: var(--vt-background-color);
+}
+
+/* Beside a title and text, the circle starts level with the title's capitals */
+.vt-icon-row:has(.vt-icon-row__text, .vt-icon-row__link) .vt-icon-row__icon {
+  margin-top: 0.4375rem;
+}
+
+.vt-icon-row__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.vt-icon-row__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-top: 0.125rem;
+}
+
+.vt-icon-row__title,
+.vt-icon-row__text {
+  margin: 0;
+}
+
+/* Secondary text in the palette's primary green, as in the design */
+.vt-icon-row__text {
+  color: var(--vt-color-primary, var(--vt-foreground-color));
+}
+
+/* The theme's underlined text link (.vt-text-link--underline) on a button
+   or link; 24px tall for touch */
+.vt-icon-row__link {
+  min-height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.vt-icon-row__link:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+/* Card style (blocks/icon-row.liquid): a tinted promo panel, e.g. Trade-in */
+.vt-icon-row--card {
+  --vt-icon-row-card-background: var(--vt-color-secondary-light, color-mix(in srgb, var(--vt-color-secondary, var(--vt-foreground-color)) 15%, var(--vt-background-color)));
+  padding: 1.25rem;
+  border-radius: var(--vt-box-radius, 0);
+  background: var(--vt-icon-row-card-background);
+  transition: background-color 0.3s ease;
+}
+
+/* A linked card: the background deepens a little (and the arrow nudges, below);
+   the title stays without an underline, the whole card is the target */
+.vt-icon-row--card.vt-icon-row--linked:is(:hover, :has(.vt-icon-row__cover:focus-visible)) {
+  background-color: color-mix(in srgb, var(--vt-foreground-color) 5%, var(--vt-icon-row-card-background));
+}
+
+/* Whole row as one link: the title link stretches over the row */
+.vt-icon-row--linked {
+  position: relative;
+}
+
+/* Only the title makes room for the arrow (0.75rem, plus the row's gap); the
+   text below runs the full width */
+.vt-icon-row--linked .vt-icon-row__body {
+  flex: 1;
+}
+
+.vt-icon-row--linked .vt-icon-row__title {
+  padding-inline-end: 1.875rem;
+}
+
+.vt-icon-row__cover {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The Trade-in card's title is a button (it opens a drawer) */
+.vt-icon-row__cover:is(button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.vt-icon-row__cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.vt-icon-row__cover:focus-visible {
+  outline: none;
+}
+
+.vt-icon-row__cover:focus-visible::after {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: -2px;
+}
+
+/* ↗: the shared arrow-down-right icon, flipped */
+.vt-icon-row__arrow {
+  display: flex;
+  flex: none;
+  margin-inline-start: -1.875rem;
+  padding-top: 0.25rem;
+  transition: translate 0.2s ease;
+}
+
+.vt-icon-row__arrow svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  scale: 1 -1;
+}
+
+[dir='rtl'] .vt-icon-row__arrow svg {
+  scale: -1 -1;
+}
+
+.vt-icon-row--linked:hover .vt-icon-row__arrow {
+  translate: 2px -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-icon-row__arrow,
+  .vt-icon-row--card {
+    transition: none;
   }
 }

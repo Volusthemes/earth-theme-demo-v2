@@ -144,15 +144,12 @@
   height: 2.75rem;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  /* Drawers > Close button corner radius */
+  border-radius: var(--vt-close-radius, 0);
   background: var(--vt-color-accent);
   color: var(--vt-foreground-color);
   cursor: pointer;
-  transition: background-color 0.2s ease-out;
-}
-
-.vt-modal__close:hover {
-  background: color-mix(in srgb, var(--vt-color-accent) 85%, var(--vt-foreground-color));
+  transition: color 0.25s ease;
 }
 
 .vt-modal__close:focus-visible {

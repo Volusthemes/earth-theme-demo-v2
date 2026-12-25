@@ -425,6 +425,7 @@
   "presets": [
     {
       "name": "Product information",
+      "category": "t:general.categories.products",
       "blocks": {
         "title": {
           "type": "heading",
@@ -478,9 +479,120 @@
             }
           },
           "block_order": ["delivery", "returns", "packaging", "pickup"]
+        },
+        "accordion": {
+          "type": "accordion",
+          "settings": {
+            "open_one_at_a_time": false,
+            "keep_first_open": true,
+            "expand_effect": "slide",
+            "indicator": "plus_minus",
+            "indicator_size_desktop": 18,
+            "indicator_size_mobile": 18,
+            "gap": 0,
+            "padding_x_desktop": 0,
+            "padding_x_mobile": 0,
+            "padding_y_desktop": 18,
+            "padding_y_mobile": 16,
+            "border_style": "between",
+            "border_opacity": 15,
+            "animation_type": "none"
+          },
+          "blocks": {
+            "description": {
+              "type": "_accordion-item",
+              "settings": {
+                "heading": "Description",
+                "heading_size": "vt-heading-h6",
+                "heading_tag": "h2"
+              },
+              "blocks": {
+                "text": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "{{ closest.product.description }}",
+                    "paragraph_size": "vt-paragraph-medium",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "text"
+              ]
+            },
+            "materials": {
+              "type": "_accordion-item",
+              "settings": {
+                "heading": "Materials & care",
+                "heading_size": "vt-heading-h6",
+                "heading_tag": "h2"
+              },
+              "blocks": {
+                "text": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "",
+                    "paragraph_size": "vt-paragraph-medium",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "text"
+              ]
+            },
+            "traceability": {
+              "type": "_accordion-item",
+              "settings": {
+                "heading": "Traceability & provenance",
+                "heading_size": "vt-heading-h6",
+                "heading_tag": "h2"
+              },
+              "blocks": {
+                "text": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "",
+                    "paragraph_size": "vt-paragraph-medium",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "text"
+              ]
+            },
+            "shipping": {
+              "type": "_accordion-item",
+              "settings": {
+                "heading": "Shipping & free returns",
+                "heading_size": "vt-heading-h6",
+                "heading_tag": "h2"
+              },
+              "blocks": {
+                "text": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Orders are packed in recycled paper and delivered in 3–7 business days.</p><p>Not quite right? Send it back within 30 days with the prepaid label in your parcel.</p>",
+                    "paragraph_size": "vt-paragraph-medium",
+                    "animation_type": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "text"
+              ]
+            }
+          },
+          "block_order": [
+            "description",
+            "materials",
+            "traceability",
+            "shipping"
+          ]
         }
       },
-      "block_order": ["title", "rating", "price", "variant_picker", "inventory", "buy_buttons", "icon_list"]
+      "block_order": ["title", "rating", "price", "variant_picker", "inventory", "buy_buttons", "icon_list", "accordion"]
     }
   ]
 }

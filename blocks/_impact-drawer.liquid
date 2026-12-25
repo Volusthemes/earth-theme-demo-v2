@@ -1,0 +1,143 @@
+{% doc %}
+  The drawer behind "See our impact" (blocks/impact.liquid): a title, an intro,
+  the store's figures and certifications, a source note and a button to the
+  full report page. Whatever is empty is left out; without a title there is no
+  drawer (and no link to it).
+
+  Figures and certifications are child theme blocks: figures show first, then
+  certifications, each kind in the merchant's order. Static block, rendered by
+  the Impact block; callers leave the body empty.
+
+  @param {string} drawer_id - ID of the dialog, for the link's aria-controls
+
+  @example
+  {% content_for 'block', type: '_impact-drawer', id: 'drawer', drawer_id: 'impact-drawer' %}
+{% enddoc %}
+
+{%- capture vt_children -%}{% content_for 'blocks' %}{%- endcapture -%}
+
+{%- liquid
+  assign bs = block.settings
+  assign vt_title_id = drawer_id | append: '-title'
+  assign vt_figures = ''
+  assign vt_certs = ''
+
+  # Children print in the merchant's order; each kind goes in its own list
+  assign vt_items = vt_children | split: '<li '
+  for item in vt_items offset: 1
+    assign vt_item = item | prepend: '<li '
+    if item contains 'class="vt-impact__cert '
+      assign vt_certs = vt_certs | append: vt_item
+    else
+      assign vt_figures = vt_figures | append: vt_item
+    endif
+  endfor
+-%}
+
+{%- if bs.title != blank -%}
+  <dialog
+    class="vt-modal vt-drawer vt-drawer--end vt-impact__drawer{% if settings.drawer_style == 'floating' %} vt-modal--floating{% endif %}"
+    id="{{ drawer_id }}"
+    aria-labelledby="{{ vt_title_id }}"
+    {{ block.shopify_attributes }}
+  >
+    <div class="vt-modal__sheet">
+      <div class="vt-modal__panel vt-drawer__panel">
+        {%- assign vt_drawer_title = bs.title | escape -%}
+        {% render 'drawer-header', title: vt_drawer_title, title_id: vt_title_id %}
+
+        {%- comment -%} Focusable so keyboard users can scroll it: it holds no controls {%- endcomment -%}
+        <div class="vt-drawer__body vt-impact__body" tabindex="0" role="region" aria-labelledby="{{ vt_title_id }}">
+          {%- if bs.intro != blank -%}
+            <p class="vt-impact__intro vt-paragraph-medium">{{ bs.intro }}</p>
+          {%- endif -%}
+
+          {%- if vt_figures != blank -%}
+            <ul class="vt-impact__figures" role="list">{{ vt_figures }}</ul>
+          {%- endif -%}
+
+          {%- if vt_certs != blank -%}
+            <div class="vt-impact__certs">
+              {%- if bs.certs_heading != blank -%}
+                <h3 class="vt-impact__certs-heading vt-paragraph-medium">{{ bs.certs_heading | escape }}</h3>
+              {%- endif -%}
+              <ul class="vt-impact__cert-list" role="list">{{ vt_certs }}</ul>
+            </div>
+          {%- endif -%}
+
+          {%- if bs.note != blank -%}
+            <div class="vt-impact__note">
+              <span class="vt-impact__note-icon" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
+              <p class="vt-paragraph-small">{{ bs.note }}</p>
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if bs.button_label != blank and bs.button_link != blank -%}
+          <div class="vt-drawer__footer">
+            <a
+              class="vt-button vt-button--primary{% if settings.buttons_hover_effect == 'standard' %} vt-button--hover-standard{% endif %} vt-impact__button"
+              href="{{ bs.button_link }}"
+            >
+              {{- bs.button_label | escape -}}
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </dialog>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Impact drawer",
+  "tag": null,
+  "blocks": [
+    { "type": "_impact-figure" },
+    { "type": "_impact-certification" }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Our impact"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "Here's what your purchases have made possible so far."
+    },
+    {
+      "type": "text",
+      "id": "certs_heading",
+      "label": "Certifications heading",
+      "default": "Certified by",
+      "info": "Shows when the drawer has a certification."
+    },
+    {
+      "type": "header",
+      "content": "Footer"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "note",
+      "label": "Source note",
+      "info": "When the figures were last updated and where they come from."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "See the full impact report"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "info": "Your impact page. The button shows once a link is set."
+    }
+  ]
+}
+{% endschema %}

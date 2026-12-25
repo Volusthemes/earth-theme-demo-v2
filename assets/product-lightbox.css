@@ -14,6 +14,7 @@
   --vt-lightbox-bottom: 7rem;
   --vt-lightbox-edge: 1rem;
   --vt-lightbox-round: 2.75rem;
+  --vt-lightbox-round-scale: calc(2.75 / 2.75);
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -112,28 +113,41 @@
   margin: 0;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
-  border-radius: 50%;
+  /* Theme settings > Drawers > Close button corner radius, scaled from its
+     2.75rem button to this one, so the maximum (22px) still makes a circle */
+  border-radius: calc(var(--vt-close-radius, 0px) * var(--vt-lightbox-round-scale));
   background: var(--vt-background-color);
   color: var(--vt-foreground-color);
   cursor: pointer;
   transition:
+    color 0.25s ease,
     border-color 0.2s ease,
     opacity 0.2s ease,
-    visibility 0.2s;
+    visibility 0.2s,
+    background-color 0s;
 }
 
 .vt-lightbox__round:hover {
   border-color: var(--vt-foreground-color);
 }
 
+/* With the hover fill (theme.css) the border takes its color. The background
+   follows once the fill has crossed (0.4s), so no light edge shows between them */
+.vt-lightbox__close.vt-close--hover-standard:hover {
+  border-color: var(--vt-button-secondary-hover-background);
+  background-color: var(--vt-button-secondary-hover-background);
+  transition-delay: 0s, 0s, 0s, 0s, 0.4s;
+}
+
+.vt-lightbox__arrow.vt-arrow--hover-standard:not(:disabled):hover {
+  border-color: var(--vt-arrow-primary-hover-background);
+  background-color: var(--vt-arrow-primary-hover-background);
+  transition-delay: 0s, 0s, 0s, 0s, 0.4s;
+}
+
 .vt-lightbox__round:focus-visible {
   outline: 2px solid var(--vt-foreground-color);
   outline-offset: 2px;
-}
-
-.vt-lightbox__round svg {
-  width: 0.875rem;
-  height: auto;
 }
 
 .vt-lightbox__close {
@@ -143,11 +157,16 @@
 
 .vt-lightbox__close svg {
   width: 0.75rem;
+  height: auto;
 }
 
 .vt-lightbox.is-zoomed .vt-lightbox__close {
-  border-color: transparent;
   box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
+}
+
+/* On hover the border keeps the fill's color, as when not zoomed */
+.vt-lightbox.is-zoomed .vt-lightbox__close:not(:hover) {
+  border-color: transparent;
 }
 
 .vt-lightbox__counter {
@@ -168,8 +187,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Size, icon, colors, corner radius and hover from Theme settings > Button arrows
+   (primary). The thin border stays: at rest the arrows match the background. */
 .vt-lightbox__arrow {
   display: none;
+  width: var(--vt-arrow-size);
+  height: var(--vt-arrow-size);
+  border-radius: var(--vt-arrow-radius);
+  background: var(--vt-arrow-primary-background);
+  color: var(--vt-arrow-primary-icon);
   top: calc(50% + (var(--vt-lightbox-top) - var(--vt-lightbox-bottom)) / 2);
   translate: 0 -50%;
 }
@@ -191,8 +217,8 @@
   border-color: color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
 }
 
-/* Right-to-left languages: the arrows point the other way */
-[dir='rtl'] .vt-lightbox__arrow svg {
+/* Right-to-left languages: the arrows point the other way, on hover too */
+[dir='rtl'] .vt-lightbox__arrow .vt-arrow__icon {
   scale: -1 1;
 }
 
@@ -386,10 +412,11 @@
     --vt-lightbox-bottom: 8.5rem;
     --vt-lightbox-edge: 2rem;
     --vt-lightbox-round: 3rem;
+    --vt-lightbox-round-scale: calc(3 / 2.75);
   }
 
   .vt-lightbox .swiper-zoom-container {
-    padding-inline: calc(var(--vt-lightbox-edge) * 2 + var(--vt-lightbox-round));
+    padding-inline: calc(var(--vt-lightbox-edge) * 2 + var(--vt-arrow-size));
   }
 
   .vt-lightbox__arrow {

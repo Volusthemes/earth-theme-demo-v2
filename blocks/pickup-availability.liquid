@@ -174,14 +174,14 @@
 
                   <div class="vt-pickup__actions vt-paragraph-medium">
                     {%- if vt_address.phone != blank -%}
-                      <a class="vt-pickup__action vt-link vt-text-link--underline" href="tel:{{ vt_address.phone | remove: ' ' | escape }}">
+                      <a class="vt-pickup__action vt-link" href="tel:{{ vt_address.phone | remove: ' ' | escape }}">
                         <span class="vt-pickup__action-icon" aria-hidden="true">{% render 'icons', icon: 'phone' %}</span>
                         <span class="vt-pickup__action-label vt-link-label">{{ 'products.pickup.call_store' | t }}</span>
                         <span class="vt-visually-hidden">{{ vt_location.name | escape }}</span>
                       </a>
                     {%- endif -%}
                     <a
-                      class="vt-pickup__action vt-link vt-text-link--underline"
+                      class="vt-pickup__action vt-link"
                       href="https://www.google.com/maps/dir/?api=1&destination={{ vt_destination }}"
                       target="_blank"
                       rel="noopener"
@@ -209,6 +209,10 @@
         </div>
       </div>
     </dialog>
+  {%- elsif vt_product == blank and request.design_mode -%}
+    <p class="vt-paragraph-small m-0 opacity-70">
+      {{- 'products.product.editor_needs_product' | t -}}
+    </p>
   {%- endif -%}
 </div>
 
@@ -242,7 +246,8 @@
   ],
   "presets": [
     {
-      "name": "Pickup availability"
+      "name": "Pickup availability",
+      "category": "t:general.categories.product"
     }
   ]
 }

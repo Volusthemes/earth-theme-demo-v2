@@ -24,7 +24,8 @@
 .vt-drawer {
   --vt-drawer-inset: 0px;
   --vt-drawer-width: 26.25rem;
-  --vt-drawer-padding: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);
+  /* The same space on all four sides, on every screen */
+  --vt-drawer-padding: 1.25rem;
   --vt-drawer-strip: 4rem;
 }
 
@@ -166,8 +167,8 @@
   align-items: center;
   gap: 1rem;
   margin-inline: var(--vt-drawer-padding);
-  padding-block: 1.25rem 1rem;
-  border-block-end: 1px solid currentColor;
+  padding-block: var(--vt-drawer-padding) 1.5rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
 }
 
 .vt-drawer__title {
@@ -209,7 +210,7 @@
   }
 }
 
-/* Close: text (default) or the accent square with ×, from Theme settings > Drawers */
+/* Close: the accent button with × (default) or text, from Theme settings > Drawers */
 .vt-drawer__close {
   display: inline-grid;
   flex: none;
@@ -226,15 +227,13 @@
 }
 
 .vt-drawer__close--icon {
+  position: relative;
   margin-inline-end: 0;
   padding: 0;
+  border-radius: var(--vt-close-radius, 0);
   background: var(--vt-color-accent);
   color: var(--vt-foreground-color);
-  transition: background-color 0.2s ease-out;
-}
-
-.vt-drawer__close--icon:hover {
-  background: color-mix(in srgb, var(--vt-color-accent) 85%, var(--vt-foreground-color));
+  transition: color 0.25s ease;
 }
 
 .vt-drawer__close--icon svg {
@@ -292,7 +291,7 @@
   flex-wrap: wrap;
   flex: none;
   gap: 0.75rem;
-  padding: 1rem var(--vt-drawer-padding) 1.25rem;
+  padding: 1rem var(--vt-drawer-padding) var(--vt-drawer-padding);
   background: var(--vt-background-color);
 }
 
@@ -308,7 +307,7 @@
 .vt-drawer:not(.is-cursor) .vt-modal__cursor {
   position: absolute;
   /* Level with the header's close button */
-  top: calc(1.25rem + (2.75rem - var(--vt-modal-circle)) / 2);
+  top: calc(var(--vt-drawer-padding) + (2.75rem - var(--vt-modal-circle)) / 2);
   /* Centered in the backdrop beside the panel: the strip, plus the inset of a floating drawer */
   inset-inline-start: calc(100% + (var(--vt-drawer-strip) + var(--vt-drawer-inset) - var(--vt-modal-circle)) / 2);
 }

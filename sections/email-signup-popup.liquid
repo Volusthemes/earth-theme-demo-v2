@@ -92,7 +92,7 @@
         <div class="vt-modal__panel vt-popup__panel{% if vt_show_image %} vt-popup__panel--image vt-popup__panel--image-{{ s.image_position }}{% endif %}">
           <button
             type="button"
-            class="vt-modal__close"
+            class="vt-modal__close{% if settings.buttons_hover_effect == 'standard' %} vt-close--hover-standard{% endif %}"
             data-vt-modal-close
             aria-label="{{ 'newsletter.popup.close' | t }}"
           >
@@ -488,6 +488,7 @@
   "presets": [
     {
       "name": "Email signup popup",
+      "category": "t:general.categories.help_and_contact",
       "blocks": {
         "sub_heading": {
           "type": "sub-heading",
