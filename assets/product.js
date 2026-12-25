@@ -106,7 +106,17 @@ function swapRegions(root, doc) {
   root.querySelectorAll('[data-vt-product-region]').forEach((region) => {
     const key = region.dataset.vtProductRegion;
     const fresh = doc.querySelector(`[data-vt-product-region="${CSS.escape(key)}"]`);
-    if (fresh) region.replaceWith(document.importNode(fresh, true));
+    if (!fresh) return;
+
+    // An open tooltip stays open on the replaced control until the pointer moves
+    const hoveredId = region.querySelector('label:hover > .vt-tooltip')?.parentElement.htmlFor;
+    const next = document.importNode(fresh, true);
+    const hovered = hoveredId ? next.querySelector(`label[for="${CSS.escape(hoveredId)}"]`) : null;
+    if (hovered) {
+      hovered.setAttribute('data-vt-tooltip-hold', '');
+      document.addEventListener('pointermove', () => hovered.removeAttribute('data-vt-tooltip-hold'), { once: true });
+    }
+    region.replaceWith(next);
   });
 
   const target = focusedId ? document.getElementById(focusedId) : null;

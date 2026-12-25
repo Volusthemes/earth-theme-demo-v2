@@ -1,0 +1,208 @@
+{% doc %}
+  Share: links to share the page on Facebook, X and Pinterest, and a Copy link
+  button. On a product page they share the product with its image; anywhere else
+  they share the page. Markup, styles and script come from
+  snippets/share-buttons.liquid, shared with the article's share links.
+
+  Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'share', id: 'share' %}
+{% enddoc %}
+
+{%- liquid
+  assign bs = block.settings
+  assign vt_url = canonical_url
+  assign vt_title = page_title
+  assign vt_image = page_image
+  if closest.product != blank
+    assign vt_url = request.origin | append: closest.product.url
+    assign vt_title = closest.product.title
+    assign vt_image = closest.product.featured_image
+  endif
+
+  # Border: the text color unless a color is picked, then the opacity
+  assign border_color = 'var(--vt-foreground-color)'
+  if bs.border_color != blank
+    assign border_color = bs.border_color
+  endif
+  if bs.border_opacity < 100
+    assign border_color = 'color-mix(in srgb, ' | append: border_color | append: ' ' | append: bs.border_opacity | append: '%, transparent)'
+  endif
+
+  # Colors: only the picked ones are set, the rest follow the theme's palette
+  assign vt_class = 'vt-share--block vt-share--' | append: bs.style | append: ' vt-share--' | append: bs.size
+  assign vt_style = ''
+  if bs.icon_color != blank
+    assign vt_style = vt_style | append: '--vt-share-color: ' | append: bs.icon_color | append: ';'
+  endif
+  if bs.hover_icon_color != blank
+    assign vt_style = vt_style | append: '--vt-share-hover-color: ' | append: bs.hover_icon_color | append: ';'
+  endif
+  if bs.hover_background_color != blank
+    assign vt_style = vt_style | append: '--vt-share-hover-bg: ' | append: bs.hover_background_color | append: ';'
+  endif
+  if bs.style != 'plain'
+    assign vt_class = vt_class | append: ' vt-share--boxed'
+    if bs.background_color != blank
+      assign vt_style = vt_style | append: '--vt-share-bg: ' | append: bs.background_color | append: ';'
+    endif
+  endif
+  if bs.style == 'outline' or bs.style == 'outline-circle'
+    assign vt_style = vt_style | append: '--vt-share-border: ' | append: border_color | append: ';'
+  endif
+-%}
+
+{%- if bs.show_facebook or bs.show_x or bs.show_pinterest or bs.show_copy -%}
+  <div
+    style="--vt-share-gap: {% render 'fluid-clamp', min_px: bs.gap_mobile, max_px: bs.gap_desktop %};{{ vt_style }}"
+    {{ block.shopify_attributes }}
+  >
+    {% render 'share-buttons',
+      url: vt_url,
+      title: vt_title,
+      image: vt_image,
+      class: vt_class,
+      id: block.id,
+      show_facebook: bs.show_facebook,
+      show_x: bs.show_x,
+      show_pinterest: bs.show_pinterest,
+      show_copy: bs.show_copy,
+      show_label_icon: true,
+      label_class: 'vt-paragraph-medium'
+    %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Share",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "plain", "label": "Icon only" },
+        { "value": "square", "label": "Square" },
+        { "value": "circle", "label": "Circle" },
+        { "value": "outline", "label": "Outline square" },
+        { "value": "outline-circle", "label": "Outline circle" }
+      ],
+      "default": "outline-circle"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium",
+      "info": "Medium or Large is easier to tap on phones."
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "label": "Gap (desktop)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 10,
+      "info": "With a larger size or gap, a block beside Share moves to the next line sooner."
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Gap (mobile)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_facebook",
+      "label": "Facebook",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_x",
+      "label": "X",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pinterest",
+      "label": "Pinterest",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_copy",
+      "label": "Copy link",
+      "info": "On phones this opens the device's share menu, which has Copy link, Instagram and messaging apps.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.style != 'plain' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "visible_if": "{{ block.settings.style == 'outline' or block.settings.style == 'outline-circle' }}"
+    },
+    {
+      "type": "range",
+      "id": "border_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Border opacity",
+      "default": 100,
+      "visible_if": "{{ block.settings.style == 'outline' or block.settings.style == 'outline-circle' }}"
+    },
+    {
+      "type": "color",
+      "id": "hover_icon_color",
+      "label": "Icon on hover"
+    },
+    {
+      "type": "color",
+      "id": "hover_background_color",
+      "label": "Background on hover"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Share",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

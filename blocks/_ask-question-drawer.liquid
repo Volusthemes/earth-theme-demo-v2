@@ -1,0 +1,323 @@
+{% doc %}
+  The drawer behind "Ask a question" (blocks/ask-question.liquid): the product
+  and variant being viewed, quick answers (child blocks that link to pages), and
+  a contact form. The question reaches the store's contact email together with
+  the product, the variant and a link to it.
+
+  The form submits normally (no fetch), so Shopify's spam protection can run.
+  The page then reloads and assets/ask-question.js opens the drawer again, on the
+  thank you message or on the error. data-state on the dialog picks which of the
+  two shows. Styles: assets/ask-question.css, loaded on first open.
+
+  Static block, rendered by the Ask a question block; callers leave the body empty.
+
+  @param {string} drawer_id - ID of the dialog, for the button's aria-controls
+
+  @example
+  {% content_for 'block', type: '_ask-question-drawer', id: 'drawer', drawer_id: 'ask-question' %}
+{% enddoc %}
+
+{%- capture vt_answers -%}{% content_for 'blocks' %}{%- endcapture -%}
+
+{%- liquid
+  assign bs = block.settings
+  assign vt_product = closest.product
+  assign vt_variant = vt_product.selected_or_first_available_variant
+  assign vt_title_id = drawer_id | append: '-title'
+  assign vt_answers_id = drawer_id | append: '-answers'
+  assign vt_form_id = drawer_id | append: '-form'
+  assign vt_answers = vt_answers | strip
+
+  assign vt_button_class = 'vt-button vt-button--primary'
+  if settings.buttons_hover_effect == 'standard'
+    assign vt_button_class = vt_button_class | append: ' vt-button--hover-standard'
+  endif
+
+  assign vt_state = 'form'
+  if request.design_mode
+    assign vt_state = bs.preview
+  endif
+-%}
+
+<dialog
+  class="vt-modal vt-drawer vt-drawer--end vt-ask{% if settings.drawer_style == 'floating' %} vt-modal--floating{% endif %}"
+  id="{{ drawer_id }}"
+  aria-labelledby="{{ vt_title_id }}"
+  data-vt-ask
+  data-state="{{ vt_state }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="vt-modal__sheet">
+    <div class="vt-modal__panel vt-drawer__panel">
+      {%- assign vt_title = bs.title | default: block.name | escape -%}
+      {% render 'drawer-header', title: vt_title, title_id: vt_title_id %}
+
+      <div class="vt-drawer__body vt-ask__body">
+        {%- if vt_product != blank -%}
+          {%- comment -%} Refreshed when the variant changes (assets/product.js), apart from the form so nothing typed is lost {%- endcomment -%}
+          <div class="vt-ask__product" data-vt-product-region="ask-question-{{ block.id }}">
+            {%- if bs.show_product -%}
+              {% render 'drawer-product', product: vt_product, variant: vt_variant, text_class: 'vt-paragraph-small' %}
+            {%- endif -%}
+            {%- liquid
+              assign vt_product_line = vt_product.title
+              unless vt_product.has_only_default_variant
+                assign vt_product_line = vt_product_line | append: ' – ' | append: vt_variant.title
+              endunless
+              assign vt_product_url = request.origin | append: vt_variant.url
+            -%}
+            <input type="hidden" form="{{ vt_form_id }}" name="contact[{{ 'products.ask.product' | t }}]" value="{{ vt_product_line | escape }}">
+            <input type="hidden" form="{{ vt_form_id }}" name="contact[{{ 'products.ask.product_link' | t }}]" value="{{ vt_product_url | escape }}">
+          </div>
+        {%- endif -%}
+
+        {%- if vt_answers != blank -%}
+          <div class="vt-ask__answers">
+            {%- if bs.answers_heading != blank -%}
+              <p class="vt-paragraph-small" id="{{ vt_answers_id }}">{{ bs.answers_heading | escape }}</p>
+            {%- endif -%}
+            <ul
+              class="vt-ask__answer-list"
+              role="list"
+              {% if bs.answers_heading != blank %}
+                aria-labelledby="{{ vt_answers_id }}"
+              {% endif %}
+            >
+              {{ vt_answers }}
+            </ul>
+          </div>
+          {%- if bs.form_heading != blank -%}
+            <p class="vt-ask__divider vt-paragraph-small">{{ bs.form_heading | escape }}</p>
+          {%- endif -%}
+        {%- endif -%}
+
+        {%- form 'contact', id: vt_form_id, class: 'vt-ask__form', data-vt-ask-form: '' -%}
+          {%- if form.posted_successfully? -%}
+            <span data-vt-ask-posted="success" hidden></span>
+          {%- elsif form.errors -%}
+            <div class="vt-ask__alert vt-paragraph-small" role="alert" tabindex="-1" data-vt-ask-posted="error">
+              <p>{{ 'contact_form.error' | t }}</p>
+              {{ form.errors | default_errors }}
+            </div>
+          {%- endif -%}
+
+          <div class="vt-ask__field vt-field vt-field--above" data-vt-ask-field>
+            <label class="vt-field__label" for="{{ vt_form_id }}-name">
+              {{- 'contact_form.name' | t -}}
+              <span class="vt-field__required" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="vt-input"
+              id="{{ vt_form_id }}-name"
+              type="text"
+              name="contact[{{ 'contact_form.name' | t }}]"
+              value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
+              autocomplete="name"
+              placeholder="{{ 'products.ask.placeholders.name' | t }}"
+              required
+              aria-describedby="{{ vt_form_id }}-name-error"
+              data-error-empty="{{ 'products.ask.errors.name' | t }}"
+            >
+            <p class="vt-ask__error vt-paragraph-small" id="{{ vt_form_id }}-name-error" data-vt-ask-error hidden>
+              <span class="vt-ask__error-icon" aria-hidden="true">{% render 'icons', icon: 'alert' %}</span>
+              <span data-vt-ask-error-text></span>
+            </p>
+          </div>
+
+          <div class="vt-ask__field vt-field vt-field--above" data-vt-ask-field>
+            <label class="vt-field__label" for="{{ vt_form_id }}-email">
+              {{- 'contact_form.email' | t -}}
+              <span class="vt-field__required" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="vt-input"
+              id="{{ vt_form_id }}-email"
+              type="email"
+              name="contact[email]"
+              value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
+              autocomplete="email"
+              autocapitalize="off"
+              spellcheck="false"
+              pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+              placeholder="{{ 'products.ask.placeholders.email' | t }}"
+              data-error-invalid="{{ 'products.ask.errors.email_invalid' | t }}"
+              required
+              aria-describedby="{{ vt_form_id }}-email-hint {{ vt_form_id }}-email-error"
+              data-error-empty="{{ 'products.ask.errors.email' | t }}"
+            >
+            <p class="vt-ask__hint vt-paragraph-small" id="{{ vt_form_id }}-email-hint">{{ 'products.ask.email_hint' | t }}</p>
+            <p class="vt-ask__error vt-paragraph-small" id="{{ vt_form_id }}-email-error" data-vt-ask-error hidden>
+              <span class="vt-ask__error-icon" aria-hidden="true">{% render 'icons', icon: 'alert' %}</span>
+              <span data-vt-ask-error-text></span>
+            </p>
+          </div>
+
+          <div class="vt-ask__field vt-field vt-field--above" data-vt-ask-field>
+            <label class="vt-field__label" for="{{ vt_form_id }}-question">
+              {{- 'products.ask.question' | t -}}
+              <span class="vt-field__required" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              class="vt-input"
+              id="{{ vt_form_id }}-question"
+              name="contact[body]"
+              rows="3"
+              placeholder="{{ 'products.ask.placeholders.question' | t }}"
+              required
+              aria-describedby="{{ vt_form_id }}-question-error"
+              data-error-empty="{{ 'products.ask.errors.question' | t }}"
+            >
+              {{- form.body -}}
+            </textarea>
+            <p class="vt-ask__error vt-paragraph-small" id="{{ vt_form_id }}-question-error" data-vt-ask-error hidden>
+              <span class="vt-ask__error-icon" aria-hidden="true">{% render 'icons', icon: 'alert' %}</span>
+              <span data-vt-ask-error-text></span>
+            </p>
+          </div>
+        {%- endform -%}
+
+        <div class="vt-ask__success">
+          <span class="vt-ask__success-icon" aria-hidden="true">{% render 'icons', icon: 'check' %}</span>
+          {%- if bs.success_heading != blank -%}
+            <h3 class="vt-ask__success-heading vt-heading-h5" tabindex="-1">{{ bs.success_heading | escape }}</h3>
+          {%- endif -%}
+          {%- if bs.success_text != blank -%}
+            <p class="vt-paragraph-medium">{{ bs.success_text }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="vt-drawer__footer vt-ask__footer">
+        <button type="submit" class="{{ vt_button_class }} vt-ask__submit" form="{{ vt_form_id }}" data-vt-ask-submit>
+          <span class="vt-ask__spinner" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" focusable="false">
+              <path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5"/>
+            </svg>
+          </span>
+          <span class="vt-button-label" data-vt-ask-label data-sending="{{ 'products.ask.sending' | t }}">
+            {{- bs.button_label | escape -}}
+          </span>
+        </button>
+        <button type="button" class="{{ vt_button_class }} vt-ask__back" data-vt-modal-close>
+          <span class="vt-button-label">{{ 'products.ask.back' | t }}</span>
+        </button>
+
+        {%- if bs.note != blank or bs.show_privacy and shop.privacy_policy != blank -%}
+          <p class="vt-ask__note vt-paragraph-small">
+            {%- if bs.note != blank -%}
+              <span>{{ bs.note }}</span>
+            {%- endif -%}
+            {%- if bs.show_privacy and shop.privacy_policy != blank -%}
+              {%- comment -%} A new tab, so nothing typed is lost {%- endcomment -%}
+              <a class="vt-link vt-text-link--underline" href="{{ shop.privacy_policy.url }}" target="_blank" rel="noopener">
+                <span class="vt-link-label">{{ shop.privacy_policy.title | escape }}</span>
+                <span class="vt-visually-hidden">{{ 'accessibility.new_window' | t }}</span>
+              </a>
+            {%- endif -%}
+          </p>
+        {%- endif -%}
+        <span class="vt-visually-hidden" role="status" data-vt-ask-status></span>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+{% schema %}
+{
+  "name": "Question drawer",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_ask-question-link"
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Questions are sent to your store's contact email, with the product and variant."
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Ask a question"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product",
+      "label": "Show product",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "answers_heading",
+      "label": "Quick answers heading",
+      "default": "Quick answers",
+      "info": "Shows when the drawer has a quick answer with a link."
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Form heading",
+      "default": "Still have a question?",
+      "info": "Shows under the quick answers."
+    },
+    {
+      "type": "header",
+      "content": "Footer"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Send question"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "note",
+      "label": "Note",
+      "default": "We usually reply within 1 business day."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_privacy",
+      "label": "Show privacy policy link",
+      "default": true,
+      "info": "Add the policy in your admin under Settings > Policies."
+    },
+    {
+      "type": "header",
+      "content": "Thank you message"
+    },
+    {
+      "type": "text",
+      "id": "success_heading",
+      "label": "Heading",
+      "default": "Thanks, we've got your question"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "success_text",
+      "label": "Text",
+      "default": "We'll reply to your email within 1 business day."
+    },
+    {
+      "type": "select",
+      "id": "preview",
+      "label": "Preview",
+      "options": [
+        {
+          "value": "form",
+          "label": "Form"
+        },
+        {
+          "value": "success",
+          "label": "Thank you message"
+        }
+      ],
+      "default": "form",
+      "info": "What the drawer shows in the theme editor. It doesn't change your store."
+    }
+  ]
+}
+{% endschema %}

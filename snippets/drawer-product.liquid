@@ -1,0 +1,38 @@
+{% doc %}
+  The product a drawer is about: image, name and variant on a tint. Used by the
+  Pickup availability and Ask a question drawers. Styles: assets/drawer.css.
+
+  @param {product} product - The product
+  @param {variant} [variant] - The chosen variant
+  @param {string} [text_class] - Text style of the variant and price. Default vt-paragraph-medium
+  @param {boolean} [show_price] - Default false
+  @param {string} [action] - HTML after the text, for example a Change button
+
+  @example
+  {% render 'drawer-product', product: closest.product, variant: closest.product.selected_or_first_available_variant %}
+{% enddoc %}
+
+{%- liquid
+  assign text_class = text_class | default: 'vt-paragraph-medium'
+  assign image = variant.featured_image | default: product.featured_image
+-%}
+
+<div class="vt-drawer-product">
+  {%- if image -%}
+    {{
+      image
+      | image_url: width: 160
+      | image_tag: class: 'vt-drawer-product__image', widths: '80, 160', sizes: '80px', loading: 'lazy', alt: ''
+    }}
+  {%- endif -%}
+  <div class="vt-drawer-product__info">
+    <p class="vt-drawer-product__title vt-paragraph-large">{{ product.title | escape }}</p>
+    {%- unless product.has_only_default_variant or variant == blank -%}
+      <p class="{{ text_class }}">{{ variant.title | escape }}</p>
+    {%- endunless -%}
+    {%- if show_price -%}
+      <p class="{{ text_class }}">{{ variant.price | money }}</p>
+    {%- endif -%}
+  </div>
+  {{ action }}
+</div>

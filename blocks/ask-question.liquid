@@ -1,0 +1,116 @@
+{% doc %}
+  Ask a question: a text link with a help icon that opens the question form in a
+  drawer, the static Question drawer block (blocks/_ask-question-drawer.liquid).
+
+  A button, not a link: it opens a dialog on the same page. The hover effect
+  comes from Theme settings > Typography > Link hover effect, like text links.
+  The drawer's stylesheets load on first open (assets/drawer-open.js).
+
+  Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'ask-question', id: 'ask-question' %}
+{% enddoc %}
+
+{%- assign vt_drawer_id = 'vt-ask-question-' | append: block.id -%}
+
+{%- if block.settings.label != blank -%}
+  <div class="vt-ask-question" {{ block.shopify_attributes }}>
+    <button
+      type="button"
+      class="vt-ask-question__button vt-link vt-paragraph-extra-small"
+      aria-haspopup="dialog"
+      aria-controls="{{ vt_drawer_id }}"
+      data-vt-drawer-open
+      data-styles="{{ 'modal.css' | asset_url }} {{ 'drawer.css' | asset_url }} {{ 'ask-question.css' | asset_url }}"
+    >
+      <span class="vt-ask-question__icon" aria-hidden="true">{% render 'icons', icon: 'help' %}</span>
+      <span class="vt-link-label">{{ block.settings.label | escape }}</span>
+    </button>
+
+    {% content_for 'block', type: '_ask-question-drawer', id: 'drawer', drawer_id: vt_drawer_id %}
+
+    <script src="{{ 'drawer-open.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'ask-question.js' | asset_url }}" type="module"></script>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .vt-ask-question {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .vt-ask-question__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--vt-section-paragraph-color, var(--vt-color-primary));
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .vt-ask-question__button:focus-visible {
+    outline: 2px solid var(--vt-foreground-color);
+    outline-offset: 2px;
+  }
+
+  .vt-ask-question__icon {
+    display: flex;
+    flex-shrink: 0;
+    color: var(--vt-section-color, var(--vt-foreground-color));
+  }
+
+  .vt-ask-question__icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Ask a question",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Ask a question"
+    },
+    {
+      "type": "paragraph",
+      "content": "Select the Question drawer inside this block to edit what opens."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ask a question",
+      "category": "t:general.categories.product",
+      "blocks": {
+        "drawer": {
+          "type": "_ask-question-drawer",
+          "static": true,
+          "blocks": {
+            "shipping": {
+              "type": "_ask-question-link",
+              "settings": {
+                "icon": "help",
+                "label": "Shipping, returns & FAQs"
+              }
+            }
+          },
+          "block_order": [
+            "shipping"
+          ]
+        }
+      }
+    }
+  ]
+}
+{% endschema %}

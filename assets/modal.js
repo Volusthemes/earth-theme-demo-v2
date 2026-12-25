@@ -136,8 +136,11 @@ export function setupModal(dialog) {
           const check = () =>
             cursor.classList.toggle('is-visible', !panel.contains(document.elementFromPoint(last.x, last.y)));
           check();
-          // The box is still sliding in: check again once it is in place (drawers)
-          sheet.addEventListener('animationend', check, { once: true });
+          // The box is still moving in, by animation (modals) or transition
+          // (drawers): check again once it is in place
+          Promise.allSettled(sheet.getAnimations().map((animation) => animation.finished)).then(() => {
+            if (dialog.open) check();
+          });
         }
       } else {
         sheet.prepend(cursor);

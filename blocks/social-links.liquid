@@ -32,6 +32,15 @@
   if settings.buttons_hover_effect == 'standard' and block.settings.style != 'plain'
     assign root_class = root_class | append: ' vt-social--wipe'
   endif
+
+  # Border: the icon color unless a color is picked, then the opacity
+  assign border_color = 'currentColor'
+  if block.settings.border_color != blank
+    assign border_color = block.settings.border_color
+  endif
+  if block.settings.border_opacity < 100
+    assign border_color = 'color-mix(in srgb, ' | append: border_color | append: ' ' | append: block.settings.border_opacity | append: '%, transparent)'
+  endif
 -%}
 
 {%- if has_links -%}
@@ -44,6 +53,7 @@
       {%- if block.settings.background_color != blank %} --vt-social-bg: {{ block.settings.background_color }};{% endif -%}
       {%- if block.settings.hover_icon_color != blank %} --vt-social-icon-hover: {{ block.settings.hover_icon_color }};{% endif -%}
       {%- if block.settings.hover_background_color != blank %} --vt-social-bg-hover: {{ block.settings.hover_background_color }};{% endif -%}
+      {%- if border_color != 'currentColor' %} --vt-social-border: {{ border_color }};{% endif -%}
       {%- if block.settings.enable_padding %}
       --vt-social-padding-top: {% render 'fluid-clamp', min_px: block.settings.padding_top_mobile, max_px: block.settings.padding_top_desktop %};
       --vt-social-padding-bottom: {% render 'fluid-clamp', min_px: block.settings.padding_bottom_mobile, max_px: block.settings.padding_bottom_desktop %};
@@ -186,7 +196,7 @@
     --vt-social-fill: transparent;
     --vt-social-fill-hover: var(--vt-social-bg-hover, color-mix(in srgb, currentColor 10%, transparent));
     box-sizing: border-box;
-    border: max(1px, var(--vt-button-border-width, 1px)) solid currentColor;
+    border: max(1px, var(--vt-button-border-width, 1px)) solid var(--vt-social-border, currentColor);
   }
 
   .vt-social--circle .vt-social__link,
@@ -445,6 +455,23 @@
       "id": "background_color",
       "label": "Background",
       "visible_if": "{{ block.settings.style == 'square' or block.settings.style == 'circle' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "visible_if": "{{ block.settings.style == 'outline' or block.settings.style == 'outline-circle' }}"
+    },
+    {
+      "type": "range",
+      "id": "border_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Border opacity",
+      "default": 100,
+      "visible_if": "{{ block.settings.style == 'outline' or block.settings.style == 'outline-circle' }}"
     },
     {
       "type": "color",

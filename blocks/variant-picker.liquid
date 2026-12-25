@@ -56,6 +56,17 @@
             <span class="vt-select">
               <select id="{{ vt_group_id }}" name="{{ vt_group_id }}" class="vt-input">
                 {%- for value in option.values -%}
+                  {%- liquid
+                    # Sold out: the combination exists but has no stock. Unavailable: the store
+                    # doesn't make it. Same words as the Add to cart button
+                    assign vt_status = ''
+                    if value.available == false
+                      assign vt_status = 'products.product.unavailable_value' | t
+                      if value.variant != blank
+                        assign vt_status = 'products.product.sold_out' | t
+                      endif
+                    endif
+                  -%}
                   <option
                     value="{{ value | escape }}"
                     data-option-value-id="{{ value.id }}"
@@ -67,7 +78,7 @@
                     {% endif %}
                   >
                     {{- value | escape -}}
-                    {%- unless value.available %} – {{ 'products.product.unavailable_value' | t }}{% endunless -%}
+                    {%- if vt_status != blank %} – {{ vt_status }}{% endif -%}
                   </option>
                 {%- endfor -%}
               </select>
@@ -86,7 +97,19 @@
 
             <div class="vt-variant-picker__values vt-variant-picker__values--{{ vt_style }}">
               {%- for value in option.values -%}
-                {%- assign vt_input_id = vt_group_id | append: '-' | append: forloop.index -%}
+                {%- liquid
+                  assign vt_input_id = vt_group_id | append: '-' | append: forloop.index
+
+                  # Sold out: the combination exists but has no stock. Unavailable: the store
+                  # doesn't make it. Same words as the Add to cart button
+                  assign vt_status = ''
+                  if value.available == false
+                    assign vt_status = 'products.product.unavailable_value' | t
+                    if value.variant != blank
+                      assign vt_status = 'products.product.sold_out' | t
+                    endif
+                  endif
+                -%}
                 <input
                   type="radio"
                   class="vt-variant-picker__input"
@@ -114,11 +137,18 @@
                     for="{{ vt_input_id }}"
                     class="vt-variant-picker__swatch{% unless value.available %} is-unavailable{% endunless %}"
                     style="--vt-swatch: {{ vt_swatch_color }};{% if value.swatch.image %} --vt-swatch-image: url({{ value.swatch.image | image_url: width: 96 }});{% endif %}"
-                    title="{{ value | escape }}"
                   >
                     <span class="vt-visually-hidden">
                       {{- value | escape -}}
-                      {%- unless value.available %}, {{ 'products.product.unavailable_value' | t }}{% endunless -%}
+                      {%- if vt_status != blank %}, {{ vt_status }}{% endif -%}
+                    </span>
+                    {%- comment -%} The first swatches sit at the column's edge: line the tooltip up with it {%- endcomment -%}
+                    <span
+                      class="vt-tooltip{% if forloop.index < 3 %} vt-tooltip--start{% endif %} vt-paragraph-extra-small"
+                      aria-hidden="true"
+                    >
+                      {{- value | escape -}}
+                      {%- if vt_status != blank %} – {{ vt_status }}{% endif -%}
                     </span>
                   </label>
                 {%- else -%}
@@ -127,9 +157,10 @@
                     class="vt-variant-picker__button vt-paragraph-medium{% unless value.available %} is-unavailable{% endunless %}"
                   >
                     {{- value | escape -}}
-                    {%- unless value.available -%}
-                      <span class="vt-visually-hidden">, {{ 'products.product.unavailable_value' | t }}</span>
-                    {%- endunless -%}
+                    {%- if vt_status != blank -%}
+                      <span class="vt-visually-hidden">, {{ vt_status }}</span>
+                      <span class="vt-tooltip vt-paragraph-extra-small" aria-hidden="true">{{ vt_status }}</span>
+                    {%- endif -%}
                   </label>
                 {%- endif -%}
               {%- endfor -%}

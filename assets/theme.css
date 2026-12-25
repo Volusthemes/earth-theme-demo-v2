@@ -1559,12 +1559,18 @@ body {
   }
 }
 
-/* Tooltip: a short label above an icon button, with an arrow.
+/* Tooltip: a short label above a control, with an arrow.
    Markup: <span class="vt-tooltip vt-paragraph-extra-small" aria-hidden="true">
-   as a direct child of the button, which is position: relative and keeps its
-   own aria-label for screen readers. Shows on hover and keyboard focus, only on
-   devices that really hover, so touch screens never show a stuck tooltip.
-   Used by product card actions and the collection column switch. */
+   as a direct child of the button (or of the label right after a radio), which
+   is position: relative and has its own accessible name. Shows on hover and
+   keyboard focus, only on devices that really hover, so touch screens never
+   show a stuck tooltip.
+   Used by product card actions, the collection column switch, Copy link and the
+   variant picker.
+
+   Motion, the same everywhere: it grows out of its arrow while it rises and
+   fades in, after a short wait so moving across a row doesn't flash every
+   tooltip; it leaves faster than it came. */
 .vt-tooltip {
   position: absolute;
   bottom: calc(100% + 0.75rem);
@@ -1578,8 +1584,14 @@ body {
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transform: translate(-50%, 0.25rem);
-  transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s ease-out;
+  translate: -50% 0.5rem;
+  scale: 0.92;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.15s ease-out,
+    translate 0.15s ease-out,
+    scale 0.15s ease-out,
+    visibility 0.15s;
 }
 
 .vt-tooltip::after {
@@ -1592,13 +1604,36 @@ body {
   transform: translateX(-50%);
 }
 
-/* --end: for a button at the end of a row, so the tooltip doesn't run past
-   the edge of the screen. It lines up with the button's end edge and the arrow
-   stays over the button's middle (--vt-tooltip-arrow: half the button width). */
+/* --start and --end: for a control at the edge of the screen or column, so the
+   tooltip doesn't run past it. It lines up with that edge of the control and the
+   arrow stays over the control's middle (--vt-tooltip-arrow: half its width). */
+.vt-tooltip--start,
 .vt-tooltip--end {
   left: auto;
+  translate: 0 0.5rem;
+}
+
+.vt-tooltip--start {
+  inset-inline-start: 0;
+  transform-origin: var(--vt-tooltip-arrow, 1.375rem) 100%;
+}
+
+.vt-tooltip--end {
   inset-inline-end: 0;
-  transform: translateY(0.25rem);
+  transform-origin: calc(100% - var(--vt-tooltip-arrow, 1.375rem)) 100%;
+}
+
+[dir='rtl'] .vt-tooltip--start {
+  transform-origin: calc(100% - var(--vt-tooltip-arrow, 1.375rem)) 100%;
+}
+
+[dir='rtl'] .vt-tooltip--end {
+  transform-origin: var(--vt-tooltip-arrow, 1.375rem) 100%;
+}
+
+.vt-tooltip--start::after {
+  left: auto;
+  inset-inline-start: var(--vt-tooltip-arrow, 1.375rem);
 }
 
 .vt-tooltip--end::after {
@@ -1607,24 +1642,44 @@ body {
   transform: translateX(50%);
 }
 
+[dir='rtl'] .vt-tooltip--start::after {
+  transform: translateX(50%);
+}
+
 [dir='rtl'] .vt-tooltip--end::after {
   transform: translateX(-50%);
 }
 
 @media (hover: hover) {
-  :is(:hover, :focus-visible) > .vt-tooltip {
+  :is(:hover, :focus-visible, [data-vt-tooltip-hold]) > .vt-tooltip,
+  :focus-visible + label > .vt-tooltip {
     opacity: 1;
     visibility: visible;
-    transform: translate(-50%, 0);
+    translate: -50% 0;
+    scale: 1;
+    transition:
+      opacity 0.2s ease-out 0.08s,
+      translate 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
+      scale 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
+      visibility 0s 0.08s;
   }
 
-  :is(:hover, :focus-visible) > .vt-tooltip--end {
-    transform: none;
+  :is(:hover, :focus-visible, [data-vt-tooltip-hold]) > :is(.vt-tooltip--start, .vt-tooltip--end),
+  :focus-visible + label > :is(.vt-tooltip--start, .vt-tooltip--end) {
+    translate: 0 0;
+  }
+
+  /* The control was replaced under the pointer (variant change, product.js): its
+     tooltip was already open, so it stays open instead of fading in again */
+  [data-vt-tooltip-hold] > .vt-tooltip {
+    transition: none;
   }
 }
 
+/* A plain, quick fade */
 @media (prefers-reduced-motion: reduce) {
-  .vt-tooltip {
+  .vt-tooltip.vt-tooltip {
+    scale: 1;
     transition: none;
   }
 }

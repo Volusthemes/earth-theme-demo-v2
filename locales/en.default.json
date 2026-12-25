@@ -80,8 +80,6 @@
     "image_missing_editor_html": "This article has no image, so none shows on the store. <a href=\"{{ url }}\" target=\"_blank\" rel=\"noopener\">Add an image to the article</a> (opens in a new window).",
     "previous_post": "Previous post",
     "next_post": "Next post",
-    "share": "Share",
-    "share_on": "Share on {{ network }}",
     "tags": "Tags:",
     "comments_count": {
       "one": "{{ count }} comment",
@@ -271,6 +269,26 @@
     }
   },
   "products": {
+    "ask": {
+      "question": "Your question",
+      "email_hint": "We'll reply to this email.",
+      "sending": "Sending…",
+      "back": "Back to product",
+      "product": "Product",
+      "product_link": "Product link",
+      "editor_needs_link": "Add a link to show this row on your store.",
+      "placeholders": {
+        "name": "Your name",
+        "email": "you@example.com",
+        "question": "e.g. What is it made of? Does it run small?"
+      },
+      "errors": {
+        "name": "Please enter your name.",
+        "email": "Please enter your email address.",
+        "email_invalid": "Please enter a valid email address.",
+        "question": "Please enter your question."
+      }
+    },
     "product": {
       "editor_needs_product": "This block needs a product. Add it to a product page.",
       "quick_view": "Quick view",
@@ -430,6 +448,14 @@
   "general": {
     "accordion": {
       "editor_empty_item": "This item is hidden on your store until it has content."
+    },
+    "share": {
+      "title": "Share",
+      "share_on": "Share on {{ network }}",
+      "more": "More ways to share",
+      "copy_link": "Copy link",
+      "link_copied": "Link copied",
+      "copy_failed": "The link couldn't be copied"
     },
     "localization": {
       "editor_notice": "Country and language selectors show when the store sells in more than one country or language."

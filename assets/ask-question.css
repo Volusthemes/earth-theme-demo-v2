@@ -1,0 +1,309 @@
+/* ==========================================================================
+   Ask a question drawer (blocks/_ask-question-drawer.liquid). Loaded on first
+   open, after modal.css and drawer.css, which draw the shell. Fields are the
+   theme's .vt-field and .vt-input (Theme settings > Inputs).
+   ========================================================================== */
+
+.vt-ask {
+  --vt-drawer-width: 36rem;
+  --vt-ask-line: color-mix(in srgb, var(--vt-foreground-color) 15%, transparent);
+  --vt-ask-error: color-mix(in srgb, var(--vt-color-red) 80%, #000);
+}
+
+.vt-ask__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding-block: 1.75rem 1rem;
+  color: var(--vt-color-primary);
+}
+
+.vt-ask__body p {
+  margin: 0;
+}
+
+.vt-ask__body > * {
+  flex: none;
+}
+
+/* Only hidden inputs left when the product isn't shown */
+.vt-ask__product:not(:has(.vt-drawer-product)) {
+  display: none;
+}
+
+.vt-ask .vt-drawer-product__title {
+  color: var(--vt-foreground-color);
+}
+
+/* ---------- One state at a time: the form or the thank you message ---------- */
+
+.vt-ask[data-state='success'] :is(.vt-ask__answers, .vt-ask__divider, .vt-ask__form, .vt-ask__submit, .vt-ask__note),
+.vt-ask:not([data-state='success']) :is(.vt-ask__success, .vt-ask__back) {
+  display: none;
+}
+
+/* ---------- Quick answers ---------- */
+
+.vt-ask__answer-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vt-ask__answer + .vt-ask__answer {
+  border-block-start: 1px solid var(--vt-ask-line);
+}
+
+.vt-ask__answer:not(:has(.vt-ask__answer-link)) {
+  padding-block: 0.75rem;
+}
+
+.vt-ask__answer-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vt-ask__answer-link:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+.vt-ask__answer-icon,
+.vt-ask__answer-arrow {
+  display: flex;
+  flex: none;
+  color: var(--vt-foreground-color);
+}
+
+.vt-ask__answer-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.vt-ask__answer-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The theme's down arrow, turned towards the next page */
+.vt-ask__answer-arrow {
+  width: 0.75rem;
+  transition: translate 0.2s ease;
+}
+
+.vt-ask__answer-arrow svg {
+  width: 100%;
+  height: auto;
+  rotate: -90deg;
+}
+
+[dir='rtl'] .vt-ask__answer-arrow svg {
+  rotate: 90deg;
+}
+
+/* ---------- "Still have a question?" between two lines ---------- */
+
+.vt-ask__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.vt-ask__divider::before,
+.vt-ask__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--vt-ask-line);
+}
+
+/* ---------- Form ---------- */
+
+.vt-ask__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.vt-ask .vt-field__label {
+  font-weight: 600;
+}
+
+/* The error takes the hint's place */
+.vt-ask__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--vt-ask-error);
+}
+
+.vt-ask__error[hidden],
+.vt-ask__field:has(.vt-ask__error:not([hidden])) .vt-ask__hint {
+  display: none;
+}
+
+.vt-ask__error-icon {
+  display: flex;
+  flex: none;
+  margin-block-start: 0.15em;
+}
+
+.vt-ask__error-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Two pixels, so the state doesn't rely on color alone */
+.vt-ask .vt-input[aria-invalid='true'] {
+  --vt-input-line: var(--vt-ask-error);
+  box-shadow: 0 0 0 1px var(--vt-ask-error);
+}
+
+.vt-ask__alert {
+  padding: 1rem 1.25rem;
+  border-inline-start: 3px solid var(--vt-ask-error);
+  background: color-mix(in srgb, var(--vt-ask-error) 8%, transparent);
+}
+
+.vt-ask__alert ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.vt-ask__alert:focus,
+.vt-ask__success-heading:focus {
+  outline: none;
+}
+
+/* ---------- Thank you message ---------- */
+
+.vt-ask__success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: auto;
+  padding-inline: max(0rem, 50% - 9.5rem);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.vt-ask__success-icon {
+  display: grid;
+  place-items: center;
+  width: 3.375rem;
+  height: 3.375rem;
+  margin-block-end: 0.75rem;
+  border-radius: 50%;
+  background: var(--vt-color-secondary, var(--vt-foreground-color));
+  color: var(--vt-foreground-color);
+}
+
+.vt-ask__success-icon svg {
+  width: 2.125rem;
+  height: 2.125rem;
+}
+
+.vt-ask__success-icon svg path {
+  stroke-width: 1.2;
+}
+
+.vt-ask__success-heading {
+  margin: 0;
+  color: var(--vt-foreground-color);
+}
+
+/* ---------- Footer ---------- */
+
+.vt-ask__footer .vt-button {
+  flex: 1 1 100%;
+  gap: 0.5rem;
+}
+
+.vt-ask__note {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.125rem 0.375rem;
+  margin: 0;
+  padding: 0;
+  color: var(--vt-color-primary);
+  text-align: center;
+  white-space: normal;
+}
+
+.vt-ask__note a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vt-ask__spinner {
+  display: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.vt-ask__spinner svg {
+  width: 100%;
+  height: 100%;
+  animation: vt-ask-spin 0.8s linear infinite;
+}
+
+.vt-ask__submit[aria-busy='true'] {
+  opacity: 0.8;
+  cursor: progress;
+}
+
+.vt-ask__submit[aria-busy='true'] .vt-ask__spinner {
+  display: block;
+}
+
+/* Phones held sideways: the footer scrolls with the form, which would otherwise
+   be left with a sliver of the screen */
+@media screen and (max-height: 31.25rem) {
+  .vt-ask .vt-drawer__panel {
+    overflow-y: auto;
+  }
+
+  .vt-ask .vt-drawer__header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--vt-background-color);
+  }
+
+  .vt-ask .vt-ask__body {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+}
+
+@keyframes vt-ask-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .vt-ask__answer-link:hover .vt-ask__answer-arrow {
+    translate: 0.1875rem;
+  }
+
+  [dir='rtl'] .vt-ask__answer-link:hover .vt-ask__answer-arrow {
+    translate: -0.1875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-ask__spinner svg {
+    animation: none;
+  }
+}

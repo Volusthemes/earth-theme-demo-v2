@@ -17,8 +17,11 @@
    like the full-height drawer (see "Opening and closing").
    Round close outside the panel:
    - mouse: follows the pointer over the backdrop (modal.js)
-   - touch: a 48px button in the strip of backdrop beside the panel, level with
-     the header. Phones up to 375px get a full-width drawer and no strip.
+   - touch, tablets: a button in the strip of backdrop beside the panel, level
+     with the header.
+   Phones (under 750px, or held sideways) have no round close: the strip narrows to 44px, still
+   wide enough to tap, and Floating drawers go to the screen edges. Up to 375px
+   the drawer takes the whole screen.
    ========================================================================== */
 
 .vt-drawer {
@@ -302,6 +305,74 @@
   white-space: nowrap;
 }
 
+/* ---------- The product a drawer is about (snippets/drawer-product.liquid) ---------- */
+
+.vt-drawer-product {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem;
+  border-radius: var(--vt-box-radius, 0);
+  background: var(
+    --vt-color-secondary-light,
+    color-mix(in srgb, var(--vt-color-secondary, var(--vt-foreground-color)) 15%, var(--vt-background-color))
+  );
+}
+
+.vt-drawer-product__image {
+  flex: none;
+  width: 4.5rem;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: min(var(--vt-media-radius, 0px), 0.5rem);
+  object-fit: cover;
+}
+
+.vt-drawer-product__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.vt-drawer-product__info p {
+  margin: 0;
+}
+
+.vt-drawer-product__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Phones: more room for the name (the drawer panel is the container), with the
+   action, if any, under the text instead of beside it */
+@container (max-width: 25rem) {
+  .vt-drawer-product {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .vt-drawer-product__image {
+    width: 3.75rem;
+  }
+
+  .vt-drawer-product:has(> button) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    row-gap: 0;
+  }
+
+  .vt-drawer-product:has(> button) .vt-drawer-product__image {
+    grid-row: 1 / span 2;
+  }
+
+  .vt-drawer-product > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 /* ---------- Round close on touch: in the strip beside the panel ---------- */
 
 .vt-drawer:not(.is-cursor) .vt-modal__cursor {
@@ -316,14 +387,27 @@
   inset-inline: auto calc(100% + (var(--vt-drawer-strip) + var(--vt-drawer-inset) - var(--vt-modal-circle)) / 2);
 }
 
-/* Up to 375px: the drawer takes the whole screen, no strip and no round close */
-@media screen and (max-width: 23.4375rem) {
-  .vt-modal.vt-drawer .vt-modal__sheet {
-    width: 100%;
+/* Phones, upright or held sideways (31.25rem tall at most): no round close, a
+   44px strip, and Floating goes to the screen edges */
+@media screen and (max-width: 749px), screen and (max-height: 31.25rem) {
+  .vt-modal.vt-drawer {
+    --vt-modal-inset: 0px;
+    --vt-drawer-strip: 2.75rem;
+  }
+
+  .vt-modal.vt-drawer .vt-modal__panel {
+    border-radius: 0;
   }
 
   .vt-drawer:not(.is-cursor) .vt-modal__cursor {
     display: none;
+  }
+}
+
+/* Up to 375px: the drawer takes the whole screen, no strip */
+@media screen and (max-width: 23.4375rem) {
+  .vt-modal.vt-drawer .vt-modal__sheet {
+    width: 100%;
   }
 }
 

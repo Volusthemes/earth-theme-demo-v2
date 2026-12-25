@@ -1992,7 +1992,7 @@
 					}
 				],
 				"default": "floating",
-				"info": "Floating: filters and Quick add rise into view and sit a little away from the edges of the screen."
+				"info": "Floating: drawers and Quick add sit a little away from the edges of the screen. Phones always use the full height."
 			},
 			{
 				"type": "select",

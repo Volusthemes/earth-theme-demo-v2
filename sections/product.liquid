@@ -221,7 +221,7 @@
       "id": "hide_variant_media",
       "label": "Show only the selected variant's media",
       "info": "Images after a variant's image belong to that variant, until the next variant's image. Images before the first variant image always show.",
-      "default": false
+      "default": true
     },
     {
       "type": "header",
@@ -494,7 +494,7 @@
             "padding_x_mobile": 0,
             "padding_y_desktop": 18,
             "padding_y_mobile": 16,
-            "border_style": "between",
+            "border_style": "bottom",
             "border_opacity": 15,
             "animation_type": "none"
           },
@@ -590,9 +590,56 @@
             "traceability",
             "shipping"
           ]
+        },
+        "share_group": {
+          "type": "stack",
+          "settings": {
+            "layout_direction_desktop": "vt-stack--horizontal",
+            "layout_direction_tablet": "vt-stack--horizontal",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "alignment": "flex-start",
+            "position": "center",
+            "wrap_content": "wrap",
+            "height": "fit",
+            "gap_desktop": 20,
+            "gap_mobile": 20,
+            "padding_top_desktop": 44,
+            "padding_top_mobile": 16
+          },
+          "blocks": {
+            "share": {
+              "type": "share",
+              "settings": {}
+            },
+            "ask_question": {
+              "type": "ask-question",
+              "blocks": {
+                "drawer": {
+                  "type": "_ask-question-drawer",
+                  "static": true,
+                  "blocks": {
+                    "shipping": {
+                      "type": "_ask-question-link",
+                      "settings": {
+                        "icon": "help",
+                        "label": "Shipping, returns & FAQs"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "shipping"
+                  ]
+                }
+              }
+            }
+          },
+          "block_order": [
+            "share",
+            "ask_question"
+          ]
         }
       },
-      "block_order": ["title", "rating", "price", "variant_picker", "inventory", "buy_buttons", "icon_list", "accordion"]
+      "block_order": ["title", "rating", "price", "variant_picker", "inventory", "buy_buttons", "icon_list", "accordion", "share_group"]
     }
   ]
 }

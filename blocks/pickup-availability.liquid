@@ -89,29 +89,15 @@
 
           <div class="vt-drawer__body vt-pickup__body">
             {%- comment -%} The item being checked {%- endcomment -%}
-            <div class="vt-pickup__product">
-              {%- assign vt_image = vt_variant.featured_image | default: vt_product.featured_image -%}
-              {%- if vt_image -%}
-                {{
-                  vt_image
-                  | image_url: width: 160
-                  | image_tag: class: 'vt-pickup__product-image', widths: '80, 160', sizes: '80px', loading: 'lazy', alt: ''
-                }}
-              {%- endif -%}
-              <div class="vt-pickup__product-info">
-                <p class="vt-pickup__product-title vt-paragraph-large">{{ vt_product.title | escape }}</p>
-                {%- unless vt_product.has_only_default_variant -%}
-                  <p class="vt-paragraph-medium">{{ vt_variant.title | escape }}</p>
-                {%- endunless -%}
-                <p class="vt-paragraph-medium">{{ vt_variant.price | money }}</p>
-              </div>
+            {%- capture vt_change -%}
               {%- unless vt_product.has_only_default_variant -%}
                 <button type="button" class="vt-pickup__change vt-paragraph-medium vt-link vt-text-link--underline" data-vt-pickup-change>
                   <span class="vt-link-label">{{- 'products.pickup.change' | t -}}</span>
                   <span class="vt-visually-hidden">{{ 'products.pickup.change_label' | t }}</span>
                 </button>
               {%- endunless -%}
-            </div>
+            {%- endcapture -%}
+            {% render 'drawer-product', product: vt_product, variant: vt_variant, show_price: true, action: vt_change %}
 
             {%- if bs.note != blank -%}
               <p class="vt-pickup__note vt-paragraph-medium">

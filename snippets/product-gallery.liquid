@@ -50,6 +50,13 @@
     assign vt_selected_group = vt_groups[vt_featured_index]
   endif
 
+  # A variant without an image, when every image belongs to another variant:
+  # show them all rather than an empty gallery
+  assign vt_only_selected = s.hide_variant_media
+  if vt_selected_group == '0' and vt_groups.first != '0'
+    assign vt_only_selected = false
+  endif
+
   # The selected variant's media first, then the rest in the merchant's order
   if vt_featured
     assign vt_first = product.media | where: 'id', vt_featured.id
@@ -60,6 +67,7 @@
   endif
 
   assign vt_count = product.media.size
+  assign vt_visible_count = 0
   assign vt_image_count = product.media | where: 'media_type', 'image' | size
   assign vt_models = product.media | where: 'media_type', 'model'
 
@@ -109,8 +117,10 @@
             assign vt_index = product.media | find_index: 'id', media.id
             assign vt_item_group = vt_groups[vt_index]
             assign vt_hidden = false
-            if s.hide_variant_media and vt_item_group != '0' and vt_item_group != vt_selected_group
+            if vt_only_selected and vt_item_group != '0' and vt_item_group != vt_selected_group
               assign vt_hidden = true
+            else
+              assign vt_visible_count = vt_visible_count | plus: 1
             endif
 
             if forloop.first
@@ -241,7 +251,7 @@
       {%- if vt_count > 1 -%}
         {%- comment -%} Phones and tablets; each slide is announced by its list position instead {%- endcomment -%}
         <p class="vt-product-gallery__counter" aria-hidden="true">
-          <span data-vt-gallery-current>1</span> / <span data-vt-gallery-total>{{ vt_count }}</span>
+          <span data-vt-gallery-current>1</span> / <span data-vt-gallery-total>{{ vt_visible_count }}</span>
         </p>
       {%- endif -%}
     </div>
@@ -258,7 +268,7 @@
             assign vt_index = product.media | find_index: 'id', media.id
             assign vt_item_group = vt_groups[vt_index]
             assign vt_hidden = false
-            if s.hide_variant_media and vt_item_group != '0' and vt_item_group != vt_selected_group
+            if vt_only_selected and vt_item_group != '0' and vt_item_group != vt_selected_group
               assign vt_hidden = true
             endif
             assign vt_alt = media.alt | default: product.title

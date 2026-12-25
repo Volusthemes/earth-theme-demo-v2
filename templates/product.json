@@ -139,7 +139,7 @@
             "padding_x_mobile": 0,
             "padding_y_desktop": 18,
             "padding_y_mobile": 16,
-            "border_style": "between",
+            "border_style": "bottom",
             "border_opacity": 15,
             "animation_type": "none"
           },
@@ -235,6 +235,54 @@
             "traceability",
             "shipping"
           ]
+        },
+        "share_group": {
+          "type": "stack",
+          "settings": {
+            "layout_direction_desktop": "vt-stack--horizontal",
+            "layout_direction_tablet": "vt-stack--horizontal",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "alignment": "flex-start",
+            "position": "center",
+            "wrap_content": "wrap",
+            "height": "fit",
+            "gap_desktop": 20,
+            "gap_mobile": 20,
+            "padding_top_desktop": 44,
+            "padding_top_mobile": 16
+          },
+          "blocks": {
+            "share": {
+              "type": "share",
+              "settings": {}
+            },
+            "ask_question": {
+              "type": "ask-question",
+              "settings": {},
+              "blocks": {
+                "drawer": {
+                  "type": "_ask-question-drawer",
+                  "static": true,
+                  "blocks": {
+                    "shipping": {
+                      "type": "_ask-question-link",
+                      "settings": {
+                        "icon": "help",
+                        "label": "Shipping, returns & FAQs"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "shipping"
+                  ]
+                }
+              }
+            }
+          },
+          "block_order": [
+            "share",
+            "ask_question"
+          ]
         }
       },
       "block_order": [
@@ -245,7 +293,8 @@
         "inventory",
         "buy_buttons",
         "icon_list",
-        "accordion"
+        "accordion",
+        "share_group"
       ],
       "settings": {}
     }

@@ -1,13 +1,30 @@
 {%- doc -%}
   Share links for a page: Facebook, X and Pinterest. Plain links that open the
-  network's own share page in a new window, so no script is loaded.
+  network's own share page in a new window, so they need no script.
 
   Instagram has no share link for web pages, so it isn't offered.
+
+  With show_copy, a Copy link button is added. On phones with a share sheet, a
+  button that opens it takes that place: the sheet has Copy link too, plus
+  Instagram and messaging apps. Only then assets/share.js is loaded.
+
+  vt-share--block (blocks/share.liquid) hides the label on phones, where the icons say enough; it
+  still names the list for screen readers.
+
+  Colors: a parent can set --vt-share-color, --vt-share-bg, --vt-share-border,
+  --vt-share-hover-color and --vt-share-hover-bg (blocks/share.liquid does).
 
   @param {string} url - Absolute URL to share
   @param {string} title - Title of the page (sent to X and Pinterest)
   @param {object} [image] - Image for Pinterest (an image object)
-  @param {string} [class] - Extra classes for the wrapper, e.g. vt-share--column-desktop
+  @param {string} [class] - Extra classes for the wrapper, e.g. vt-share--column-desktop, vt-share--block
+  @param {string} [id] - Makes the label's id unique; defaults to the section id
+  @param {boolean} [show_facebook] - Default true
+  @param {boolean} [show_x] - Default true
+  @param {boolean} [show_pinterest] - Default true
+  @param {boolean} [show_copy] - Copy link button and the device's share sheet. Default false
+  @param {boolean} [show_label_icon] - Share icon before the label. Default false
+  @param {string} [label_class] - Text style of the label. Default vt-paragraph-small
 
   @example
   {% render 'share-buttons', url: request.origin | append: article.url, title: article.title, image: article.image %}
@@ -17,46 +34,107 @@
   assign share_url = url | url_encode
   assign share_title = title | url_encode
   assign new_window = 'accessibility.new_window' | t
+  assign label_id = id | default: section.id | prepend: 'ShareLabel-'
+  assign label_class = label_class | default: 'vt-paragraph-small'
+
+  # Hover follows Theme settings > Buttons > Hover effect, like buttons and the
+  # Social media icons block: Standard wipes the fill in, None swaps it in place
+  assign share_class = 'vt-share'
+  if settings.buttons_hover_effect == 'standard'
+    assign share_class = share_class | append: ' vt-share--wipe'
+  endif
+  if class != blank
+    assign share_class = share_class | append: ' ' | append: class
+  endif
 -%}
 
-<div class="vt-share {{ class }}">
-  <p class="vt-share__label vt-paragraph-small" id="ShareLabel-{{ section.id }}">{{ 'blog.share' | t }}</p>
-  <ul class="vt-share__list" role="list" aria-labelledby="ShareLabel-{{ section.id }}">
-    <li>
-      <a
-        class="vt-share__link"
-        href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="{{ 'blog.share_on' | t: network: 'Facebook' }} {{ new_window }}"
-      >
-        {%- render 'icons', icon: 'facebook' -%}
-      </a>
-    </li>
-    <li>
-      <a
-        class="vt-share__link"
-        href="https://x.com/intent/post?url={{ share_url }}&text={{ share_title }}"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="{{ 'blog.share_on' | t: network: 'X' }} {{ new_window }}"
-      >
-        {%- render 'icons', icon: 'twitter' -%}
-      </a>
-    </li>
-    <li>
-      <a
-        class="vt-share__link"
-        href="https://pinterest.com/pin/create/button/?url={{ share_url }}{% if image %}&media={{ image | image_url: width: 1200 | prepend: 'https:' | url_encode }}{% endif %}&description={{ share_title }}"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="{{ 'blog.share_on' | t: network: 'Pinterest' }} {{ new_window }}"
-      >
-        {%- render 'icons', icon: 'pinterest' -%}
-      </a>
-    </li>
+<vt-share class="{{ share_class }}" {% if show_copy %}data-url="{{ url | escape }}" data-title="{{ title | escape }}"{% endif %}>
+  <p class="vt-share__label {{ label_class }}" id="{{ label_id }}">
+    {%- if show_label_icon -%}
+      <span class="vt-share__label-icon" aria-hidden="true">{% render 'icons', icon: 'share' %}</span>
+    {%- endif -%}
+    {{- 'general.share.title' | t -}}
+  </p>
+  <ul class="vt-share__list" role="list" aria-labelledby="{{ label_id }}">
+    {%- unless show_facebook == false -%}
+      <li>
+        <a
+          class="vt-share__link"
+          href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="{{ 'general.share.share_on' | t: network: 'Facebook' }} {{ new_window }}"
+        >
+          {%- render 'icons', icon: 'facebook' -%}
+        </a>
+      </li>
+    {%- endunless -%}
+    {%- unless show_x == false -%}
+      <li>
+        <a
+          class="vt-share__link"
+          href="https://x.com/intent/post?url={{ share_url }}&text={{ share_title }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="{{ 'general.share.share_on' | t: network: 'X' }} {{ new_window }}"
+        >
+          {%- render 'icons', icon: 'twitter' -%}
+        </a>
+      </li>
+    {%- endunless -%}
+    {%- unless show_pinterest == false -%}
+      <li>
+        <a
+          class="vt-share__link"
+          href="https://pinterest.com/pin/create/button/?url={{ share_url }}{% if image %}&media={{ image | image_url: width: 1200 | prepend: 'https:' | url_encode }}{% endif %}&description={{ share_title }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="{{ 'general.share.share_on' | t: network: 'Pinterest' }} {{ new_window }}"
+        >
+          {%- if class contains 'vt-share--boxed' -%}
+            {%- comment -%} The P alone: the round logo would be a shape inside the shape {%- endcomment -%}
+            {%- render 'icons', icon: 'pinterest-p' -%}
+          {%- else -%}
+            {%- render 'icons', icon: 'pinterest' -%}
+          {%- endif -%}
+        </a>
+      </li>
+    {%- endunless -%}
+    {%- if show_copy -%}
+      <li class="vt-share__native">
+        <button
+          type="button"
+          class="vt-share__link vt-share__button"
+          aria-label="{{ 'general.share.more' | t }}"
+          data-vt-share-native
+        >
+          {%- render 'icons', icon: 'share' -%}
+        </button>
+      </li>
+      <li class="vt-share__copy-item">
+        <button
+          type="button"
+          class="vt-share__link vt-share__button vt-share__copy"
+          aria-label="{{ 'general.share.copy_link' | t }}"
+          data-vt-share-copy
+          data-copied="{{ 'general.share.link_copied' | t }}"
+          data-failed="{{ 'general.share.copy_failed' | t }}"
+        >
+          <span class="vt-share__copy-icon">{% render 'icons', icon: 'copy' %}</span>
+          <span class="vt-share__copy-icon vt-share__copy-icon--done">{% render 'icons', icon: 'check' %}</span>
+          {%- comment -%} Only here: the network logos explain themselves. share.js shows the result in it {%- endcomment -%}
+          <span class="vt-tooltip vt-paragraph-extra-small" aria-hidden="true" data-vt-share-tooltip>
+            {{- 'general.share.copy_link' | t -}}
+          </span>
+        </button>
+      </li>
+    {%- endif -%}
   </ul>
-</div>
+  {%- if show_copy -%}
+    <span class="vt-visually-hidden" role="status" data-vt-share-status></span>
+    <script src="{{ 'share.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+</vt-share>
 
 {% stylesheet %}
   .vt-share {
@@ -67,6 +145,22 @@
 
   .vt-share__label {
     margin: 0;
+  }
+
+  .vt-share__label:has(.vt-share__label-icon) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .vt-share__label-icon {
+    display: flex;
+    color: var(--vt-section-color, var(--vt-foreground-color));
+  }
+
+  .vt-share__label-icon svg {
+    width: 1.125rem;
+    height: 1.25rem;
   }
 
   .vt-share__list {
@@ -80,37 +174,188 @@
 
   /* 2.25rem tap area around a 1rem icon */
   .vt-share__link {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
-    color: inherit;
+    color: var(--vt-share-color, inherit);
     border-radius: 50%;
     transition:
       color 0.2s ease,
-      background-color 0.2s ease;
+      background-color 0.2s ease,
+      border-color 0.2s ease;
   }
 
   .vt-share__link svg {
-    width: 1rem;
-    height: 1rem;
+    width: var(--vt-share-icon, 1rem);
+    height: var(--vt-share-icon, 1rem);
   }
 
-  /* Hover swaps the colors, like the article tags and the boxed social icons:
-     foreground fill, icon in the background color */
-  @media (hover: hover) {
-    .vt-share__link:hover {
-      color: var(--vt-background-color);
-      background-color: var(--vt-foreground-color);
+  .vt-share__button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* Share block: a style and a size, the same presets as the Social media icons
+     block. The label moves above the buttons when the column is too narrow for both */
+  .vt-share--block {
+    --vt-share-box: 2.75rem;
+    --vt-share-icon: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .vt-share--small {
+    --vt-share-box: 2.25rem;
+    --vt-share-icon: 1rem;
+  }
+
+  .vt-share--large {
+    --vt-share-box: 2.875rem;
+    --vt-share-icon: 1.375rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vt-share--large {
+      --vt-share-box: 3.375rem;
+      --vt-share-icon: 1.625rem;
     }
   }
 
-  .vt-share__link:focus-visible {
-    color: var(--vt-background-color);
-    background-color: var(--vt-foreground-color);
+  .vt-share--block .vt-share__label {
+    color: var(--vt-section-paragraph-color, var(--vt-color-primary));
+  }
+
+  .vt-share--block .vt-share__list {
+    flex-wrap: wrap;
+    gap: var(--vt-share-gap, 0.625rem);
+  }
+
+  .vt-share--block .vt-share__link {
+    width: var(--vt-share-box);
+    height: var(--vt-share-box);
+  }
+
+  .vt-share--square .vt-share__link,
+  .vt-share--outline .vt-share__link {
+    border-radius: 0;
+  }
+
+  .vt-share--square .vt-share__link,
+  .vt-share--circle .vt-share__link {
+    color: var(--vt-share-color, var(--vt-background-color));
+    background-color: var(--vt-share-bg, var(--vt-color-primary));
+  }
+
+  .vt-share--outline .vt-share__link,
+  .vt-share--outline-circle .vt-share__link {
+    border: 1px solid var(--vt-share-border, var(--vt-foreground-color));
+    background-color: var(--vt-share-bg, transparent);
+  }
+
+  @media screen and (max-width: 749px) {
+    .vt-share--block .vt-share__label {
+      display: none;
+    }
+  }
+
+  /* Share sheet button: on phones that have one (.has-native from share.js), in
+     the place of Copy link. The row keeps its size, so nothing moves */
+  .vt-share__native {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vt-share.has-native .vt-share__native {
+      display: block;
+    }
+
+    .vt-share.has-native .vt-share__copy-item {
+      display: none;
+    }
+  }
+
+  /* Copy link: a check takes the icon's place for a moment */
+  .vt-share__copy-icon {
+    display: flex;
+  }
+
+  /* These two have empty space around the drawing: larger, so they look as big
+     as the network icons */
+  .vt-share__copy-icon svg {
+    width: calc(var(--vt-share-icon, 1rem) * 1.25);
+    height: calc(var(--vt-share-icon, 1rem) * 1.25);
+  }
+
+  .vt-share__copy.is-copied .vt-share__copy-icon:not(.vt-share__copy-icon--done),
+  .vt-share__copy:not(.is-copied) .vt-share__copy-icon--done {
+    display: none;
+  }
+
+  /* Hover swaps the colors, like the article tags and the boxed social icons:
+     foreground fill, icon in the background color. The border takes the fill's color */
+  @media (hover: hover) {
+    .vt-share .vt-share__link:hover {
+      color: var(--vt-share-hover-color, var(--vt-background-color));
+      border-color: var(--vt-share-hover-bg, var(--vt-foreground-color));
+      background-color: var(--vt-share-hover-bg, var(--vt-foreground-color));
+    }
+  }
+
+  .vt-share .vt-share__link:focus-visible {
+    color: var(--vt-share-hover-color, var(--vt-background-color));
+    border-color: var(--vt-share-hover-bg, var(--vt-foreground-color));
+    background-color: var(--vt-share-hover-bg, var(--vt-foreground-color));
     outline: 2px solid var(--vt-foreground-color);
     outline-offset: 2px;
+  }
+
+  /* Hover effect Standard: the same wipe as buttons and the Social media icons.
+     The background color follows once the wipe has crossed (0.4s), so no light
+     edge shows between it and the border. The fill is clipped, not the button,
+     so the Copy link tooltip can show outside it */
+  .vt-share--wipe .vt-share__link {
+    isolation: isolate;
+    transition:
+      color 0.2s ease,
+      background-color 0s,
+      border-color 0.2s ease;
+  }
+
+  .vt-share--wipe .vt-share__link::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--vt-share-hover-bg, var(--vt-foreground-color));
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  [dir='rtl'] .vt-share--wipe .vt-share__link::before {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  @media (hover: hover) {
+    .vt-share--wipe .vt-share__link:hover {
+      transition-delay: 0s, 0.4s, 0s;
+    }
+
+    .vt-share.vt-share--wipe .vt-share__link:hover::before {
+      clip-path: inset(0);
+    }
+  }
+
+  .vt-share--wipe .vt-share__link:focus-visible {
+    transition-delay: 0s, 0.4s, 0s;
+  }
+
+  .vt-share.vt-share--wipe .vt-share__link:focus-visible::before {
+    clip-path: inset(0);
   }
 
   /* Column on desktop (beside an article): label above, icons stacked */
@@ -126,7 +371,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .vt-share__link {
+    .vt-share .vt-share__link,
+    .vt-share--wipe .vt-share__link::before {
       transition: none;
     }
   }
