@@ -38,6 +38,8 @@
 
   <div
     class="{{ section_class }}"
+    role="region"
+    aria-label="{{ 'accessibility.newsletter' | t }}"
     {% if s.layout == 'side_by_side' %}
       style="--vt-grid-desktop: {% render 'grid-tracks', settings: s, device: 'desktop', count: 2 %};{% if tablet_columns %} --vt-grid-tablet: {% render 'grid-tracks', settings: s, device: 'tablet', count: 2 %};{% endif %} --vt-newsletter-align: {{ s.vertical_alignment }};"
     {% endif %}

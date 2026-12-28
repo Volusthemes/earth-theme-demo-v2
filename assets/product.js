@@ -211,7 +211,8 @@ document.addEventListener('change', (event) => {
   if (!root) return;
 
   // Variant picker
-  const picker = target.closest('[data-vt-variant-picker]');
+  // (only its options: the size guide and Find my size sit inside it too)
+  const picker = target.closest('[data-vt-option]')?.closest('[data-vt-variant-picker]');
   if (picker) {
     const chosen = target instanceof HTMLSelectElement ? target.selectedOptions[0] : target;
     // Combined listings: another product page holds this value

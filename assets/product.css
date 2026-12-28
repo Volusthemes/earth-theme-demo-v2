@@ -805,6 +805,15 @@ label.vt-variant-picker__legend {
   display: none;
 }
 
+/* Without JavaScript, Shopify's button never loads and the steppers do nothing:
+   leave the number field and Add to cart, which still work */
+@media (scripting: none) {
+  .vt-buy-buttons__payment,
+  .vt-quantity__button {
+    display: none;
+  }
+}
+
 .vt-buy-buttons__payment .shopify-payment-button__button {
   min-height: var(--vt-button-min-height);
   border-radius: var(--vt-button-radius, 0);
@@ -1036,6 +1045,88 @@ label.vt-variant-picker__legend {
 .vt-variant-picker__note {
   margin-inline-start: auto;
   padding-inline-start: 1rem;
+}
+
+/* Fit note and Size guide link under the sizes (blocks/_size-guide.liquid) */
+.vt-size-guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-block-start: 0.875rem;
+}
+
+/* A long note wraps beside the link instead of pushing it to its own line */
+.vt-size-guide-row__note {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: var(--vt-color-primary);
+}
+
+.vt-size-guide-row__link {
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vt-size-guide-row__link:focus-visible,
+.vt-size-finder-link:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 4px;
+}
+
+/* Theme editor only */
+.vt-size-guide-row__notice {
+  margin: 0.875rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px dashed currentColor;
+}
+
+/* "Find my size" on the same line as the option name. It comes after the
+   legend, not inside it, so it isn't read as part of the group's name */
+.vt-variant-picker__option--finder .vt-variant-picker__legend {
+  float: inline-start;
+  width: auto;
+}
+
+.vt-variant-picker__legend + .vt-size-finder-link {
+  display: flex;
+  align-items: center;
+  float: inline-end;
+  clear: none;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  margin-block-end: 0.875rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vt-color-primary);
+  cursor: pointer;
+}
+
+/* The label's padding would push the link below the option name */
+.vt-size-finder-link .vt-link-label {
+  margin-block: -0.15em;
+}
+
+.vt-size-finder-link + * {
+  clear: both;
+}
+
+.vt-size-finder-link__icon {
+  display: flex;
+  flex: none;
+  color: var(--vt-foreground-color);
+}
+
+.vt-size-finder-link__icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 /* ---------- Pickup availability ----------

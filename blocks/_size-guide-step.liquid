@@ -1,0 +1,47 @@
+{% doc %}
+  One numbered line under "How to measure" in the Size guide
+  (blocks/_size-guide.liquid). The list numbers itself.
+
+  Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: '_size-guide-step', id: 'size-guide-step' %}
+{% enddoc %}
+
+{%- if block.settings.label != blank or block.settings.text != blank -%}
+  <li class="vt-size-guide__step vt-paragraph-medium" {{ block.shopify_attributes }}>
+    <p>
+      {%- if block.settings.label != blank -%}
+        <strong>{{ block.settings.label | escape }}:</strong>{{ ' ' }}
+      {%- endif -%}
+      {{- block.settings.text -}}
+    </p>
+  </li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Measuring step",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Body part",
+      "default": "Waist"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "Measure around the narrowest part of your waist."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Measuring step",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

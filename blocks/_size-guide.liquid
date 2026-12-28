@@ -1,0 +1,582 @@
+{% doc %}
+  Size guide: a fit note and a link under the size option, and the modal the
+  link opens (size chart, unit switch, international sizes, how to measure).
+  With "Find my size", also a link beside the option name and a drawer that
+  recommends a size from the same chart (snippets/size-finder.liquid).
+
+  The chart comes from, in this order:
+  1. the product's metafield (setting "Product metafield"): multi-line text, or
+     a metaobject with the fields chart, conversion (optional), note (optional)
+  2. the chart typed in this block, for every other product
+  Without a chart there is no link: no made-up measurements on a live store.
+  The theme editor shows an example instead, marked as one.
+
+  Static block, rendered by blocks/variant-picker.liquid, which prints the
+  parts in place. Output: option position, row, Find my size link, dialogs,
+  separated by <!--vt-size-guide-->. The dialogs stay out of the region that is replaced on
+  a variant change. Styles: assets/size-guide.css, loaded by the link.
+
+  @param {string} dialog_id - ID of the modal, for the link's aria-controls
+
+  @example
+  {% content_for 'block', type: '_size-guide', id: 'size-guide', dialog_id: 'size-guide' %}
+{% enddoc %}
+
+{%- capture vt_break %}
+{% endcapture -%}
+{%- capture vt_steps -%}{% content_for 'blocks' %}{%- endcapture -%}
+
+{%- liquid
+  assign bs = block.settings
+  assign vt_product = closest.product
+
+  # The option the link belongs to
+  assign vt_position = 0
+  assign vt_names = bs.size_option | split: ','
+  for option in vt_product.options_with_values
+    assign vt_option_handle = option.name | handle
+    for vt_name in vt_names
+      assign vt_name_handle = vt_name | strip | handle
+      if vt_position == 0 and vt_name_handle == vt_option_handle
+        assign vt_position = option.position
+      endif
+    endfor
+  endfor
+
+  assign vt_chart = bs.chart
+  assign vt_conversion = bs.conversion
+  assign vt_note = bs.note
+
+  assign vt_path = bs.metafield | strip | split: '.'
+  if vt_path.size == 2
+    assign vt_namespace = vt_path[0]
+    assign vt_key = vt_path[1]
+    assign vt_metafield = vt_product.metafields[vt_namespace][vt_key]
+    if vt_metafield.type contains 'metaobject'
+      assign vt_guide = vt_metafield.value
+      if vt_guide.chart.value != blank
+        assign vt_chart = vt_guide.chart.value
+        assign vt_conversion = vt_guide.conversion.value
+        assign vt_note = vt_guide.note.value | default: bs.note
+      endif
+    elsif vt_metafield.value != blank
+      assign vt_chart = vt_metafield.value
+      assign vt_conversion = ''
+    endif
+  endif
+
+  assign vt_example = false
+  if vt_chart == blank and request.design_mode
+    assign vt_example = true
+    assign vt_chart = 'Size,Bust,Waist,Hips/XS,80-84,62-66,88-92/S,84-88,66-70,92-96/M,88-92,70-74,96-100/L,92-96,74-78,100-104/XL,96-102,78-84,104-110' | replace: '/', vt_break
+    assign vt_conversion = 'Size,US,UK,EU/XS,0-2,4-6,32-34/S,4-6,8-10,36-38/M,8-10,12-14,40-42/L,12-14,16-18,44-46/XL,16-18,20-22,48-50' | replace: '/', vt_break
+  endif
+
+  assign vt_has_guide = false
+  if vt_position > 0 and vt_chart != blank and bs.link_label != blank
+    assign vt_has_guide = true
+  endif
+  assign vt_has_steps = false
+  if vt_steps contains '<li'
+    assign vt_has_steps = true
+  endif
+  assign vt_title_id = dialog_id | append: '-title'
+-%}
+
+{%- if vt_has_guide -%}
+  {%- capture vt_chart_table -%}
+    {%- render 'size-table', text: vt_chart, caption: bs.chart_label, unit: bs.unit -%}
+  {%- endcapture -%}
+{%- endif -%}
+
+{%- liquid
+  # Find my size needs at least one column of numbers
+  assign vt_has_finder = false
+  if vt_has_guide and bs.finder_label != blank and vt_chart_table contains 'data-unit='
+    assign vt_has_finder = true
+  endif
+  assign vt_finder_id = dialog_id | append: '-finder'
+
+  # Theme editor: sizes of the product that the chart doesn't have
+  assign vt_missing = ''
+  if vt_has_finder and request.design_mode and vt_example == false
+    for option in vt_product.options_with_values
+      if option.position == vt_position
+        for value in option.values
+          assign vt_size_name = value.name | strip | downcase | escape
+          assign vt_size_attribute = 'data-size="' | append: vt_size_name | append: '"'
+          unless vt_chart_table contains vt_size_attribute
+            if vt_missing != ''
+              assign vt_missing = vt_missing | append: ', '
+            endif
+            assign vt_missing = vt_missing | append: value.name
+          endunless
+        endfor
+      endif
+    endfor
+  endif
+-%}
+{%- capture vt_guide_styles -%}
+  {{ 'modal.css' | asset_url }} {{ 'drawer.css' | asset_url }} {{ 'size-guide.css' | asset_url }}
+{%- endcapture -%}
+{%- capture vt_finder_styles -%}
+  {{ 'modal.css' | asset_url }} {{ 'drawer.css' | asset_url }} {{ 'size-finder.css' | asset_url }}
+{%- endcapture -%}
+
+{{- vt_position -}}
+<!--vt-size-guide-->
+{%- if vt_position > 0 -%}
+  {%- if vt_has_guide or bs.fit != blank or bs.model != blank -%}
+    <div class="vt-size-guide-row vt-paragraph-small">
+      {%- if bs.fit != blank or bs.model != blank -%}
+        <p class="vt-size-guide-row__note">
+          {%- if bs.fit != blank -%}
+            {{- 'products.size_guide.fit_html' | t: value: bs.fit -}}
+            {{- ' ' -}}
+          {%- endif -%}
+          {{- bs.model | escape -}}
+        </p>
+      {%- endif -%}
+      {%- if vt_has_guide -%}
+        <button
+          type="button"
+          class="vt-size-guide-row__link vt-link vt-text-link--underline"
+          aria-haspopup="dialog"
+          aria-controls="{{ dialog_id }}"
+          data-vt-drawer-open
+          data-styles="{{ vt_guide_styles }}"
+        >
+          <span class="vt-link-label">{{ bs.link_label | escape }}</span>
+        </button>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+  {%- if vt_missing != blank -%}
+    <p class="vt-size-guide-row__notice vt-paragraph-small">{{ 'products.size_finder.editor_missing_sizes' | t: sizes: vt_missing }}</p>
+  {%- endif -%}
+{%- endif -%}
+<!--vt-size-guide-->
+{%- if vt_has_finder -%}
+  <button
+    type="button"
+    class="vt-size-finder-link vt-link vt-paragraph-small"
+    aria-haspopup="dialog"
+    aria-controls="{{ vt_finder_id }}"
+    data-vt-drawer-open
+    data-styles="{{ vt_finder_styles }}"
+  >
+    <span class="vt-size-finder-link__icon" aria-hidden="true">{% render 'icons', icon: 'ai-sizing' %}</span>
+    <span class="vt-link-label">{{ bs.finder_label | escape }}</span>
+  </button>
+{%- endif -%}
+<!--vt-size-guide-->
+{%- if vt_has_guide -%}
+  {%- liquid
+    # The unit selected when the guide opens
+    assign vt_system = 'cm'
+    if bs.unit_first == 'in'
+      assign vt_system = 'in'
+    elsif bs.unit_first == 'country' and localization.country.unit_system == 'imperial'
+      assign vt_system = 'in'
+    endif
+  -%}
+
+  <script src="{{ 'drawer-open.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'size-guide.js' | asset_url }}" type="module"></script>
+
+  <dialog
+    class="vt-modal vt-modal--center vt-size-guide"
+    id="{{ dialog_id }}"
+    aria-labelledby="{{ vt_title_id }}"
+    data-vt-size-guide
+    data-vt-editor-open
+    {{ block.shopify_attributes }}
+  >
+    <div class="vt-modal__sheet">
+      <div class="vt-modal__panel vt-drawer__panel">
+        {%- assign vt_title = bs.link_label | escape -%}
+        {% render 'drawer-header', title: vt_title, title_id: vt_title_id %}
+
+        <div class="vt-drawer__body vt-size-guide__body">
+          {%- if vt_example -%}
+            <p class="vt-size-guide__example vt-paragraph-small">{{ 'products.size_guide.editor_example' | t }}</p>
+          {%- endif -%}
+
+          {%- if vt_has_steps -%}
+            <div class="vt-size-guide__tabs" role="tablist" aria-label="{{ 'products.size_guide.tabs_label' | t }}">
+              <button
+                type="button"
+                class="vt-size-guide__tab vt-paragraph-small"
+                role="tab"
+                id="{{ dialog_id }}-tab-chart"
+                aria-controls="{{ dialog_id }}-chart"
+                aria-selected="true"
+              >
+                {{- 'products.size_guide.chart_tab' | t -}}
+              </button>
+              <button
+                type="button"
+                class="vt-size-guide__tab vt-paragraph-small"
+                role="tab"
+                id="{{ dialog_id }}-tab-measure"
+                aria-controls="{{ dialog_id }}-measure"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                {{- 'products.size_guide.measure_tab' | t -}}
+              </button>
+            </div>
+          {%- endif -%}
+
+          <div class="vt-size-guide__panels">
+            <div
+              class="vt-size-guide__panel"
+              id="{{ dialog_id }}-chart"
+              {% if vt_has_steps %}
+                role="tabpanel" aria-labelledby="{{ dialog_id }}-tab-chart"
+              {% endif %}
+            >
+              <div class="vt-size-guide__bar">
+                {%- if bs.chart_label != blank -%}
+                  <p class="vt-paragraph-medium">{{ bs.chart_label | escape }}</p>
+                {%- endif -%}
+                {%- if vt_chart_table contains 'data-unit=' -%}
+                  <fieldset class="vt-size-guide__units">
+                    <legend class="vt-visually-hidden">{{ 'products.size_guide.units_label' | t }}</legend>
+                    <input
+                      type="radio"
+                      class="vt-visually-hidden"
+                      id="{{ dialog_id }}-cm"
+                      name="{{ dialog_id }}-unit"
+                      value="cm"
+                      data-vt-size-unit
+                      {% if vt_system == 'cm' %}
+                        checked
+                      {% endif %}
+                    >
+                    <label class="vt-paragraph-small" for="{{ dialog_id }}-cm">{{ 'products.size_guide.cm' | t }}</label>
+                    <input
+                      type="radio"
+                      class="vt-visually-hidden"
+                      id="{{ dialog_id }}-in"
+                      name="{{ dialog_id }}-unit"
+                      value="in"
+                      data-vt-size-unit
+                      {% if vt_system == 'in' %}
+                        checked
+                      {% endif %}
+                    >
+                    <label class="vt-paragraph-small" for="{{ dialog_id }}-in">{{ 'products.size_guide.in' | t }}</label>
+                  </fieldset>
+                  <template data-vt-size-units>
+                    {
+                      "cm": {{ 'products.size_guide.cm' | t | json }},
+                      "in": {{ 'products.size_guide.in' | t | json }},
+                      "kg": {{ 'products.size_guide.kg' | t | json }},
+                      "lb": {{ 'products.size_guide.lb' | t | json }}
+                    }
+                  </template>
+                {%- endif -%}
+              </div>
+
+              {{ vt_chart_table }}
+
+              {%- if vt_note != blank -%}
+                <p class="vt-size-guide__note vt-paragraph-medium">{{ vt_note }}</p>
+              {%- endif -%}
+
+              {%- if vt_conversion != blank -%}
+                <details class="vt-size-guide__more">
+                  <summary class="vt-paragraph-small">
+                    <span>{{ bs.conversion_heading | escape }}</span>
+                    <span class="vt-size-guide__more-icon" aria-hidden="true">{% render 'icons', icon: 'arrow-down-right' %}</span>
+                  </summary>
+                  {% render 'size-table', text: vt_conversion, caption: bs.conversion_heading %}
+                </details>
+              {%- endif -%}
+
+              {%- if vt_has_finder -%}
+                <div class="vt-size-guide__finder">
+                  <span class="vt-size-guide__finder-icon" aria-hidden="true">{% render 'icons', icon: 'artificial-intelligence' %}</span>
+                  <div class="vt-size-guide__finder-text">
+                    {%- if bs.finder_heading != blank -%}
+                      <p class="vt-size-guide__finder-heading vt-paragraph-small">{{ bs.finder_heading | escape }}</p>
+                    {%- endif -%}
+                    {%- if bs.finder_text != blank -%}
+                      <p class="vt-paragraph-small">{{ bs.finder_text }}</p>
+                    {%- endif -%}
+                  </div>
+                  <button
+                    type="button"
+                    class="vt-button vt-button--primary{% if settings.buttons_hover_effect == 'standard' %} vt-button--hover-standard{% endif %}"
+                    aria-haspopup="dialog"
+                    aria-controls="{{ vt_finder_id }}"
+                    data-vt-drawer-open
+                    data-vt-drawer-swap
+                    data-styles="{{ vt_finder_styles }}"
+                  >
+                    <span class="vt-button-label">{{ bs.finder_label | escape }}</span>
+                  </button>
+                </div>
+              {%- endif -%}
+            </div>
+
+            {%- if vt_has_steps -%}
+              <div
+                class="vt-size-guide__panel"
+                id="{{ dialog_id }}-measure"
+                role="tabpanel"
+                aria-labelledby="{{ dialog_id }}-tab-measure"
+                inert
+              >
+                <div class="vt-size-guide__measure">
+                  {%- if bs.figure == 'drawing' or bs.figure == 'image' and bs.image != blank -%}
+                    <div class="vt-size-guide__figure">
+                      {%- if bs.figure == 'image' -%}
+                        {{
+                          bs.image
+                          | image_url: width: 1000
+                          | image_tag: class: 'vt-size-guide__image', widths: '260, 520, 800, 1000', sizes: '(min-width: 750px) 257px, 100vw', loading: 'lazy'
+                        }}
+                      {%- else -%}
+                        <div class="vt-size-guide__drawing" role="img" aria-label="{{ 'products.size_guide.figure_alt' | t }}">
+                          {% render 'icons', icon: 'body-measurement-guide' %}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                  <ol class="vt-size-guide__steps" role="list">{{ vt_steps }}</ol>
+                </div>
+                {%- if bs.tip != blank -%}
+                  <div class="vt-size-guide__tip">
+                    <span class="vt-size-guide__tip-icon" aria-hidden="true">{% render 'icons', icon: 'lightbulb' %}</span>
+                    <p class="vt-paragraph-small">{{ bs.tip }}</p>
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {%- if vt_has_finder -%}
+    {%- liquid
+      assign vt_finder_system = 'metric'
+      if vt_system == 'in'
+        assign vt_finder_system = 'imperial'
+      endif
+    -%}
+    <script src="{{ 'size-finder.js' | asset_url }}" type="module"></script>
+    {% render 'size-finder',
+      id: vt_finder_id,
+      guide_id: dialog_id,
+      title: bs.finder_label,
+      product_title: vt_product.title,
+      system: vt_finder_system,
+      guide_styles: vt_guide_styles
+    %}
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Size guide",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_size-guide-step"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "Size guide",
+      "info": "Leave empty to remove the size guide."
+    },
+    {
+      "type": "text",
+      "id": "fit",
+      "label": "Fit",
+      "placeholder": "Relaxed",
+      "info": "Shows under the sizes as \"Fit: Relaxed.\" Fits differ by product? Connect a product metafield instead of typing. Hidden when empty."
+    },
+    {
+      "type": "text",
+      "id": "model",
+      "label": "Model",
+      "placeholder": "Model is 172cm and wears S.",
+      "info": "Shows after the fit. Connect a product metafield to vary it by product. Hidden when empty."
+    },
+    {
+      "type": "text",
+      "id": "size_option",
+      "label": "Size option name",
+      "default": "Size",
+      "info": "The link shows under this product option. Separate several names with commas."
+    },
+    {
+      "type": "header",
+      "content": "Size chart"
+    },
+    {
+      "type": "paragraph",
+      "content": "Copy your table from Excel or Google Sheets and paste it below, headings included. Or type one size per line, with commas between columns. The link shows on your store once there is a chart."
+    },
+    {
+      "type": "textarea",
+      "id": "chart",
+      "label": "Measurements",
+      "placeholder": "Size, Bust, Waist, Hips"
+    },
+    {
+      "type": "select",
+      "id": "unit",
+      "label": "Measurements are in",
+      "options": [
+        {
+          "value": "cm",
+          "label": "Centimeters"
+        },
+        {
+          "value": "in",
+          "label": "Inches"
+        }
+      ],
+      "default": "cm",
+      "info": "Shoppers can switch; the theme converts the numbers. A weight column is in kg with centimeters and in lb with inches, unless its heading says otherwise, such as \"Weight (kg)\"."
+    },
+    {
+      "type": "select",
+      "id": "unit_first",
+      "label": "Show first",
+      "options": [
+        {
+          "value": "cm",
+          "label": "Centimeters"
+        },
+        {
+          "value": "in",
+          "label": "Inches"
+        },
+        {
+          "value": "country",
+          "label": "Shopper's country"
+        }
+      ],
+      "default": "cm",
+      "info": "The unit selected when the size guide opens. Shopper's country shows inches in countries that use them, such as the United States."
+    },
+    {
+      "type": "text",
+      "id": "chart_label",
+      "label": "Heading",
+      "default": "Body measurements"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "note",
+      "label": "Note",
+      "default": "These are body measurements, not garment measurements."
+    },
+    {
+      "type": "header",
+      "content": "Find my size"
+    },
+    {
+      "type": "paragraph",
+      "content": "Recommends a size from your size chart. Use the same size names as your product options, write measurements as numbers such as 95-99, and add Height and Weight columns for the quickest answer."
+    },
+    {
+      "type": "text",
+      "id": "finder_label",
+      "label": "Link label",
+      "default": "Find my size",
+      "info": "Leave empty to remove Find my size."
+    },
+    {
+      "type": "text",
+      "id": "finder_heading",
+      "label": "Heading in the size guide",
+      "default": "Not sure about your size?"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "finder_text",
+      "label": "Text in the size guide",
+      "default": "Answer a few quick questions and we'll recommend one."
+    },
+    {
+      "type": "header",
+      "content": "International sizes"
+    },
+    {
+      "type": "textarea",
+      "id": "conversion",
+      "label": "Size conversion",
+      "placeholder": "Size, US, UK, EU",
+      "info": "Same format as the measurements. Hidden when empty."
+    },
+    {
+      "type": "text",
+      "id": "conversion_heading",
+      "label": "Heading",
+      "default": "International size conversion"
+    },
+    {
+      "type": "header",
+      "content": "Charts for different products"
+    },
+    {
+      "type": "text",
+      "id": "metafield",
+      "label": "Product metafield",
+      "default": "custom.size_guide",
+      "info": "A product with this metafield shows its own chart instead of the one above. It can be multi-line text, or a metaobject with the fields chart, conversion and note."
+    },
+    {
+      "type": "header",
+      "content": "How to measure"
+    },
+    {
+      "type": "paragraph",
+      "content": "Steps are blocks inside this one. Without steps, only the size chart shows."
+    },
+    {
+      "type": "select",
+      "id": "figure",
+      "label": "Picture",
+      "options": [
+        {
+          "value": "drawing",
+          "label": "Drawing: bust, waist, hips"
+        },
+        {
+          "value": "image",
+          "label": "Your image"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "drawing"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "visible_if": "{{ block.settings.figure == 'image' }}"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "tip",
+      "label": "Tip",
+      "default": "Use a soft measuring tape and keep it snug, not tight. Measure over light clothing or underwear."
+    }
+  ]
+}
+{% endschema %}

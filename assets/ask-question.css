@@ -50,7 +50,13 @@
   list-style: none;
 }
 
-.vt-ask__answer + .vt-ask__answer {
+/* "Find my size" stays hidden on products without a size chart */
+.vt-ask__answers:not(:has(.vt-ask__answer:not([hidden]))),
+.vt-ask__answers:not(:has(.vt-ask__answer:not([hidden]))) + .vt-ask__divider {
+  display: none;
+}
+
+.vt-ask__answer:not([hidden]) ~ .vt-ask__answer {
   border-block-start: 1px solid var(--vt-ask-line);
 }
 
@@ -62,10 +68,16 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  width: 100%;
   min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
   font-weight: 600;
+  text-align: start;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .vt-ask__answer-link:focus-visible {

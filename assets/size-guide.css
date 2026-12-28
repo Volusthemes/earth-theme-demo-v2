@@ -1,0 +1,540 @@
+/* ==========================================================================
+   Size guide modal (blocks/_size-guide.liquid). Loaded by its link, after
+   modal.css (shell: centered box, bottom sheet on phones) and drawer.css
+   (header, scrolling body).
+   ========================================================================== */
+
+.vt-size-guide {
+  --vt-modal-width: 45rem;
+  --vt-drawer-padding: clamp(1.25rem, 0.95rem + 1.2vw, 1.875rem);
+  --vt-size-line: color-mix(in srgb, var(--vt-foreground-color) 18%, transparent);
+  --vt-size-tint: color-mix(in srgb, var(--vt-foreground-color) 6%, var(--vt-background-color));
+  --vt-size-soft: var(
+    --vt-color-secondary-light,
+    color-mix(in srgb, var(--vt-color-secondary, var(--vt-foreground-color)) 15%, var(--vt-background-color))
+  );
+}
+
+/* ---------- Opening and closing ----------
+   The box settles into place: a short rise with a touch of scale on larger
+   screens, a full slide from the bottom edge on phones. Transitions, not
+   keyframes, so closing plays too and an interrupted opening turns back from
+   where it is. Only transform and opacity move (compositor only). */
+
+.vt-modal.vt-size-guide[open] .vt-modal__sheet {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vt-modal.vt-size-guide {
+    --vt-size-out: translateY(1.75rem) scale(0.97);
+    --vt-size-fade: 0;
+    opacity: 1;
+    transition:
+      display 0.28s allow-discrete,
+      overlay 0.28s allow-discrete;
+  }
+
+  .vt-modal.vt-size-guide::backdrop {
+    transition:
+      opacity 0.28s ease-in,
+      display 0.28s allow-discrete,
+      overlay 0.28s allow-discrete;
+  }
+
+  .vt-modal.vt-size-guide[open]::backdrop {
+    transition-duration: 0.4s;
+    transition-timing-function: ease-out;
+  }
+
+  .vt-modal.vt-size-guide .vt-modal__sheet {
+    opacity: var(--vt-size-fade);
+    transform: var(--vt-size-out);
+    transition:
+      transform 0.28s cubic-bezier(0.4, 0, 1, 1),
+      opacity 0.2s ease-in;
+  }
+
+  .vt-modal.vt-size-guide[open] .vt-modal__sheet {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.3s ease-out;
+  }
+
+  @starting-style {
+    .vt-modal.vt-size-guide[open] {
+      opacity: 1;
+    }
+
+    .vt-modal.vt-size-guide[open] .vt-modal__sheet {
+      opacity: var(--vt-size-fade);
+      transform: var(--vt-size-out);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .vt-modal.vt-size-guide {
+      --vt-size-out: translateY(100%);
+      --vt-size-fade: 1;
+    }
+
+    .vt-modal.vt-size-guide[open] .vt-modal__sheet {
+      transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+}
+
+/* The dialog keeps its layout while it closes; hidden otherwise */
+.vt-modal.vt-size-guide {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+.vt-modal.vt-size-guide:not([open]) {
+  display: none;
+}
+
+@media screen and (min-width: 750px) {
+  .vt-modal.vt-size-guide {
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .vt-size-guide .vt-modal__panel {
+    /* Drawers > Corner radius */
+    border-radius: var(--vt-drawer-radius, 0);
+  }
+}
+
+/* As tall as its content, up to the screen; then the body scrolls */
+.vt-size-guide .vt-drawer__panel.vt-modal__panel {
+  flex: 0 1 auto;
+  height: auto;
+}
+
+.vt-size-guide__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding-block: 1.75rem var(--vt-drawer-padding);
+  color: var(--vt-color-primary);
+}
+
+.vt-size-guide__body > * {
+  flex: none;
+}
+
+.vt-size-guide__body p {
+  margin: 0;
+}
+
+.vt-size-guide__example {
+  padding: 0.75rem 1rem;
+  border: 1px dashed currentColor;
+}
+
+/* ---------- Tabs ---------- */
+
+.vt-size-guide__tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 0.25rem;
+  border-radius: var(--vt-button-radius, 0);
+  background: var(--vt-size-soft);
+}
+
+.vt-size-guide__tab {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: var(--vt-button-radius, 0);
+  background: transparent;
+  color: var(--vt-foreground-color);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.vt-size-guide__tab[aria-selected='true'] {
+  background: var(--vt-foreground-color);
+  color: var(--vt-background-color);
+}
+
+.vt-size-guide__tab:focus-visible,
+.vt-size-guide__more > summary:focus-visible,
+.vt-size-table:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+/* Both tabs share one cell on larger screens, so the box keeps its height and
+   doesn't jump when the tab changes */
+.vt-size-guide__panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vt-size-guide__panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+.vt-size-guide__panel[inert] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* An open size conversion doesn't stretch the other tab */
+.vt-size-guide__panel[inert] .vt-size-guide__more > .vt-size-table {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .vt-size-guide__panel[inert] {
+    display: none;
+  }
+}
+
+/* ---------- Heading and units ---------- */
+
+.vt-size-guide__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-block-end: 1rem;
+}
+
+.vt-size-guide__units {
+  position: relative;
+  display: flex;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--vt-foreground-color);
+  border-radius: var(--vt-button-radius, 0);
+  color: var(--vt-foreground-color);
+}
+
+.vt-size-guide__units label {
+  display: grid;
+  place-items: center;
+  min-width: 3.25rem;
+  min-height: 2.5rem;
+  padding-inline: 0.75rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.vt-size-guide__units input:checked + label {
+  background: var(--vt-foreground-color);
+  color: var(--vt-background-color);
+}
+
+.vt-size-guide__units:has(input:focus-visible) {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: 2px;
+}
+
+/* ---------- Tables ---------- */
+
+.vt-size-table {
+  overflow-x: auto;
+  border: 1px solid var(--vt-foreground-color);
+  overscroll-behavior-x: contain;
+}
+
+.vt-size-table__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.vt-size-table__table :is(th, td) {
+  padding: 0.625rem clamp(0.5rem, 2.4cqi, 1rem);
+  background: var(--vt-background-color);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.vt-size-table__table th {
+  color: var(--vt-foreground-color);
+  font-weight: 600;
+}
+
+/* The size stays in view when many columns scroll sideways */
+.vt-size-table__table :is(th, td):first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+.vt-size-table__table thead th {
+  border-block-end: 1px solid var(--vt-foreground-color);
+  background: var(--vt-size-tint);
+}
+
+.vt-size-table__table tbody tr:nth-child(even) > * {
+  background: var(--vt-size-tint);
+}
+
+.vt-size-table__table tbody tr:not(:last-child) > * {
+  border-block-end: 1px solid var(--vt-size-line);
+}
+
+/* The size picked on the page */
+.vt-size-table__table tbody tr[aria-current] > * {
+  background: var(--vt-size-soft);
+  color: var(--vt-foreground-color);
+  font-weight: 600;
+}
+
+.vt-size-table__table tbody tr[aria-current] > :first-child {
+  box-shadow: inset 0.25rem 0 0 var(--vt-color-secondary, var(--vt-foreground-color));
+}
+
+[dir='rtl'] .vt-size-table__table tbody tr[aria-current] > :first-child {
+  box-shadow: inset -0.25rem 0 0 var(--vt-color-secondary, var(--vt-foreground-color));
+}
+
+.vt-size-guide__note {
+  padding-block-start: 1.25rem;
+}
+
+/* ---------- International sizes ---------- */
+
+.vt-size-guide__more {
+  margin-block-start: 1.5rem;
+  border-block: 1px solid var(--vt-foreground-color);
+  interpolate-size: allow-keywords;
+}
+
+.vt-size-guide__more[open] {
+  border-block-end-color: transparent;
+}
+
+.vt-size-guide__more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+  padding-inline: 0.25rem;
+  color: var(--vt-foreground-color);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.vt-size-guide__more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.vt-size-guide__more-icon {
+  display: flex;
+  flex: none;
+  width: 0.75rem;
+}
+
+.vt-size-guide__more-icon svg {
+  width: 100%;
+  height: auto;
+}
+
+.vt-size-guide__more[open] .vt-size-guide__more-icon {
+  rotate: -90deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vt-size-guide__more-icon {
+    transition: rotate 0.3s ease;
+  }
+
+  .vt-size-guide__more::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s cubic-bezier(0.33, 1, 0.68, 1),
+      content-visibility 0.35s allow-discrete;
+  }
+
+  .vt-size-guide__more[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* ---------- Find my size ---------- */
+
+.vt-size-guide__finder {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-block-start: 1.25rem;
+  padding: 1rem;
+  border-radius: var(--vt-box-radius, 0);
+  background: var(--vt-size-tint);
+}
+
+.vt-size-guide__finder-icon {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  margin-block-start: 0.125rem;
+  color: var(--vt-foreground-color);
+}
+
+.vt-size-guide__finder-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.vt-size-guide__finder-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.vt-size-guide__finder-heading {
+  font-weight: 600;
+}
+
+.vt-size-guide__finder .vt-button {
+  flex: none;
+}
+
+@container (max-width: 32rem) {
+  .vt-size-guide__finder {
+    flex-wrap: wrap;
+  }
+
+  .vt-size-guide__finder-text {
+    flex: 1 1 calc(100% - 2rem);
+  }
+}
+
+/* ---------- How to measure ---------- */
+
+.vt-size-guide__measure {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.vt-size-guide__figure {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--vt-foreground-color);
+  border-radius: var(--vt-media-radius, 0);
+  background: var(--vt-color-accent, var(--vt-size-soft));
+  color: var(--vt-foreground-color);
+}
+
+.vt-size-guide__drawing {
+  height: 18rem;
+  margin-block: 1.75rem;
+}
+
+.vt-size-guide__drawing svg {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.vt-size-guide__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vt-size-guide__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: vt-step;
+}
+
+.vt-size-guide__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 1.125rem 0.875rem;
+  border-block-end: 1px solid var(--vt-size-line);
+  counter-increment: vt-step;
+}
+
+.vt-size-guide__step::before {
+  content: counter(vt-step);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block-start: 0.125rem;
+  border-radius: 50%;
+  background: var(--vt-foreground-color);
+  color: var(--vt-background-color);
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.vt-size-guide__tip {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-block-start: 1.75rem;
+  padding: 1rem;
+  border-radius: var(--vt-box-radius, 0);
+  background: var(--vt-size-soft);
+}
+
+.vt-size-guide__tip-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--vt-icon-radius, 50%);
+  background: var(--vt-color-secondary, var(--vt-foreground-color));
+  color: var(--vt-background-color);
+}
+
+.vt-size-guide__tip-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media screen and (min-width: 750px) {
+  .vt-size-guide__measure:has(.vt-size-guide__figure) {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1.875rem;
+  }
+
+  .vt-size-guide__drawing {
+    height: 15rem;
+    margin-block: 2rem;
+  }
+}
+
+/* Phones held sideways: the header scrolls away with the content */
+@media screen and (max-height: 31.25rem) {
+  .vt-modal.vt-size-guide {
+    padding: 0;
+  }
+
+  .vt-size-guide .vt-drawer__header {
+    padding-block: 0.75rem;
+  }
+}

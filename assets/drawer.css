@@ -180,6 +180,11 @@
   margin: 0;
 }
 
+.vt-drawer__subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--vt-color-primary);
+}
+
 /* Loading spinner beside the close button (facets and other async drawers).
    Shown through [data-loading] on the dialog; the close button stays usable. */
 .vt-drawer__spinner {

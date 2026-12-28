@@ -6,6 +6,9 @@
  *     data-vt-drawer-open data-styles="modal.css-url drawer.css-url">
  *   <dialog class="vt-modal vt-drawer" id="DRAWER_ID"> … </dialog>
  *
+ * data-vt-drawer-swap on a button inside a dialog closes that dialog first, so
+ * the size guide and Find my size replace each other instead of piling up.
+ *
  * The listed stylesheets load on first open, so the drawer never opens
  * unstyled and pages that never open one don't pay for them. The shell (Esc,
  * backdrop, focus, round close) comes from assets/modal.js.
@@ -19,6 +22,14 @@ import { loadStylesheet, setupModal } from '@theme/modal';
 const loadStyles = (button) =>
   Promise.all((button.dataset.styles || '').split(' ').filter(Boolean).map(loadStylesheet));
 
+/** Ready before the click: no wait between the click and the first frame */
+const prepare = (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-vt-drawer-open]') : null;
+  if (button) loadStyles(button);
+};
+document.addEventListener('pointerover', prepare, { passive: true });
+document.addEventListener('focusin', prepare);
+
 document.addEventListener('click', async (event) => {
   const target = event.target instanceof Element ? event.target : null;
   const button = target?.closest('[data-vt-drawer-open]');
@@ -29,6 +40,8 @@ document.addEventListener('click', async (event) => {
 
   await loadStyles(button);
 
+  if (button.hasAttribute('data-vt-drawer-swap')) button.closest('dialog')?.close();
+
   // A keyboard click has no pointer position (0, 0): don't place the round close there
   const pointer = event.detail > 0 ? { x: event.clientX, y: event.clientY } : undefined;
   setupModal(dialog).open({ pointer });
@@ -37,7 +50,7 @@ document.addEventListener('click', async (event) => {
 // Theme editor: selecting a block that shows inside a drawer opens the drawer,
 // leaving it closes it. The opener button knows the stylesheets to load.
 if (window.Shopify?.designMode) {
-  const drawerOf = (event) => event.target.closest?.('dialog.vt-drawer');
+  const drawerOf = (event) => event.target.closest?.('dialog.vt-drawer, dialog[data-vt-editor-open]');
 
   document.addEventListener('shopify:block:select', async (event) => {
     const dialog = drawerOf(event);

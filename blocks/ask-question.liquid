@@ -97,6 +97,14 @@
           "type": "_ask-question-drawer",
           "static": true,
           "blocks": {
+            "size_finder": {
+              "type": "_ask-question-link",
+              "settings": {
+                "icon": "ai-sizing",
+                "label": "Find my size",
+                "action": "size_finder"
+              }
+            },
             "shipping": {
               "type": "_ask-question-link",
               "settings": {
@@ -106,6 +114,7 @@
             }
           },
           "block_order": [
+            "size_finder",
             "shipping"
           ]
         }

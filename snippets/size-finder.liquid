@@ -1,0 +1,393 @@
+{% doc %}
+  Find my size: a three-step drawer that recommends a size from the size chart
+  of blocks/_size-guide.liquid. Height and weight, then fit (and optional exact
+  measurements), then the result. Nothing here is estimated: every size, column
+  and number comes from the chart, read from the size guide on the page, so a
+  changed chart changes the drawer too. Without height and weight columns the
+  first step asks for the chart's own measurements.
+
+  assets/size-finder.js runs it. Styles: assets/size-finder.css, loaded by the
+  buttons that open it.
+
+  @param {string} id - ID of the drawer, for the openers' aria-controls
+  @param {string} guide_id - ID of the size guide modal that holds the chart
+  @param {string} title - Drawer title
+  @param {string} product_title - Name of the product, for the result
+  @param {string} system - "metric" or "imperial": the units selected at first
+  @param {string} guide_styles - Stylesheets of the size guide, for the link back to it
+
+  @example
+  {% render 'size-finder', id: 'size-finder', guide_id: 'size-guide', title: 'Find my size', product_title: product.title, system: 'metric', guide_styles: '' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_title = title | escape
+  assign vt_title_id = id | append: '-title'
+  assign vt_form_id = id | append: '-form'
+  assign vt_button_class = 'vt-button vt-button--primary'
+  if settings.buttons_hover_effect == 'standard'
+    assign vt_button_class = vt_button_class | append: ' vt-button--hover-standard'
+  endif
+  assign vt_subtitle = 'products.size_finder.details.subtitle' | t
+-%}
+
+<dialog
+  class="vt-modal vt-drawer vt-drawer--end vt-finder{% if settings.drawer_style == 'floating' %} vt-modal--floating{% endif %}"
+  id="{{ id }}"
+  aria-labelledby="{{ vt_title_id }}"
+  data-vt-size-finder
+  data-guide="{{ guide_id }}"
+  data-step="details"
+  data-system="{{ system }}"
+>
+  <div class="vt-modal__sheet">
+    <div class="vt-modal__panel vt-drawer__panel">
+      {% render 'drawer-header', title: vt_title, title_id: vt_title_id, subtitle: vt_subtitle %}
+
+      <div class="vt-drawer__body vt-finder__body">
+        <form class="vt-finder__form" id="{{ vt_form_id }}" novalidate autocomplete="off" data-vt-finder-form>
+          {%- comment -%} Step 1: height and weight {%- endcomment -%}
+          <div
+            class="vt-finder__step"
+            role="group"
+            tabindex="-1"
+            aria-label="{{ 'products.size_finder.step' | t: number: 1, total: 2 }}"
+            data-vt-finder-step="details"
+            data-subtitle="{{ vt_subtitle }}"
+          >
+            <fieldset class="vt-finder__units">
+              <legend class="vt-finder__label vt-paragraph-small">{{ 'products.size_finder.details.units' | t }}</legend>
+              <div class="vt-finder__switch">
+                {%- assign vt_systems = 'metric,imperial' | split: ',' -%}
+                {%- for vt_system in vt_systems -%}
+                  <input
+                    type="radio"
+                    class="vt-visually-hidden"
+                    id="{{ id }}-{{ vt_system }}"
+                    name="{{ id }}-system"
+                    value="{{ vt_system }}"
+                    data-vt-finder-system
+                    {% if vt_system == system %}
+                      checked
+                    {% endif %}
+                  >
+                  <label class="vt-paragraph-small" for="{{ id }}-{{ vt_system }}">
+                    {%- if vt_system == 'metric' -%}
+                      {{- 'products.size_finder.details.metric' | t -}}
+                    {%- else -%}
+                      {{- 'products.size_finder.details.imperial' | t -}}
+                    {%- endif -%}
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+
+            <div class="vt-finder__fields vt-finder__fields--body">
+              <div class="vt-finder__field vt-field vt-field--above" data-vt-finder-field="height" hidden>
+                <div class="vt-finder__field-head">
+                  <label class="vt-finder__label vt-paragraph-small" for="{{ id }}-height">{{ 'products.size_finder.details.height' | t }}</label>
+                  <span class="vt-finder__unit vt-paragraph-small" id="{{ id }}-height-unit" data-vt-finder-only="metric">
+                    {{- 'products.size_guide.cm' | t -}}
+                  </span>
+                </div>
+                <div class="vt-finder__control" data-vt-finder-only="metric">
+                  <input
+                    class="vt-input"
+                    id="{{ id }}-height"
+                    type="text"
+                    inputmode="decimal"
+                    maxlength="6"
+                    aria-describedby="{{ id }}-height-unit {{ id }}-height-error"
+                    data-vt-finder-input="value"
+                  >
+                  <span class="vt-finder__icon" aria-hidden="true">{% render 'icons', icon: 'height' %}</span>
+                </div>
+                <div class="vt-finder__pair" data-vt-finder-only="imperial">
+                  <div class="vt-finder__control">
+                    <input
+                      class="vt-input"
+                      id="{{ id }}-height-ft"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="2"
+                      aria-label="{{ 'products.size_finder.details.height_ft' | t }}"
+                      aria-describedby="{{ id }}-height-error"
+                      data-vt-finder-input="ft"
+                    >
+                    <span class="vt-finder__suffix vt-paragraph-small" aria-hidden="true">{{ 'products.size_finder.ft' | t }}</span>
+                  </div>
+                  <div class="vt-finder__control">
+                    <input
+                      class="vt-input"
+                      id="{{ id }}-height-in"
+                      type="text"
+                      inputmode="decimal"
+                      maxlength="4"
+                      aria-label="{{ 'products.size_finder.details.height_in' | t }}"
+                      aria-describedby="{{ id }}-height-error"
+                      data-vt-finder-input="in"
+                    >
+                    <span class="vt-finder__suffix vt-paragraph-small" aria-hidden="true">{{ 'products.size_guide.in' | t }}</span>
+                  </div>
+                </div>
+                <p
+                  class="vt-finder__error vt-paragraph-small"
+                  id="{{ id }}-height-error"
+                  data-empty="{{ 'products.size_finder.errors.height' | t }}"
+                  data-invalid="{{ 'products.size_finder.errors.height_invalid' | t }}"
+                  data-vt-finder-error
+                  hidden
+                >
+                  <span class="vt-finder__error-icon" aria-hidden="true">{% render 'icons', icon: 'alert' %}</span>
+                  <span data-vt-finder-error-text></span>
+                </p>
+              </div>
+
+              <div class="vt-finder__field vt-field vt-field--above" data-vt-finder-field="weight" hidden>
+                <div class="vt-finder__field-head">
+                  <label class="vt-finder__label vt-paragraph-small" for="{{ id }}-weight">{{ 'products.size_finder.details.weight' | t }}</label>
+                  <span class="vt-finder__unit vt-paragraph-small" id="{{ id }}-weight-unit" data-vt-finder-unit></span>
+                </div>
+                <div class="vt-finder__control">
+                  <input
+                    class="vt-input"
+                    id="{{ id }}-weight"
+                    type="text"
+                    inputmode="decimal"
+                    maxlength="6"
+                    aria-describedby="{{ id }}-weight-unit {{ id }}-weight-error"
+                    data-vt-finder-input="value"
+                  >
+                  <span class="vt-finder__icon" aria-hidden="true">{% render 'icons', icon: 'weight' %}</span>
+                </div>
+                <p
+                  class="vt-finder__error vt-paragraph-small"
+                  id="{{ id }}-weight-error"
+                  data-empty="{{ 'products.size_finder.errors.weight' | t }}"
+                  data-invalid="{{ 'products.size_finder.errors.weight_invalid' | t }}"
+                  data-vt-finder-error
+                  hidden
+                >
+                  <span class="vt-finder__error-icon" aria-hidden="true">{% render 'icons', icon: 'alert' %}</span>
+                  <span data-vt-finder-error-text></span>
+                </p>
+              </div>
+            </div>
+
+            {%- comment -%} The measurement fields sit here when the chart has no height or weight {%- endcomment -%}
+            <div data-vt-finder-slot></div>
+
+            <div class="vt-finder__box">
+              <span class="vt-finder__box-icon" aria-hidden="true">{% render 'icons', icon: 'lock' %}</span>
+              <p class="vt-paragraph-small">{{ 'products.size_finder.details.privacy' | t }}</p>
+            </div>
+          </div>
+
+          {%- comment -%} Step 2: exact measurements and fit {%- endcomment -%}
+          <div
+            class="vt-finder__step"
+            role="group"
+            tabindex="-1"
+            aria-label="{{ 'products.size_finder.step' | t: number: 2, total: 2 }}"
+            data-vt-finder-step="fit"
+            data-subtitle="{{ 'products.size_finder.fit.subtitle' | t }}"
+            hidden
+          >
+            <details class="vt-finder__exact" data-vt-finder-exact>
+              <summary class="vt-paragraph-small">
+                <span class="vt-finder__exact-icon" aria-hidden="true">{% render 'icons', icon: 'ruler' %}</span>
+                <span class="vt-finder__exact-text">{{ 'products.size_finder.fit.exact' | t }}</span>
+                <span class="vt-finder__exact-arrow" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+              </summary>
+              <div class="vt-finder__fields" data-vt-finder-body-fields></div>
+            </details>
+
+            <fieldset class="vt-finder__fits">
+              <legend class="vt-finder__legend vt-heading-h6">{{ 'products.size_finder.fit.heading' | t }}</legend>
+              {%- assign vt_fits = 'close,regular,relaxed' | split: ',' -%}
+              {%- for vt_fit in vt_fits -%}
+                <label class="vt-finder__fit" for="{{ id }}-fit-{{ vt_fit }}">
+                  <span class="vt-finder__fit-text">
+                    {%- case vt_fit -%}
+                      {%- when 'close' -%}
+                        <span class="vt-finder__fit-name vt-paragraph-small">{{ 'products.size_finder.fit.close' | t }}</span>
+                        <span class="vt-paragraph-small">{{ 'products.size_finder.fit.close_text' | t }}</span>
+                      {%- when 'regular' -%}
+                        <span class="vt-finder__fit-name vt-paragraph-small">{{ 'products.size_finder.fit.regular' | t }}</span>
+                        <span class="vt-paragraph-small">{{ 'products.size_finder.fit.regular_text' | t }}</span>
+                      {%- else -%}
+                        <span class="vt-finder__fit-name vt-paragraph-small">{{ 'products.size_finder.fit.relaxed' | t }}</span>
+                        <span class="vt-paragraph-small">{{ 'products.size_finder.fit.relaxed_text' | t }}</span>
+                    {%- endcase -%}
+                  </span>
+                  <input
+                    type="radio"
+                    class="vt-finder__radio"
+                    id="{{ id }}-fit-{{ vt_fit }}"
+                    name="{{ id }}-fit"
+                    value="{{ vt_fit }}"
+                    data-vt-finder-fit
+                    {% if vt_fit == 'regular' %}
+                      checked
+                    {% endif %}
+                  >
+                </label>
+              {%- endfor -%}
+            </fieldset>
+          </div>
+
+          {%- comment -%} Step 3: the result, filled in by assets/size-finder.js {%- endcomment -%}
+          <div
+            class="vt-finder__step"
+            role="group"
+            tabindex="-1"
+            data-vt-finder-step="result"
+            data-subtitle="{{ 'products.size_finder.result.subtitle' | t }}"
+            hidden
+          >
+            <div class="vt-finder__card">
+              <p class="vt-finder__pill vt-paragraph-small" data-vt-finder-pill>{{ 'products.size_finder.result.recommended' | t }}</p>
+              <p class="vt-finder__size">
+                <span class="vt-finder__size-name vt-heading-h3" data-vt-finder-size></span>
+                <span class="vt-finder__caption vt-paragraph-small" data-vt-finder-caption></span>
+              </p>
+              <p class="vt-paragraph-small" data-vt-finder-text></p>
+            </div>
+
+            <div class="vt-finder__bars" data-vt-finder-bars hidden>
+              <div class="vt-finder__bars-head">
+                <p class="vt-finder__bars-title vt-paragraph-small">{{ 'products.size_finder.result.how_it_fits' | t }}</p>
+                <p class="vt-paragraph-small" data-vt-finder-profile></p>
+              </div>
+              <div class="vt-finder__scale vt-paragraph-extra-small" aria-hidden="true">
+                <span>{{ 'products.size_finder.result.tight' | t }}</span>
+                <span>{{ 'products.size_finder.result.just_right' | t }}</span>
+                <span>{{ 'products.size_finder.result.loose' | t }}</span>
+              </div>
+              <ul class="vt-finder__bar-list" role="list" data-vt-finder-bar-list></ul>
+            </div>
+
+            <div class="vt-finder__box" data-vt-finder-tip hidden>
+              <span class="vt-finder__box-icon" aria-hidden="true">{% render 'icons', icon: 'alert' %}</span>
+              <div>
+                <p class="vt-paragraph-small"><strong data-vt-finder-tip-title></strong> <span data-vt-finder-tip-text></span></p>
+                <button type="button" class="vt-finder__link vt-link vt-text-link--underline vt-paragraph-small" data-vt-finder-tip-action>
+                  <span class="vt-link-label" data-vt-finder-tip-label></span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="vt-finder__link vt-link vt-text-link--underline vt-paragraph-small"
+              aria-haspopup="dialog"
+              aria-controls="{{ guide_id }}"
+              data-vt-drawer-open
+              data-vt-drawer-swap
+              data-styles="{{ guide_styles }}"
+            >
+              <span class="vt-link-label">{{ 'products.size_finder.result.view_chart' | t }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="vt-drawer__footer vt-finder__footer" data-vt-finder-footer="details">
+        <button type="submit" class="{{ vt_button_class }}" form="{{ vt_form_id }}">
+          <span class="vt-button-label">{{ 'products.size_finder.details.continue' | t }}</span>
+        </button>
+        <p class="vt-finder__count vt-paragraph-small" aria-hidden="true">{{ 'products.size_finder.step' | t: number: 1, total: 2 }}</p>
+      </div>
+      <div class="vt-drawer__footer vt-finder__footer vt-finder__footer--fit" data-vt-finder-footer="fit" hidden>
+        <button type="button" class="vt-finder__back vt-link vt-paragraph-small" data-vt-finder-go="details">
+          <span class="vt-finder__back-icon" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
+          <span class="vt-link-label">{{ 'products.size_finder.fit.back' | t }}</span>
+        </button>
+        <button type="submit" class="{{ vt_button_class }}" form="{{ vt_form_id }}">
+          <span class="vt-button-label">{{ 'products.size_finder.fit.submit' | t }}</span>
+        </button>
+      </div>
+      <div class="vt-drawer__footer vt-finder__footer" data-vt-finder-footer="result" hidden>
+        <button type="button" class="{{ vt_button_class }}" data-vt-finder-select>
+          <span class="vt-button-label" data-vt-finder-select-label></span>
+        </button>
+        <button type="button" class="vt-finder__link vt-link vt-text-link--underline vt-paragraph-small" data-vt-finder-go="details">
+          <span class="vt-link-label">{{ 'products.size_finder.result.edit' | t }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} One field per measurement column of the chart {%- endcomment -%}
+  <template data-vt-finder-body-field>
+    <div class="vt-finder__field vt-field vt-field--above" data-vt-finder-field="">
+      <div class="vt-finder__field-head">
+        <label class="vt-finder__label vt-paragraph-small"></label>
+        <span class="vt-finder__unit vt-paragraph-small" data-vt-finder-unit></span>
+      </div>
+      <div class="vt-finder__control">
+        <input class="vt-input" type="text" inputmode="decimal" maxlength="6" data-vt-finder-input="value">
+        <span class="vt-finder__icon" aria-hidden="true">{% render 'icons', icon: 'ruler' %}</span>
+      </div>
+      <p
+        class="vt-finder__error vt-paragraph-small"
+        data-empty="{{ 'products.size_finder.errors.measurement' | t }}"
+        data-invalid="{{ 'products.size_finder.errors.measurement_invalid' | t }}"
+        data-vt-finder-error
+        hidden
+      >
+        <span class="vt-finder__error-icon" aria-hidden="true">{% render 'icons', icon: 'alert' %}</span>
+        <span data-vt-finder-error-text></span>
+      </p>
+    </div>
+  </template>
+  <template data-vt-finder-bar>
+    <li class="vt-finder__bar">
+      <span class="vt-finder__bar-name vt-paragraph-small"></span>
+      <span class="vt-finder__bar-text vt-paragraph-small"></span>
+      <span class="vt-finder__track" aria-hidden="true"><span></span></span>
+    </li>
+  </template>
+  {%- comment -%} [size] and the like are filled in by the script {%- endcomment -%}
+  <template data-vt-finder-strings>
+    {
+      "cm": {{ 'products.size_guide.cm' | t | json }},
+      "in": {{ 'products.size_guide.in' | t | json }},
+      "kg": {{ 'products.size_guide.kg' | t | json }},
+      "lb": {{ 'products.size_guide.lb' | t | json }},
+      "ft": {{ 'products.size_finder.ft' | t | json }},
+      "recommended": {{ 'products.size_finder.result.recommended' | t | json }},
+      "no_match": {{ 'products.size_finder.result.no_match' | t | json }},
+      "caption_close": {{ 'products.size_finder.result.caption_close' | t | json }},
+      "caption_regular": {{ 'products.size_finder.result.caption_regular' | t | json }},
+      "caption_relaxed": {{ 'products.size_finder.result.caption_relaxed' | t | json }},
+      "match_quick": {{ 'products.size_finder.result.match_quick' | t: size: '[size]', product: product_title | json }},
+      "match_exact": {{ 'products.size_finder.result.match_exact' | t: size: '[size]', product: product_title | json }},
+      "between_larger": {{ 'products.size_finder.result.between_larger' | t: small: '[small]', large: '[large]' | json }},
+      "between_smaller": {{ 'products.size_finder.result.between_smaller' | t: small: '[small]', large: '[large]' | json }},
+      "between_nearest": {{ 'products.size_finder.result.between_nearest' | t: small: '[small]', large: '[large]', size: '[size]' | json }},
+      "over": {{ 'products.size_finder.result.over' | t: size: '[size]' | json }},
+      "under": {{ 'products.size_finder.result.under' | t: size: '[size]' | json }},
+      "profile": {{ 'products.size_finder.result.profile' | t: value: '[value]' | json }},
+      "fit_tight": {{ 'products.size_finder.result.tight' | t | json }},
+      "fit_snug": {{ 'products.size_finder.result.snug' | t | json }},
+      "fit_right": {{ 'products.size_finder.result.just_right' | t | json }},
+      "fit_room": {{ 'products.size_finder.result.room' | t | json }},
+      "fit_loose": {{ 'products.size_finder.result.loose' | t | json }},
+      "select": {{ 'products.size_finder.select.available' | t: size: '[size]' | json }},
+      "selected": {{ 'products.size_finder.select.selected' | t: size: '[size]' | json }},
+      "sold_out": {{ 'products.size_finder.select.sold_out' | t: size: '[size]' | json }},
+      "unavailable": {{ 'products.size_finder.select.unavailable' | t: size: '[size]' | json }},
+      "closer_title": {{ 'products.size_finder.tips.closer_title' | t | json }},
+      "closer_text": {{ 'products.size_finder.tips.closer_text' | t: size: '[size]' | json }},
+      "roomier_title": {{ 'products.size_finder.tips.roomier_title' | t | json }},
+      "roomier_text": {{ 'products.size_finder.tips.roomier_text' | t: size: '[size]' | json }},
+      "instead_larger": {{ 'products.size_finder.tips.instead_larger' | t: size: '[size]' | json }},
+      "instead_smaller": {{ 'products.size_finder.tips.instead_smaller' | t: size: '[size]' | json }},
+      "exact_title": {{ 'products.size_finder.tips.exact_title' | t | json }},
+      "exact_text": {{ 'products.size_finder.tips.exact_text' | t | json }},
+      "exact_far": {{ 'products.size_finder.tips.exact_far' | t: small: '[small]', large: '[large]' | json }},
+      "exact_action": {{ 'products.size_finder.tips.exact_action' | t | json }}
+    }
+  </template>
+</dialog>

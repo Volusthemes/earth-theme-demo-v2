@@ -26,6 +26,15 @@
   if block.settings.description != blank and block.settings.description_visibility != 'off'
     assign show_description = true
   endif
+
+  # Gift cards and digital products: no delivery, returns or packaging
+  assign vt_show = true
+  if block.settings.hide_if_not_shipped and closest.product != blank
+    assign vt_variant = closest.product.selected_or_first_available_variant
+    if vt_variant.requires_shipping == false
+      assign vt_show = false
+    endif
+  endif
 -%}
 
 {%- capture panel -%}
@@ -33,7 +42,7 @@
 {%- endcapture -%}
 {%- assign panel = panel | strip -%}
 
-{%- if panel != blank or show_description or request.design_mode -%}
+{%- if vt_show and panel != blank or vt_show and show_description or vt_show and request.design_mode -%}
   <details class="vt-accordion__item" data-vt-accordion-item-pending {{ block.shopify_attributes }}>
     <summary class="vt-accordion__summary">
       {%- if block.settings.show_icon -%}
@@ -119,6 +128,13 @@
       "type": "checkbox",
       "id": "show_icon",
       "label": "Show icon",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_if_not_shipped",
+      "label": "Hide for products that don't ship",
+      "info": "Product pages. Gift cards and digital products.",
       "default": false
     },
     {

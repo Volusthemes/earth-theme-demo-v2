@@ -54,6 +54,40 @@
             "color_style": "swatch",
             "option_style": "button",
             "show_dividers": true
+          },
+          "blocks": {
+            "size-guide": {
+              "type": "_size-guide",
+              "static": true,
+              "blocks": {
+                "bust": {
+                  "type": "_size-guide-step",
+                  "settings": {
+                    "label": "Chest / Bust",
+                    "text": "Measure around the fullest part of your chest or bust."
+                  }
+                },
+                "waist": {
+                  "type": "_size-guide-step",
+                  "settings": {
+                    "label": "Waist",
+                    "text": "Measure around the narrowest part of your waist."
+                  }
+                },
+                "hips": {
+                  "type": "_size-guide-step",
+                  "settings": {
+                    "label": "Hips",
+                    "text": "Measure around the fullest part of your hips."
+                  }
+                }
+              },
+              "block_order": [
+                "bust",
+                "waist",
+                "hips"
+              ]
+            }
           }
         },
         "buy_buttons": {
@@ -88,7 +122,8 @@
                 "text": "Carbon-neutral shipping on every order.",
                 "link": "",
                 "link_label": "",
-                "style": "plain"
+                "style": "plain",
+                "hide_if_not_shipped": true
               }
             },
             "returns": {
@@ -99,7 +134,8 @@
                 "text": "A prepaid return label is included in your parcel.",
                 "link": "",
                 "link_label": "",
-                "style": "plain"
+                "style": "plain",
+                "hide_if_not_shipped": true
               }
             },
             "packaging": {
@@ -110,7 +146,8 @@
                 "text": "Recycled paper and water-activated sealing tape.",
                 "link": "",
                 "link_label": "",
-                "style": "plain"
+                "style": "plain",
+                "hide_if_not_shipped": true
               }
             },
             "pickup": {
@@ -212,7 +249,8 @@
               "settings": {
                 "heading": "Shipping & free returns",
                 "heading_size": "vt-heading-h6",
-                "heading_tag": "h2"
+                "heading_tag": "h2",
+                "hide_if_not_shipped": true
               },
               "blocks": {
                 "text": {
@@ -264,6 +302,14 @@
                   "type": "_ask-question-drawer",
                   "static": true,
                   "blocks": {
+                    "size_finder": {
+                      "type": "_ask-question-link",
+                      "settings": {
+                        "icon": "ai-sizing",
+                        "label": "Find my size",
+                        "action": "size_finder"
+                      }
+                    },
                     "shipping": {
                       "type": "_ask-question-link",
                       "settings": {
@@ -273,6 +319,7 @@
                     }
                   },
                   "block_order": [
+                    "size_finder",
                     "shipping"
                   ]
                 }

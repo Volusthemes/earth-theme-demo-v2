@@ -23,9 +23,18 @@
   if bs.link != blank and bs.link_label == blank
     assign vt_cover = true
   endif
+
+  # Gift cards and digital products: no delivery, returns or packaging
+  assign vt_show = true
+  if block.settings.hide_if_not_shipped and closest.product != blank
+    assign vt_variant = closest.product.selected_or_first_available_variant
+    if vt_variant.requires_shipping == false
+      assign vt_show = false
+    endif
+  endif
 -%}
 
-{%- if bs.title != blank -%}
+{%- if bs.title != blank and vt_show -%}
   <div
     class="vt-icon-row vt-icon-row--{{ bs.style }}{% if vt_cover %} vt-icon-row--linked{% endif %}"
     {{ block.shopify_attributes }}
@@ -115,6 +124,13 @@
       "id": "link_label",
       "label": "Link label",
       "info": "Leave empty to make the whole row the link, with an arrow."
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_if_not_shipped",
+      "label": "Hide for products that don't ship",
+      "info": "Product pages. Gift cards and digital products.",
+      "default": false
     },
     {
       "type": "select",

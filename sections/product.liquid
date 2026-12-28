@@ -443,7 +443,41 @@
           "type": "product-price"
         },
         "variant_picker": {
-          "type": "variant-picker"
+          "type": "variant-picker",
+          "blocks": {
+            "size-guide": {
+              "type": "_size-guide",
+              "static": true,
+              "blocks": {
+                "bust": {
+                  "type": "_size-guide-step",
+                  "settings": {
+                    "label": "Chest / Bust",
+                    "text": "Measure around the fullest part of your chest or bust."
+                  }
+                },
+                "waist": {
+                  "type": "_size-guide-step",
+                  "settings": {
+                    "label": "Waist",
+                    "text": "Measure around the narrowest part of your waist."
+                  }
+                },
+                "hips": {
+                  "type": "_size-guide-step",
+                  "settings": {
+                    "label": "Hips",
+                    "text": "Measure around the fullest part of your hips."
+                  }
+                }
+              },
+              "block_order": [
+                "bust",
+                "waist",
+                "hips"
+              ]
+            }
+          }
         },
         "inventory": {
           "type": "product-inventory"
@@ -456,14 +490,18 @@
           "blocks": {
             "delivery": {
               "type": "icon-row",
-              "settings": { "icon": "shipping-delivery" }
+              "settings": {
+                "icon": "shipping-delivery",
+                "hide_if_not_shipped": true
+              }
             },
             "returns": {
               "type": "icon-row",
               "settings": {
                 "icon": "30-day-returns",
                 "title": "Free 30-day returns & exchanges",
-                "text": "A prepaid return label is included in your parcel."
+                "text": "A prepaid return label is included in your parcel.",
+                "hide_if_not_shipped": true
               }
             },
             "packaging": {
@@ -471,7 +509,8 @@
               "settings": {
                 "icon": "zero-plastic",
                 "title": "Zero-plastic packaging",
-                "text": "Recycled paper and water-activated sealing tape."
+                "text": "Recycled paper and water-activated sealing tape.",
+                "hide_if_not_shipped": true
               }
             },
             "pickup": {
@@ -566,6 +605,7 @@
               "type": "_accordion-item",
               "settings": {
                 "heading": "Shipping & free returns",
+                "hide_if_not_shipped": true,
                 "heading_size": "vt-heading-h6",
                 "heading_tag": "h2"
               },
@@ -618,6 +658,14 @@
                   "type": "_ask-question-drawer",
                   "static": true,
                   "blocks": {
+                    "size_finder": {
+                      "type": "_ask-question-link",
+                      "settings": {
+                        "icon": "ai-sizing",
+                        "label": "Find my size",
+                        "action": "size_finder"
+                      }
+                    },
                     "shipping": {
                       "type": "_ask-question-link",
                       "settings": {
@@ -627,6 +675,7 @@
                     }
                   },
                   "block_order": [
+                    "size_finder",
                     "shipping"
                   ]
                 }

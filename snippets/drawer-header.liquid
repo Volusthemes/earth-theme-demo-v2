@@ -9,6 +9,7 @@
 
   @param {string} title - Drawer title, shown as an h2
   @param {string} title_id - ID of the title, for the dialog's aria-labelledby
+  @param {string} [subtitle] - Line under the title; a script can change it through [data-vt-drawer-subtitle]
 
   @example
   {% render 'drawer-header', title: 'Filters', title_id: 'FacetsTitle-template--1__main' %}
@@ -17,7 +18,14 @@
 {%- assign vt_close_label = 'general.drawer.close' | t -%}
 
 <div class="vt-drawer__header">
-  <h2 class="vt-drawer__title vt-heading-h5" id="{{ title_id }}">{{ title }}</h2>
+  {%- if subtitle != blank -%}
+    <div class="vt-drawer__title">
+      <h2 class="vt-heading-h5 m-0" id="{{ title_id }}">{{ title }}</h2>
+      <p class="vt-drawer__subtitle vt-paragraph-small" data-vt-drawer-subtitle>{{ subtitle }}</p>
+    </div>
+  {%- else -%}
+    <h2 class="vt-drawer__title vt-heading-h5" id="{{ title_id }}">{{ title }}</h2>
+  {%- endif -%}
 
   <span class="vt-drawer__spinner" aria-hidden="true">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" focusable="false">

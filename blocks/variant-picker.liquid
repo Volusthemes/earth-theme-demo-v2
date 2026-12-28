@@ -19,6 +19,17 @@
 {%- liquid
   assign vt_product = closest.product
   assign bs = block.settings
+  assign vt_size_guide_id = 'vt-size-guide-' | append: block.id
+-%}
+
+{%- comment -%} Size guide: the option it belongs to, the row under it, and the modal {%- endcomment -%}
+{%- capture vt_size_guide -%}
+  {% content_for 'block', type: '_size-guide', id: 'size-guide', dialog_id: vt_size_guide_id %}
+{%- endcapture -%}
+{%- liquid
+  assign vt_size_guide = vt_size_guide | split: '<!--vt-size-guide-->'
+  assign vt_size_position = vt_size_guide[0] | strip | plus: 0
+  assign vt_finder_link = vt_size_guide[2] | strip
 -%}
 
 {%- if vt_product != blank and vt_product.has_only_default_variant == false -%}
@@ -46,13 +57,17 @@
         -%}
 
         {%- if vt_style == 'dropdown' -%}
-          <div class="vt-variant-picker__option" data-vt-option>
-            <label class="vt-variant-picker__legend vt-paragraph-medium" for="{{ vt_group_id }}">
+          <div
+            class="vt-variant-picker__option{% if option.position == vt_size_position and vt_finder_link != blank %} vt-variant-picker__option--finder{% endif %}"
+            data-vt-option
+          >
+            <label class="vt-variant-picker__legend vt-paragraph-small" for="{{ vt_group_id }}">
               <span class="vt-variant-picker__name">{{ option.name | escape }}</span>
               {%- if vt_is_color and bs.color_note != blank -%}
                 <span class="vt-variant-picker__note">{{ bs.color_note | escape }}</span>
               {%- endif -%}
             </label>
+            {%- if option.position == vt_size_position %}{{ vt_finder_link }}{% endif -%}
             <span class="vt-select">
               <select id="{{ vt_group_id }}" name="{{ vt_group_id }}" class="vt-input">
                 {%- for value in option.values -%}
@@ -60,16 +75,22 @@
                     # Sold out: the combination exists but has no stock. Unavailable: the store
                     # doesn't make it. Same words as the Add to cart button
                     assign vt_status = ''
+                    assign vt_status_key = ''
                     if value.available == false
                       assign vt_status = 'products.product.unavailable_value' | t
+                      assign vt_status_key = 'unavailable'
                       if value.variant != blank
                         assign vt_status = 'products.product.sold_out' | t
+                        assign vt_status_key = 'sold_out'
                       endif
                     endif
                   -%}
                   <option
                     value="{{ value | escape }}"
                     data-option-value-id="{{ value.id }}"
+                    {% if vt_status_key != blank %}
+                      data-status="{{ vt_status_key }}"
+                    {% endif %}
                     {% if value.product_url != blank %}
                       data-product-url="{{ value.product_url }}"
                     {% endif %}
@@ -84,16 +105,21 @@
               </select>
               <span class="vt-select__icon" aria-hidden="true">{% render 'icons', icon: 'dropdown' %}</span>
             </span>
+            {%- if option.position == vt_size_position %}{{ vt_size_guide[1] }}{% endif -%}
           </div>
         {%- else -%}
-          <fieldset class="vt-variant-picker__option" data-vt-option>
-            <legend class="vt-variant-picker__legend vt-paragraph-medium">
+          <fieldset
+            class="vt-variant-picker__option{% if option.position == vt_size_position and vt_finder_link != blank %} vt-variant-picker__option--finder{% endif %}"
+            data-vt-option
+          >
+            <legend class="vt-variant-picker__legend vt-paragraph-small">
               <span class="vt-variant-picker__name">{{ option.name | escape }}:</span>
               <span class="vt-variant-picker__selected" data-vt-option-selected>{{ option.selected_value | escape }}</span>
               {%- if vt_is_color and bs.color_note != blank -%}
                 <span class="vt-variant-picker__note">{{ bs.color_note | escape }}</span>
               {%- endif -%}
             </legend>
+            {%- if option.position == vt_size_position %}{{ vt_finder_link }}{% endif -%}
 
             <div class="vt-variant-picker__values vt-variant-picker__values--{{ vt_style }}">
               {%- for value in option.values -%}
@@ -103,10 +129,13 @@
                   # Sold out: the combination exists but has no stock. Unavailable: the store
                   # doesn't make it. Same words as the Add to cart button
                   assign vt_status = ''
+                  assign vt_status_key = ''
                   if value.available == false
                     assign vt_status = 'products.product.unavailable_value' | t
+                    assign vt_status_key = 'unavailable'
                     if value.variant != blank
                       assign vt_status = 'products.product.sold_out' | t
+                      assign vt_status_key = 'sold_out'
                     endif
                   endif
                 -%}
@@ -117,6 +146,9 @@
                   name="{{ vt_group_id }}"
                   value="{{ value | escape }}"
                   data-option-value-id="{{ value.id }}"
+                  {% if vt_status_key != blank %}
+                    data-status="{{ vt_status_key }}"
+                  {% endif %}
                   {% if value.product_url != blank %}
                     data-product-url="{{ value.product_url }}"
                   {% endif %}
@@ -154,21 +186,25 @@
                 {%- else -%}
                   <label
                     for="{{ vt_input_id }}"
-                    class="vt-variant-picker__button vt-paragraph-medium{% unless value.available %} is-unavailable{% endunless %}"
+                    class="vt-variant-picker__button vt-paragraph-small{% unless value.available %} is-unavailable{% endunless %}"
                   >
                     {{- value | escape -}}
                     {%- if vt_status != blank -%}
                       <span class="vt-visually-hidden">, {{ vt_status }}</span>
+                      {%- comment -%} No space between the two: it would add a grid row and push the text up {%- endcomment -%}
                       <span class="vt-tooltip vt-paragraph-extra-small" aria-hidden="true">{{ vt_status }}</span>
                     {%- endif -%}
                   </label>
                 {%- endif -%}
               {%- endfor -%}
             </div>
+            {%- if option.position == vt_size_position %}{{ vt_size_guide[1] }}{% endif -%}
           </fieldset>
         {%- endif -%}
       {%- endfor -%}
     </div>
+    {%- comment -%} Outside the region, so a variant change never closes or resets it {%- endcomment -%}
+    {{ vt_size_guide[3] }}
   </div>
 {%- elsif vt_product == blank and request.design_mode -%}
   <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
@@ -237,7 +273,41 @@
   "presets": [
     {
       "name": "Variant picker",
-      "category": "t:general.categories.product"
+      "category": "t:general.categories.product",
+      "blocks": {
+        "size-guide": {
+          "type": "_size-guide",
+          "static": true,
+          "blocks": {
+            "bust": {
+              "type": "_size-guide-step",
+              "settings": {
+                "label": "Chest / Bust",
+                "text": "Measure around the fullest part of your chest or bust."
+              }
+            },
+            "waist": {
+              "type": "_size-guide-step",
+              "settings": {
+                "label": "Waist",
+                "text": "Measure around the narrowest part of your waist."
+              }
+            },
+            "hips": {
+              "type": "_size-guide-step",
+              "settings": {
+                "label": "Hips",
+                "text": "Measure around the fullest part of your hips."
+              }
+            }
+          },
+          "block_order": [
+            "bust",
+            "waist",
+            "hips"
+          ]
+        }
+      }
     }
   ]
 }

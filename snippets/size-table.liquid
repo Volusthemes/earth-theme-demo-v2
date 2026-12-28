@@ -1,0 +1,145 @@
+{% doc %}
+  A size table from plain text: one line per size, the first line holds the
+  column headings. Cells are separated by tabs (pasted from a spreadsheet),
+  "|", ";" or commas. Used by blocks/_size-guide.liquid; styles are in
+  assets/size-guide.css.
+
+  With a unit, number columns get it in their heading ("Bust (cm)") and
+  assets/size-guide.js can convert them. A heading with its own unit, such as
+  "Weight (kg)", keeps it; "Weight" alone is read as kg in a cm chart and lb in
+  an inch chart. Other brackets, such as "US (women)", mean the column is never
+  converted. assets/size-finder.js reads the same table: data-measure tells it
+  which columns are height and weight.
+
+  @param {string} text - The table as text
+  @param {string} caption - Read by screen readers
+  @param {string} [unit] - "cm" or "in": unit of the number columns. Leave out for size conversions
+
+  @example
+  {% render 'size-table', text: chart, caption: 'Body measurements', unit: 'cm' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_separator = ','
+  if text contains '	'
+    assign vt_separator = '	'
+  elsif text contains '|'
+    assign vt_separator = '|'
+  elsif text contains ';'
+    assign vt_separator = ';'
+  endif
+
+  assign vt_text = ''
+  assign vt_lines = text | newline_to_br | split: '<br />'
+  for vt_line in vt_lines
+    assign vt_clean = vt_line | strip
+    if vt_clean != blank
+      assign vt_text = vt_text | append: vt_line | append: '~~'
+    endif
+  endfor
+  assign vt_rows = vt_text | split: '~~'
+  assign vt_head = vt_rows[0] | split: vt_separator
+  assign vt_first = vt_rows[1] | split: vt_separator
+
+  assign vt_height_name = 'products.size_finder.details.height' | t | downcase
+  assign vt_weight_name = 'products.size_finder.details.weight' | t | downcase
+
+  # What each column holds: length, weight, or none (never converted)
+  assign vt_types = ''
+  for vt_cell in vt_head
+    assign vt_type = 'none'
+    assign vt_name = vt_cell | downcase
+    if unit != blank and forloop.first == false
+      assign vt_start = vt_first[forloop.index0] | strip | slice: 0
+      if vt_name contains '(kg)' or vt_name contains '(lb)'
+        assign vt_type = 'weight'
+      elsif vt_name contains '(cm)' or vt_name contains '(in)'
+        assign vt_type = 'length'
+      elsif vt_name contains '('
+        assign vt_type = 'none'
+      elsif vt_name contains 'weight' or vt_name contains vt_weight_name
+        assign vt_type = 'weight'
+      elsif vt_start != blank and '0123456789' contains vt_start
+        assign vt_type = 'length'
+      endif
+    endif
+    assign vt_types = vt_types | append: vt_type | append: ','
+  endfor
+  assign vt_types = vt_types | split: ','
+-%}
+
+<div class="vt-size-table" data-vt-size-table>
+  <table class="vt-size-table__table vt-paragraph-small">
+    <caption class="vt-visually-hidden">{{ caption | escape }}</caption>
+    <thead>
+      <tr>
+        {%- for vt_cell in vt_head -%}
+          {%- liquid
+            assign vt_type = vt_types[forloop.index0]
+            assign vt_lower = vt_cell | downcase
+            assign vt_base = unit
+            if vt_type == 'weight'
+              assign vt_base = 'kg'
+              if vt_lower contains '(lb)'
+                assign vt_base = 'lb'
+              elsif unit == 'in'
+                unless vt_lower contains '(kg)'
+                  assign vt_base = 'lb'
+                endunless
+              endif
+            elsif vt_lower contains '(cm)'
+              assign vt_base = 'cm'
+            elsif vt_lower contains '(in)'
+              assign vt_base = 'in'
+            endif
+            assign vt_label = vt_cell | strip
+            if vt_type != 'none'
+              assign vt_label = vt_cell | split: '(' | first | strip
+            endif
+            assign vt_measure = 'body'
+            if vt_type == 'weight'
+              assign vt_measure = 'weight'
+            elsif vt_lower contains 'height' or vt_lower contains vt_height_name
+              assign vt_measure = 'height'
+            endif
+          -%}
+          <th
+            scope="col"
+            {% if vt_type != 'none' %}
+              data-unit="{{ vt_base }}" data-measure="{{ vt_measure }}" data-label="{{ vt_label | escape }}"
+            {% endif %}
+          >
+            {{- vt_label | escape -}}
+            {%- if vt_type != 'none' %} (<span data-vt-unit>
+              {%- case vt_base -%}
+                {%- when 'cm' -%}
+                  {{- 'products.size_guide.cm' | t -}}
+                {%- when 'in' -%}
+                  {{- 'products.size_guide.in' | t -}}
+                {%- when 'kg' -%}
+                  {{- 'products.size_guide.kg' | t -}}
+                {%- else -%}
+                  {{- 'products.size_guide.lb' | t -}}
+              {%- endcase -%}
+            </span>){% endif -%}
+          </th>
+        {%- endfor -%}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for vt_row in vt_rows offset: 1 -%}
+        {%- assign vt_cells = vt_row | split: vt_separator -%}
+        <tr data-size="{{ vt_cells[0] | strip | downcase | escape }}">
+          {%- for vt_cell in vt_head -%}
+            {%- assign vt_value = vt_cells[forloop.index0] | strip | escape -%}
+            {%- if forloop.first -%}
+              <th scope="row">{{ vt_value }}</th>
+            {%- else -%}
+              <td>{{ vt_value | replace: ' - ', '–' | replace: '-', '–' | default: '–' }}</td>
+            {%- endif -%}
+          {%- endfor -%}
+        </tr>
+      {%- endfor -%}
+    </tbody>
+  </table>
+</div>

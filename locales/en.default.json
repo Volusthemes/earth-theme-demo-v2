@@ -9,6 +9,7 @@
  */ 
 {
   "accessibility": {
+    "newsletter": "Newsletter",
     "comparison_yes": "Yes",
     "comparison_no": "No",
     "comparison_table": "Comparison of {{ first }} and {{ second }}",
@@ -269,6 +270,99 @@
     }
   },
   "products": {
+    "size_finder": {
+      "step": "Step {{ number }} of {{ total }}",
+      "ft": "ft",
+      "editor_missing_sizes": "Only you can see this: the size chart has no row for {{ sizes }}, so Find my size can't recommend them. Use the same names in the chart and in your product options.",
+      "details": {
+        "subtitle": "Tell us about yourself for an accurate fit.",
+        "units": "Measurement units",
+        "metric": "Metric (cm / kg)",
+        "imperial": "Imperial (ft-in / lb)",
+        "height": "Height",
+        "height_ft": "Height, feet",
+        "height_in": "Height, inches",
+        "weight": "Weight",
+        "privacy": "Your details are only used to recommend your size and stay on this device.",
+        "continue": "Continue"
+      },
+      "fit": {
+        "subtitle": "Fit and measurements",
+        "exact": "+ Add exact measurements",
+        "heading": "How do you like your clothes to fit?",
+        "close": "Close-fitting",
+        "close_text": "Sits neatly against body lines",
+        "regular": "Regular",
+        "regular_text": "True to size with subtle breathing ease",
+        "relaxed": "Relaxed",
+        "relaxed_text": "Airy, loose, and effortless",
+        "back": "Back",
+        "submit": "See my size"
+      },
+      "result": {
+        "subtitle": "Sizing result",
+        "recommended": "Recommended size",
+        "no_match": "No matching size",
+        "caption_close": "For a close fit",
+        "caption_regular": "True to your regular fit",
+        "caption_relaxed": "For a relaxed fit",
+        "match_quick": "Size {{ size }} matches your details for the {{ product }}.",
+        "match_exact": "Size {{ size }} matches your body measurements for the {{ product }}.",
+        "between_larger": "You're between {{ small }} and {{ large }}, so we picked the larger one for comfort.",
+        "between_smaller": "You're between {{ small }} and {{ large }}, so we picked the smaller one for a closer fit.",
+        "between_nearest": "You're between {{ small }} and {{ large }}, and {{ size }} is the closest match.",
+        "over": "Your measurements are above our largest size, {{ size }}.",
+        "under": "Your measurements are below our smallest size, {{ size }}.",
+        "how_it_fits": "How it will fit you",
+        "profile": "Profile: {{ value }}",
+        "tight": "Tight",
+        "snug": "Snug",
+        "just_right": "Just right",
+        "room": "Comfortable room",
+        "loose": "Loose",
+        "view_chart": "View size chart",
+        "edit": "Edit my details"
+      },
+      "select": {
+        "available": "Select size {{ size }}",
+        "selected": "Size {{ size }} is selected",
+        "sold_out": "Size {{ size }} is sold out",
+        "unavailable": "Size {{ size }} is unavailable"
+      },
+      "tips": {
+        "closer_title": "Prefer a closer fit?",
+        "closer_text": "Try {{ size }}, it sits closer to the body.",
+        "roomier_title": "Prefer more room?",
+        "roomier_text": "Try {{ size }}, it fits looser.",
+        "instead_larger": "{{ size }} is available and fits looser.",
+        "instead_smaller": "{{ size }} is available and fits closer.",
+        "exact_title": "Want a closer match?",
+        "exact_text": "Your exact measurements tell us more than height and weight.",
+        "exact_far": "Your height and weight point to different sizes, {{ small }} and {{ large }}.",
+        "exact_action": "Add your measurements"
+      },
+      "errors": {
+        "height": "Please enter your height.",
+        "height_invalid": "Please check your height.",
+        "weight": "Please enter your weight.",
+        "weight_invalid": "Please check your weight.",
+        "measurement": "Please enter at least one measurement.",
+        "measurement_invalid": "Please check this measurement."
+      }
+    },
+    "size_guide": {
+      "fit_html": "Fit: <strong>{{ value }}</strong>.",
+      "chart_tab": "Size chart",
+      "measure_tab": "How to measure",
+      "tabs_label": "Size guide sections",
+      "units_label": "Units",
+      "cm": "cm",
+      "in": "in",
+      "kg": "kg",
+      "lb": "lb",
+      "figure_alt": "Where to measure: 1 chest or bust, 2 waist, 3 hips",
+      "editor_example": "Example only, hidden on your store. Add your measurements in the Size guide block, or connect a size guide to the product."
+    },
     "ask": {
       "question": "Your question",
       "email_hint": "We'll reply to this email.",
@@ -326,7 +420,8 @@
       "duties_included": "Duties included.",
       "shipping_policy_html": "<a href=\"{{ link }}\">Shipping</a> calculated at checkout.",
       "taxes_and_shipping_policy_html": "Taxes and <a href=\"{{ link }}\">shipping</a> calculated at checkout.",
-      "taxes_and_shipping_at_checkout": "Taxes and shipping calculated at checkout."
+      "taxes_and_shipping_at_checkout": "Taxes and shipping calculated at checkout.",
+      "taxes_at_checkout": "Taxes calculated at checkout."
     },
     "badges": {
       "sale": "Sale",

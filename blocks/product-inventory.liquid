@@ -41,7 +41,7 @@
 
 <div class="vt-inventory" data-vt-product-region="inventory-{{ block.id }}" {{ block.shopify_attributes }}>
   {%- if vt_message != blank -%}
-    <p class="vt-inventory__status vt-inventory__status--{{ vt_state }} vt-paragraph-medium">
+    <p class="vt-inventory__status vt-inventory__status--{{ vt_state }} vt-paragraph-small">
       <span class="vt-inventory__dot" aria-hidden="true"></span>
       {{- vt_message -}}
     </p>
