@@ -6,6 +6,8 @@
   - Desktop: every media item in a grid (mixed, one column or two columns).
   - Images open the lightbox (assets/product-lightbox.js) for pinch, double-tap
     or click zoom. Videos and 3D models play in place; they are not in the lightbox.
+  - Videos come in any shape. One close to the gallery's shape fills the frame
+    like the images (at most 15% cropped away); any other shows whole.
   - The selected variant's image comes first. With "hide_variant_media", only
     the media of the selected variant's group shows (see the grouping below).
 
@@ -26,6 +28,8 @@
   # (until the next variant's image) belong to that variant. Images before the
   # first variant image belong to every variant ("0"). Merchants order their
   # media like this already: Sage front, Sage back…, Terracotta front…
+  # 3D models belong to every variant, wherever they sit: Shopify can't assign
+  # them to one, and a new upload lands after the last variant's images.
   assign vt_variant_ids = ','
   for variant in product.variants
     if variant.featured_media
@@ -35,10 +39,18 @@
 
   assign vt_group = '0'
   assign vt_groups = ''
+  assign vt_has_shared = false
   for media in product.media
     assign vt_key = ',' | append: media.id | append: ','
     if vt_variant_ids contains vt_key
       assign vt_group = media.id | append: ''
+    endif
+    if media.media_type == 'model'
+      assign vt_groups = vt_groups | append: '0,'
+      continue
+    endif
+    if vt_group == '0'
+      assign vt_has_shared = true
     endif
     assign vt_groups = vt_groups | append: vt_group | append: ','
   endfor
@@ -53,7 +65,7 @@
   # A variant without an image, when every image belongs to another variant:
   # show them all rather than an empty gallery
   assign vt_only_selected = s.hide_variant_media
-  if vt_selected_group == '0' and vt_groups.first != '0'
+  if vt_selected_group == '0' and vt_has_shared == false
     assign vt_only_selected = false
   endif
 
@@ -79,6 +91,13 @@
     else
       assign vt_ratio = product.media.first.aspect_ratio | default: 0.8
   endcase
+
+  # How close a video's shape must be to the frame's to fill it (1 = the same).
+  # "Match first media" promises whole media: only hairline gaps are closed there.
+  assign vt_fill_from = 0.85
+  if s.media_ratio == 'adapt'
+    assign vt_fill_from = 0.97
+  endif
 
   assign vt_media_vw = s.media_width | plus: 0
   assign vt_half_vw = vt_media_vw | divided_by: 2
@@ -192,16 +211,45 @@
                 {%- endif -%}
 
               {%- when 'video' -%}
-                <div class="vt-product-gallery__video" data-vt-gallery-video>
+                {%- liquid
+                  assign vt_frame = vt_ratio | times: 1.0
+                  assign vt_shape = media.aspect_ratio | default: vt_frame | times: 1.0
+                  if vt_shape < vt_frame
+                    assign vt_fit = vt_shape | divided_by: vt_frame
+                  else
+                    assign vt_fit = vt_frame | divided_by: vt_shape
+                  endif
+                -%}
+                <div
+                  class="vt-product-gallery__video{% if vt_fit >= vt_fill_from %} vt-product-gallery__video--fill{% endif %}"
+                  data-vt-gallery-video
+                >
+                  {%- comment -%}
+                    The poster loads with the page (browsers can't lazy load it), so it is no
+                    larger than needed. Shopify's fallback image in the tag has no alt.
+                  {%- endcomment -%}
                   {{
                     media
                     | video_tag:
-                      image_size: '1800x',
+                      image_size: '1200x',
                       controls: true,
                       playsinline: true,
                       preload: 'none',
                       class: 'vt-product-gallery__video-element'
+                    | replace: '<img ', '<img alt="" '
                   }}
+                  {%- comment -%} Without JavaScript the browser's own controls stay instead {%- endcomment -%}
+                  <button
+                    type="button"
+                    class="vt-product-gallery__play"
+                    data-vt-video-play
+                    aria-label="{{ 'products.media.play_video' | t: alt: vt_alt | escape }}"
+                    hidden
+                  >
+                    <span class="vt-product-gallery__play-icon" aria-hidden="true">
+                      {%- render 'icons', icon: 'play' -%}
+                    </span>
+                  </button>
                 </div>
 
               {%- when 'external_video' -%}
@@ -236,8 +284,11 @@
                       alt: vt_alt
                   }}
                   <button type="button" class="vt-product-gallery__model-button" data-vt-model-load>
-                    <span class="vt-product-gallery__badge" aria-hidden="true">3D</span>
-                    {{ 'products.media.view_in_3d' | t }}
+                    {% render 'icons', icon: 'cube' %}
+                    <span class="vt-product-gallery__model-label">{{ 'products.media.view_in_3d' | t }}</span>
+                    <span class="vt-product-gallery__model-label vt-product-gallery__model-label--ar">
+                      {{- 'products.media.view_in_3d_ar' | t -}}
+                    </span>
                   </button>
                   <template data-vt-model-template>
                     {{ media | model_viewer_tag: image_size: '1800x', reveal: 'interaction', toggleable: true }}
@@ -304,7 +355,7 @@
               </span>
               {%- case media.media_type -%}
                 {%- when 'video', 'external_video' -%}
-                  <span class="vt-product-gallery__badge" aria-hidden="true">{% render 'icons', icon: 'play' %}</span>
+                  <span class="vt-product-gallery__play-icon" aria-hidden="true">{% render 'icons', icon: 'play' %}</span>
                 {%- when 'model' -%}
                   <span class="vt-product-gallery__badge" aria-hidden="true">3D</span>
               {%- endcase -%}

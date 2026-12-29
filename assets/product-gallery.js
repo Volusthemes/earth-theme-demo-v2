@@ -13,11 +13,21 @@
  *   variants' media hide (groups come from data-media-group, see the snippet).
  * - Images open the lightbox (assets/product-lightbox.js, loaded on first use).
  *   Closing it leaves the gallery on the image seen last.
+ * - Videos start from a play button; the browser's controls show from then on, and
+ *   the counter steps aside for them.
  * - 3D models load the model viewer on demand; "View in your space" uses Shopify XR.
  * - Sticky column (desktop): whichever column is shorter stays in view, if it fits.
  *
  * Loaded as a module, so it runs once however many galleries a page has.
  */
+
+import { loadStylesheet } from '@theme/modal';
+
+/** Shopify's styles for its 3D viewer controls, loaded with the first model */
+const MODEL_UI_STYLES = 'https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css';
+
+/** @type {WeakMap<Element, { play?: () => void, pause?: () => void }>} */
+const modelViewers = new WeakMap();
 
 const desktop = window.matchMedia('(min-width: 990px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -68,6 +78,39 @@ function setupGallery(root) {
     }
 
     pauseOthers(item);
+    updateCounter();
+  }
+
+  /** The counter sits on the controls of a started or embedded video: hide it there. */
+  function updateCounter() {
+    root.classList.toggle('has-video-controls', Boolean(active?.querySelector('video[controls], iframe')));
+  }
+
+  /** Play button over each video, in place of the browser's controls until it starts. */
+  function setupVideos() {
+    list?.querySelectorAll('[data-vt-video-play]').forEach((button) => {
+      const video = button.parentElement.querySelector('video');
+      if (!video) return;
+
+      /** @param {boolean} started */
+      const setStarted = (started) => {
+        const hadFocus = document.activeElement === (started ? button : video);
+        video.controls = started;
+        button.hidden = started;
+        if (hadFocus) (started ? video : button).focus({ preventScroll: true });
+        updateCounter();
+      };
+
+      button.addEventListener('click', () => {
+        setStarted(true);
+        pauseOthers(video);
+        video.play().catch(() => {});
+      });
+      video.addEventListener('ended', () => {
+        if (!document.fullscreenElement) setStarted(false);
+      });
+      setStarted(false);
+    });
   }
 
   /**
@@ -82,10 +125,17 @@ function setupGallery(root) {
     setActive(item);
   }
 
-  /** Pause videos outside the active item, so sound doesn't play off screen. */
+  /** Pause videos outside the active item, so sound doesn't play off screen, and put
+      3D models back to their preview, so the carousel can be swiped past them. */
   function pauseOthers(keep) {
+    list?.querySelectorAll('[data-vt-gallery-model]').forEach((model) => {
+      const viewer = modelViewers.get(model);
+      if (!viewer || keep?.contains(model)) return;
+      viewer.pause?.();
+      model.classList.remove('is-loaded');
+    });
     list?.querySelectorAll('[data-vt-gallery-video]').forEach((video) => {
-      if (keep?.contains(video)) return;
+      if (keep && (keep.contains(video) || video.contains(keep))) return;
       video.querySelector('video')?.pause();
       const frame = video.querySelector('iframe');
       if (frame?.contentWindow) {
@@ -180,6 +230,7 @@ function setupGallery(root) {
   const api = { goTo, setActive, showVariantMedia, returnFrom, pauseOthers };
   galleries.set(root, api);
   if (active) setActive(active);
+  setupVideos();
   setupModels(root);
   return api;
 }
@@ -191,15 +242,21 @@ function setupModels(root) {
   const data = root.querySelector('[data-vt-gallery-models]');
   if (!data || !window.Shopify?.loadFeatures) return;
 
+  const addModels = () => {
+    window.ShopifyXR.addModels(JSON.parse(data.textContent));
+    window.ShopifyXR.setupXRElements();
+  };
+
   // "View in your space" (augmented reality on supported phones)
   window.Shopify.loadFeatures([
     {
       name: 'shopify-xr',
       version: '1.0',
       onLoad: (errors) => {
-        if (errors || !window.ShopifyXR) return;
-        window.ShopifyXR.addModels(JSON.parse(data.textContent));
-        window.ShopifyXR.setupXRElements();
+        if (errors) return;
+        // The script can be loaded but still starting up: it says when it is ready
+        if (window.ShopifyXR) addModels();
+        else document.addEventListener('shopify_xr_initialized', addModels, { once: true });
       },
     },
   ]);
@@ -209,9 +266,19 @@ document.addEventListener('click', (event) => {
   const button = event.target instanceof Element ? event.target.closest('[data-vt-model-load]') : null;
   if (!button) return;
   const model = button.closest('[data-vt-gallery-model]');
-  const template = model?.querySelector('[data-vt-model-template]');
-  if (!template || !window.Shopify?.loadFeatures) return;
+  // Seen before: back to it
+  const opened = model && modelViewers.get(model);
+  if (opened) {
+    model.classList.add('is-loaded');
+    opened.play?.();
+    model.querySelector('model-viewer')?.focus({ preventScroll: true });
+    return;
+  }
 
+  const template = model?.querySelector('[data-vt-model-template]');
+  if (!template || !window.Shopify?.loadFeatures || model.classList.contains('is-loaded')) return;
+
+  const stylesReady = loadStylesheet(MODEL_UI_STYLES);
   model.append(template.content.cloneNode(true));
   model.classList.add('is-loaded');
   const viewer = model.querySelector('model-viewer');
@@ -220,9 +287,15 @@ document.addEventListener('click', (event) => {
     {
       name: 'model-viewer-ui',
       version: '1.0',
-      onLoad: (errors) => {
+      onLoad: async (errors) => {
         if (errors || !viewer) return;
+        // Its controls are plain, full-size boxes until the styles are in
+        await stylesReady;
         const ui = new window.Shopify.ModelViewerUI(viewer);
+        modelViewers.set(model, ui);
+        // Its + and − buttons do nothing in a portrait frame: they cap the field of
+        // view below the one the viewer starts with. The viewer's own zoom works.
+        ui.zoom = (step) => viewer.zoom?.(step < 0 ? 4 : -4);
         ui.play?.();
         viewer.focus({ preventScroll: true });
       },
