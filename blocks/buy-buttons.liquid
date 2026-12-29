@@ -8,6 +8,11 @@
   variant id, quantity rules, total and button state in step with the variant
   picker. Without JavaScript a plain variant dropdown is shown.
 
+  Sticky Add to cart bar (setting): shows on the product page while the Add to
+  cart button is off screen. Its button submits the same form, so the variant,
+  quantity and gift card details are the ones chosen above. product.js moves the
+  bar to the end of the section and shows it; without JavaScript it stays hidden.
+
   Renders nothing outside a product context. Self-contained: callers leave the
   body empty.
 
@@ -276,6 +281,72 @@
       ></p>
     {%- endform -%}
   </div>
+
+  {%- if bs.sticky_bar != 'off' and request.page_type == 'product' -%}
+    {%- assign vt_bar_image = vt_variant.featured_image | default: vt_product.featured_image -%}
+    <div
+      class="vt-sticky-bar vt-sticky-bar--{{ bs.sticky_bar }}"
+      role="region"
+      aria-label="{{ 'products.sticky_bar.label' | t }}"
+      data-vt-sticky-bar
+    >
+      <div class="vt-sticky-bar__content" data-vt-product-region="sticky-{{ block.id }}">
+        {%- if vt_bar_image -%}
+          {{
+            vt_bar_image
+            | image_url: width: 144
+            | image_tag: class: 'vt-sticky-bar__image', widths: '48, 96, 144', sizes: '48px', loading: 'lazy', alt: ''
+          }}
+        {%- endif -%}
+
+        <div class="vt-sticky-bar__info">
+          <p class="vt-sticky-bar__title vt-paragraph-medium">{{ vt_product.title | escape }}</p>
+          <p class="vt-sticky-bar__meta vt-paragraph-small">
+            {%- if vt_unavailable -%}
+              <span class="vt-sticky-bar__variant">{{ 'products.product.unavailable' | t }}</span>
+            {%- else -%}
+              <span class="vt-sticky-bar__price">{{ vt_variant.price | money }}</span>
+              {%- unless vt_product.has_only_default_variant %}
+                <span class="vt-sticky-bar__variant">{{ vt_variant.title | escape }}</span>
+              {%- endunless -%}
+            {%- endif -%}
+          </p>
+        </div>
+
+        {%- liquid
+          assign vt_bar_attrs = 'name="add" id="vt-sticky-add-' | append: block.id | append: '" form="' | append: vt_form_id | append: '"'
+          assign vt_bar_icon = 'add-to-cart'
+          assign vt_bar_disabled = false
+          assign vt_bar_label = 'products.product.add_to_cart' | t
+          assign vt_bar_aria = 'products.product.add_to_cart_label' | t: title: vt_product.title
+          unless vt_can_buy
+            assign vt_bar_icon = 'sold-out'
+            assign vt_bar_disabled = true
+            assign vt_bar_aria = 'products.product.sold_out_label' | t: title: vt_product.title
+            if vt_unavailable
+              assign vt_bar_aria = 'products.product.unavailable' | t
+            endif
+          endunless
+        -%}
+        {% render 'card-action-button',
+          label: vt_bar_label,
+          aria_label: vt_bar_aria,
+          icon: vt_bar_icon,
+          type: 'submit',
+          attributes: vt_bar_attrs,
+          disabled: vt_bar_disabled
+        %}
+      </div>
+
+      {%- comment -%} Errors show here; "Added to cart" is for screen readers, the button shows a tick {%- endcomment -%}
+      <p
+        class="vt-sticky-bar__status vt-paragraph-small"
+        role="status"
+        data-vt-cart-status
+        data-added="{{ 'products.product.added_to_cart' | t }}"
+      ></p>
+    </div>
+  {%- endif -%}
 {%- elsif vt_product == blank and request.design_mode -%}
   <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
     {{- 'products.product.editor_needs_product' | t -}}
@@ -338,6 +409,27 @@
       "label": "Show gift card recipient form",
       "info": "Gift cards only. Shoppers can send the card to someone else's email on a date they choose.",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "sticky_bar",
+      "label": "Sticky Add to cart bar",
+      "options": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile only"
+        },
+        {
+          "value": "both",
+          "label": "Mobile and desktop"
+        }
+      ],
+      "default": "mobile",
+      "info": "Product pages only. Shows while the Add to cart button is off screen."
     }
   ],
   "presets": [

@@ -10,6 +10,7 @@
  *   and a vt:variant:change event lets other parts (gallery, sticky bar) follow.
  * - Quantity buttons respect the variant's quantity rules; Add to cart shows the
  *   running total (price × quantity).
+ * - Sticky Add to cart bar: shows while the buy buttons are off screen.
  * - Gift cards: the recipient fields are sent only when "send as a gift" is on.
  *
  * Loaded as a module, so it runs once however many product sections a page has.
@@ -171,6 +172,8 @@ async function changeVariant(root, picker) {
 
     // Every product form in the section (buy buttons, Shop Pay Installments)
     root.querySelectorAll('form input[type="hidden"][name="id"]').forEach((input) => {
+      // Combine with: those forms add other products
+      if (input.closest('[data-vt-combine]')) return;
       if (input.value === String(variant.id)) return;
       input.value = String(variant.id);
       input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -179,6 +182,10 @@ async function changeVariant(root, picker) {
     root.querySelectorAll('[data-vt-payment-button]').forEach((payment) => {
       payment.hidden = !canBuy;
     });
+
+    // An error in the sticky bar was about the previous variant
+    const barStatus = root.querySelector('[data-vt-sticky-bar] [data-vt-cart-status]');
+    if (barStatus) barStatus.textContent = '';
 
     root.querySelector('[data-vt-product-variant]').textContent = variantData.textContent;
     updateTotals(root);
@@ -260,9 +267,40 @@ function initGiftCards(scope = document) {
   scope.querySelectorAll('[data-vt-gift-card-toggle]').forEach(syncGiftCard);
 }
 
-initGiftCards();
+/* ---------- Sticky Add to cart bar ---------- */
+
+/**
+ * Shows the bar while the buttons it stands in for are off screen. It moves to
+ * the end of the section: the details column can be sticky, which would trap the
+ * bar under the sections that follow.
+ */
+function initStickyBars(scope = document) {
+  scope.querySelectorAll('[data-vt-sticky-bar]').forEach((bar) => {
+    const root = bar.closest('[data-vt-product]');
+    // The row stays in the page on a variant change; the button in it is replaced
+    const row = bar.previousElementSibling?.querySelector('.vt-buy-buttons__row');
+    if (!root || !row) return;
+    root.append(bar);
+
+    let offScreen = false;
+    // Never hide the bar under the keyboard focus
+    const update = () => bar.classList.toggle('is-visible', offScreen || Boolean(bar.querySelector(':focus-visible')));
+    bar.addEventListener('focusout', () => requestAnimationFrame(update));
+    new IntersectionObserver(([entry]) => {
+      offScreen = !entry.isIntersecting;
+      update();
+    }).observe(row);
+  });
+}
+
+function init(scope = document) {
+  initGiftCards(scope);
+  initStickyBars(scope);
+}
+
+init();
 // Theme editor: a section re-rendered after a setting change
-document.addEventListener('shopify:section:load', (event) => initGiftCards(event.target));
+document.addEventListener('shopify:section:load', (event) => init(event.target));
 
 document.addEventListener('input', (event) => {
   const target = event.target;

@@ -1129,6 +1129,411 @@ label.vt-variant-picker__legend {
   height: 1.125rem;
 }
 
+/* ---------- Combine with ----------
+   Complementary products (blocks/complementary-products.liquid), one per slide.
+   The products are fetched when the block comes near the screen. Until then,
+   and when there are none, it takes no space in the column. */
+
+.vt-combine {
+  --vt-combine-bleed: 0.75rem;
+  /* The slides outside the current one are cut off here, not on the carousel:
+     the tooltip may stick out over the card and its edge */
+  margin-inline: calc(var(--vt-combine-bleed) * -1);
+  padding-inline: var(--vt-combine-bleed);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.vt-combine[data-empty] {
+  position: absolute;
+  visibility: hidden;
+}
+
+.vt-combine__carousel.swiper {
+  column-gap: 1rem;
+  overflow: visible;
+}
+
+.vt-combine__carousel[hidden] {
+  display: none;
+}
+
+.vt-combine__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2rem;
+  margin-block-end: 0.75rem;
+}
+
+.vt-combine__heading {
+  min-width: 0;
+  margin: 0;
+}
+
+.vt-combine__nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--vt-color-primary);
+  /* The arrow itself lines up with the card's edge */
+  margin-inline-end: -0.6875rem;
+}
+
+/* One product: nothing to browse */
+.vt-combine:not(:has(.vt-combine__slide + .vt-combine__slide)) .vt-combine__nav {
+  display: none;
+}
+
+.vt-combine__position {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vt-combine__arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vt-foreground-color);
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.vt-combine__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.vt-combine__arrow:focus-visible,
+.vt-combine__link:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: -2px;
+}
+
+.vt-combine__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0.75rem;
+  border-radius: var(--vt-box-radius, 0);
+  background: var(
+    --vt-color-secondary-light,
+    color-mix(in srgb, var(--vt-color-secondary, var(--vt-foreground-color)) 15%, var(--vt-background-color))
+  );
+}
+
+/* Small phones: the regular and sale price stay on one line */
+@media screen and (max-width: 749px) {
+  .vt-combine__card {
+    gap: 0.75rem;
+  }
+}
+
+.vt-combine__slide.swiper-slide {
+  height: auto;
+}
+
+.vt-combine__image {
+  display: block;
+  flex: none;
+  width: 4rem;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: min(var(--vt-media-radius, 0px), 0.5rem);
+  object-fit: cover;
+}
+
+.vt-combine__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.vt-combine__title {
+  margin: 0;
+}
+
+.vt-combine__link {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--vt-foreground-color);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The whole card opens the product, except the button */
+.vt-combine__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.vt-combine__price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: 0.25rem 0 0;
+  color: var(--vt-color-primary);
+}
+
+.vt-combine__compare {
+  opacity: 0.75;
+}
+
+/* The product card's button (snippets/card-add-to-cart.liquid) in the accent color */
+.vt-combine .vt-product-atc {
+  --vt-card-action-bg: var(--vt-color-accent);
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+/* Combine with and the sticky bar: the tooltip ends just past the card and grows towards its start, so a longer
+   label (or translation) is never cut off at the carousel's edge. The arrow
+   stays over the middle of the button. */
+:is(.vt-combine, .vt-sticky-bar) .vt-card-action > .vt-tooltip {
+  --vt-tooltip-out: 1.375rem;
+  --vt-tooltip-arrow: calc(var(--vt-tooltip-out) + 1.375rem);
+  left: auto;
+  inset-inline-end: calc(var(--vt-tooltip-out) * -1);
+  translate: 0 0.5rem;
+  transform-origin: calc(100% - var(--vt-tooltip-arrow)) 100%;
+}
+
+[dir='rtl'] :is(.vt-combine, .vt-sticky-bar) .vt-card-action > .vt-tooltip {
+  transform-origin: var(--vt-tooltip-arrow) 100%;
+}
+
+:is(.vt-combine, .vt-sticky-bar) .vt-card-action > .vt-tooltip::after {
+  left: auto;
+  inset-inline-end: calc(var(--vt-tooltip-arrow) - 0.375rem);
+  transform: none;
+}
+
+@media (hover: hover) {
+  :is(.vt-combine, .vt-sticky-bar) .vt-card-action:is(:hover, :focus-visible) > .vt-tooltip {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.vt-combine, .vt-sticky-bar) .vt-card-action > .vt-tooltip {
+    translate: 0 0;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  :is(.vt-combine, .vt-sticky-bar) .vt-card-action > .vt-tooltip {
+    --vt-tooltip-arrow: calc(var(--vt-tooltip-out) + 1.5rem);
+  }
+}
+
+.vt-combine--no-button .vt-product-atc {
+  display: none;
+}
+
+:is(.vt-combine, .vt-sticky-bar) .vt-card-action:focus-visible {
+  outline-color: var(--vt-foreground-color);
+}
+
+.vt-combine__notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px dashed currentColor;
+}
+
+/* ---------- Sticky Add to cart bar ----------
+   Part of the Buy buttons block (blocks/buy-buttons.liquid). Phones: across the
+   bottom of the screen. From 750px: a box in the bottom corner. Under the header
+   (z-index 50) and its menus. */
+
+.vt-sticky-bar {
+  --vt-card-action-bg: var(--vt-color-accent);
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: 0.9375rem;
+  padding-block-end: calc(0.9375rem + env(safe-area-inset-bottom, 0px));
+  border: solid color-mix(in srgb, var(--vt-foreground-color) 20%, var(--vt-background-color));
+  border-width: 1px 0 0;
+  background: var(--vt-background-color);
+  color: var(--vt-foreground-color);
+  visibility: hidden;
+  translate: 0 100%;
+  transition:
+    translate 0.3s ease-out,
+    opacity 0.3s ease-out,
+    visibility 0.3s;
+}
+
+.vt-sticky-bar.is-visible {
+  visibility: visible;
+  translate: 0 0;
+}
+
+.vt-sticky-bar__content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vt-sticky-bar__image {
+  flex: none;
+  width: 3rem;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: min(var(--vt-media-radius, 0px), 0.5rem);
+  object-fit: cover;
+}
+
+.vt-sticky-bar__info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* One line each, whatever the length: the bar never grows over the page */
+.vt-sticky-bar__title,
+.vt-sticky-bar__variant {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vt-sticky-bar__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.vt-sticky-bar__meta {
+  display: flex;
+  margin: 0.25rem 0 0;
+  color: var(--vt-color-primary);
+}
+
+.vt-sticky-bar__price {
+  flex: none;
+}
+
+.vt-sticky-bar__variant {
+  min-width: 0;
+}
+
+.vt-sticky-bar__price + .vt-sticky-bar__variant::before {
+  content: '•';
+  content: '•' / '';
+  margin-inline: 0.375rem;
+}
+
+.vt-sticky-bar .vt-card-action {
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+
+.vt-sticky-bar__status {
+  margin: 0.5rem 0 0;
+}
+
+.vt-sticky-bar__status:empty {
+  margin: 0;
+}
+
+/* "Added to cart": the tick on the button says it on screen */
+.vt-sticky-bar__status:not([data-error]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Room under the footer, and above the bar for the control in focus */
+body:has(.vt-sticky-bar) {
+  --vt-sticky-bar-space: calc(5.9375rem + env(safe-area-inset-bottom, 0px));
+  padding-block-end: var(--vt-sticky-bar-space);
+}
+
+html:has(.vt-sticky-bar.is-visible) {
+  scroll-padding-block-end: 7rem;
+}
+
+/* The smallest phones: price, color and size still fit on their line */
+@media screen and (max-width: 359px) {
+  .vt-sticky-bar__content {
+    gap: 0.5rem;
+  }
+
+  .vt-sticky-bar__meta {
+    font-size: 0.875rem;
+  }
+
+  .vt-sticky-bar__price + .vt-sticky-bar__variant::before {
+    margin-inline: 0.25rem;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .vt-sticky-bar .vt-card-action > .vt-tooltip {
+    --vt-tooltip-out: 0.5rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .vt-sticky-bar {
+    inset-inline: auto 1.25rem;
+    bottom: 1.25rem;
+    width: 25rem;
+    padding: 0.9375rem;
+    border-width: 1px;
+    border-radius: var(--vt-box-radius, 0);
+    opacity: 0;
+    translate: 0 1rem;
+  }
+
+  .vt-sticky-bar.is-visible {
+    opacity: 1;
+  }
+
+  body:has(.vt-sticky-bar) {
+    --vt-sticky-bar-space: 8.5rem;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .vt-sticky-bar--mobile {
+    display: none;
+  }
+
+  body:has(.vt-sticky-bar--mobile) {
+    --vt-sticky-bar-space: 0;
+  }
+
+  html:has(.vt-sticky-bar--mobile.is-visible) {
+    scroll-padding-block-end: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-sticky-bar {
+    transition: none;
+  }
+}
+
 /* ---------- Pickup availability ----------
    An Icon row (blocks/icon-row.liquid) and its drawer. */
 

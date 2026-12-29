@@ -270,6 +270,15 @@
     }
   },
   "products": {
+    "sticky_bar": {
+      "label": "Add to cart bar"
+    },
+    "combine": {
+      "position": "{{ current }} / {{ total }}",
+      "previous": "Previous product",
+      "next": "Next product",
+      "editor_empty": "Only you can see this: this product has no complementary products yet. Add them in the Shopify Search & Discovery app and they show here."
+    },
     "size_finder": {
       "step": "Step {{ number }} of {{ total }}",
       "ft": "ft",

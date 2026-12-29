@@ -1,0 +1,119 @@
+{% doc %}
+  Combine with: products that go with this one, one at a time, with a button to
+  add them. The merchant picks them per product in the Shopify Search &
+  Discovery app (complementary products).
+
+  Liquid can't read recommendations on the product page itself, so
+  assets/complementary-products.js fetches the cards from
+  sections/complementary-products.liquid when the block comes near the screen.
+  It takes no space without products; the theme editor explains why.
+
+  Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'complementary-products', id: 'complementary-products' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_product = closest.product
+  assign bs = block.settings
+-%}
+
+{%- if vt_product != blank -%}
+  {%- capture vt_url -%}
+    {{- routes.product_recommendations_url -}}?section_id=complementary-products&product_id={{ vt_product.id }}&limit={{ bs.limit }}&intent=complementary
+  {%- endcapture -%}
+
+  <script src="{{ 'complementary-products.js' | asset_url }}" type="module"></script>
+  {%- if bs.show_button -%}
+    <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+
+  <div
+    class="vt-combine{% unless bs.show_button %} vt-combine--no-button{% endunless %}"
+    data-vt-combine
+    data-url="{{ vt_url | escape }}"
+    {% unless request.design_mode %}
+      data-empty
+    {% endunless %}
+    {{ block.shopify_attributes }}
+  >
+    {%- if request.design_mode -%}
+      <p class="vt-combine__notice vt-paragraph-small" data-vt-combine-notice>{{ 'products.combine.editor_empty' | t }}</p>
+    {%- endif -%}
+
+    <div
+      class="vt-combine__carousel swiper"
+      data-swiper
+      data-slides-desktop="1"
+      data-slides-tablet="1"
+      data-slides-mobile="1"
+      data-slide-role="listitem"
+      hidden
+    >
+      <div class="vt-combine__header">
+        {%- if bs.heading != blank -%}
+          <h2 class="vt-combine__heading vt-heading-h6">{{ bs.heading | escape }}</h2>
+        {%- endif -%}
+        <div class="vt-combine__nav">
+          <button type="button" class="vt-combine__arrow" aria-label="{{ 'products.combine.previous' | t }}" data-swiper-prev>
+            {% render 'breadcrumb-icon', icon: 'chevron', direction: 'previous' %}
+          </button>
+          <p
+            class="vt-combine__position vt-paragraph-small"
+            role="status"
+            data-text="{{ 'products.combine.position' | t: current: '[current]', total: '[total]' }}"
+            data-vt-combine-position
+          ></p>
+          <button type="button" class="vt-combine__arrow" aria-label="{{ 'products.combine.next' | t }}" data-swiper-next>
+            {% render 'breadcrumb-icon', icon: 'chevron', direction: 'next' %}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+{%- elsif request.design_mode -%}
+  <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
+    {{- 'products.product.editor_needs_product' | t -}}
+  </p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Combine with",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Choose which products show here in the Shopify Search & Discovery app, under complementary products. [Learn more](https://help.shopify.com/manual/online-store/search-and-discovery/product-recommendations)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Combine with"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Maximum products",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show add to cart button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Combine with",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

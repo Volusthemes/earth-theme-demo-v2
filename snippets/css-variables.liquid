@@ -637,6 +637,7 @@
         */
   
         --vt-button-radius: {{ settings.buttons_radius }}px;
+        --vt-icon-button-radius: {% if settings.icon_button_shape == 'match' %}var(--vt-button-radius){% else %}50%{% endif %};
 
         /*
         * ------------------------------------------------------------

@@ -1490,6 +1490,23 @@
 				"label": "t:general.buttons.radius.corner_radius.label"
 			},
 			{
+				"type": "select",
+				"id": "icon_button_shape",
+				"label": "Icon button shape",
+				"options": [
+					{
+						"value": "circle",
+						"label": "Circle"
+					},
+					{
+						"value": "match",
+						"label": "Match buttons"
+					}
+				],
+				"default": "circle",
+				"info": "Add to cart, Quick add and Quick view icons on product cards, Combine with and the sticky Add to cart bar."
+			},
+			{
 				"type": "header",
 				"content": "t:general.buttons.colors.header"
 			},

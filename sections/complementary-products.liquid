@@ -1,0 +1,52 @@
+{% comment %}
+  Cards of the Combine with block (blocks/complementary-products.liquid).
+
+  Not placed on any page: assets/complementary-products.js asks the product
+  recommendations route to render it (Section Rendering API), because Liquid
+  only knows the recommendations there. No presets, so it can't be added in the
+  theme editor. Styles: assets/product.css.
+{% endcomment %}
+
+{%- if recommendations.performed and recommendations.products_count > 0 -%}
+  <ul class="swiper-wrapper" role="list" data-vt-combine-list>
+    {%- for item in recommendations.products -%}
+      <li class="vt-combine__slide swiper-slide">
+        <div class="vt-combine__card">
+          {%- if item.featured_image -%}
+            {{
+              item.featured_image
+              | image_url: width: 192
+              | image_tag: class: 'vt-combine__image', widths: '64, 128, 192', sizes: '64px', loading: 'lazy', alt: ''
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'vt-combine__image' }}
+          {%- endif -%}
+
+          <div class="vt-combine__info">
+            <h3 class="vt-combine__title vt-paragraph-medium">
+              <a class="vt-combine__link" href="{{ item.url }}">{{ item.title | escape }}</a>
+            </h3>
+            <p class="vt-combine__price vt-paragraph-small">
+              {%- if item.compare_at_price > item.price -%}
+                <span class="vt-visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+                <s class="vt-combine__compare">{{ item.compare_at_price | money }}</s>
+                <span class="vt-visually-hidden">{{ 'products.product.sale_price' | t }}</span>
+              {%- endif -%}
+              <span>{{ item.price | money }}</span>
+            </p>
+          </div>
+
+          {% render 'card-add-to-cart', product: item %}
+        </div>
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Complementary products",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

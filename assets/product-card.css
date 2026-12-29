@@ -600,7 +600,8 @@
   block-size: 2.75rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  /* Theme settings > Buttons > Icon button shape */
+  border-radius: var(--vt-icon-button-radius, 50%);
   background: var(--vt-card-action-bg, var(--vt-background-color));
   color: var(--vt-card-action-fg, var(--vt-foreground-color));
   cursor: pointer;

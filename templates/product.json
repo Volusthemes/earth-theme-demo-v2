@@ -97,7 +97,8 @@
             "show_total": true,
             "show_dynamic_checkout": true,
             "add_button_style": "auto",
-            "show_gift_card_recipient": true
+            "show_gift_card_recipient": true,
+            "sticky_bar": "both"
           }
         },
         "rating": {
@@ -106,6 +107,10 @@
         },
         "inventory": {
           "type": "product-inventory",
+          "settings": {}
+        },
+        "combine": {
+          "type": "complementary-products",
           "settings": {}
         },
         "icon_list": {
@@ -340,6 +345,7 @@
         "inventory",
         "buy_buttons",
         "icon_list",
+        "combine",
         "accordion",
         "share_group"
       ],

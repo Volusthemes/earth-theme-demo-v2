@@ -184,10 +184,19 @@ function initVariantPicker(root) {
 
 /* ---------- AJAX add to cart ---------- */
 
-async function addToCart(form) {
-  const button = form.querySelector('[type="submit"]');
-  const status = form.querySelector('[data-vt-cart-status]');
-  const say = (message) => (status ? (status.textContent = message) : announce(message));
+/**
+ * @param {HTMLFormElement} form
+ * @param {HTMLElement | null} [submitter] the button pressed: the product page's
+ *   sticky bar has its own button (form="…") and its own message line
+ */
+async function addToCart(form, submitter) {
+  const button = submitter ?? form.querySelector('[type="submit"]');
+  const status = (button.closest('[data-vt-sticky-bar]') ?? form).querySelector('[data-vt-cart-status]');
+  const say = (message, isError = false) => {
+    if (!status) return announce(message);
+    status.toggleAttribute('data-error', isError);
+    status.textContent = message;
+  };
 
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
@@ -202,7 +211,7 @@ async function addToCart(form) {
     const data = await response.json();
 
     if (!response.ok) {
-      say(data.description || data.message || '');
+      say(data.description || data.message || '', true);
       return;
     }
 
@@ -236,5 +245,5 @@ document.addEventListener('submit', (event) => {
   const form = event.target.closest('form[data-vt-cart-form]');
   if (!form) return;
   event.preventDefault();
-  addToCart(form);
+  addToCart(form, event.submitter);
 });
