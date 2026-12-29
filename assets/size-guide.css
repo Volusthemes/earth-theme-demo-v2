@@ -391,13 +391,14 @@
   display: flex;
   flex: none;
   align-self: flex-start;
-  margin-block-start: 0.125rem;
+  /* Beside the heading, slightly below its middle */
+  margin-block-start: 0.4375rem;
   color: var(--vt-foreground-color);
 }
 
 .vt-size-guide__finder-icon svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .vt-size-guide__finder-text {
@@ -411,11 +412,18 @@
 
 .vt-size-guide__finder .vt-button {
   flex: none;
+  /* With the gap, at least 24px between the text and the button */
+  margin-inline-start: 0.875rem;
 }
 
-@container (max-width: 32rem) {
+/* No room for both on one line: the button goes under the text */
+@container (max-width: 40rem) {
   .vt-size-guide__finder {
     flex-wrap: wrap;
+  }
+
+  .vt-size-guide__finder .vt-button {
+    margin-inline-start: 0;
   }
 
   .vt-size-guide__finder-text {
@@ -465,9 +473,10 @@
   counter-reset: vt-step;
 }
 
+/* The number follows the baseline of the first line, 0.25rem lower */
 .vt-size-guide__step {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 1rem;
   padding-block: 1.125rem 0.875rem;
   border-block-end: 1px solid var(--vt-size-line);
@@ -476,12 +485,13 @@
 
 .vt-size-guide__step::before {
   content: counter(vt-step);
+  position: relative;
+  inset-block-start: 0.25rem;
   display: grid;
   flex: none;
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  margin-block-start: 0.125rem;
   border-radius: 50%;
   background: var(--vt-foreground-color);
   color: var(--vt-background-color);
