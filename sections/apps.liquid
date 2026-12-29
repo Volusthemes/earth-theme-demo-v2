@@ -1,0 +1,81 @@
+{% comment %}
+  Wrapper for app blocks added straight to a page (for example the reviews of a
+  review app), so they line up with the other sections: same page width, side
+  space and padding. Without this file Shopify uses a bare wrapper of its own.
+
+  Shopify adds this section by itself together with the app's block; it isn't in
+  the "Add section" list and can't be called with the section tag. It needs the
+  "@app" block type and a preset, and no "templates" limits.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/blocks/app-blocks
+{% endcomment %}
+
+{%- liquid
+  assign inner_classes = 'vt-section__inner'
+  if section.settings.make_section_page_width
+    assign inner_classes = inner_classes | append: ' vt-page-width'
+  endif
+-%}
+
+{%- if section.blocks.size > 0 -%}
+  {% render 'section-styles', section: section %}
+
+  <div class="vt-section vt-apps">
+    <div class="{{ inner_classes }}">
+      {%- for block in section.blocks -%}
+        {% render block %}
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Apps",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "make_section_page_width",
+      "label": "Apply max width",
+      "info": "Turn off to let the app use the full width of the screen.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 110,
+      "label": "Top",
+      "info": "Smaller on mobile automatically."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 110,
+      "label": "Bottom"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Apps"
+    }
+  ]
+}
+{% endschema %}
