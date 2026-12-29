@@ -1718,6 +1718,189 @@
       ]
     },
     {
+      "name": "Image with text card",
+      "category": "t:general.categories.text_and_images",
+      "settings": {
+        "gap": 0,
+        "gap_mobile": 0,
+        "background_style": "gradient",
+        "background_gradient": "radial-gradient(30% 45% at 92% 10%, rgba(113, 204, 59, 0.35) 0%, rgba(113, 204, 59, 0) 100%), radial-gradient(28% 45% at 25% 92%, rgba(113, 204, 59, 0.35) 0%, rgba(113, 204, 59, 0) 100%), linear-gradient(180deg, #EAE060 0%, #EAE060 100%)",
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      },
+      "blocks": [
+        {
+          "type": "column-layout",
+          "name": "Columns",
+          "settings": {
+            "desktop_column_count": 2,
+            "tablet_column_count": 2,
+            "mobile_column_count": 1,
+            "desktop_column_1_width": "lg:w-1/2|50",
+            "desktop_column_2_width": "lg:w-1/2|50",
+            "tablet_column_1_width": "md:w-1/2|50",
+            "tablet_column_2_width": "md:w-1/2|50",
+            "mobile_column_1_width": "w-full|100",
+            "swipe_columns_mobile": false,
+            "desktop_gap_x": "lg:gap-x-0",
+            "desktop_gap_y": "lg:gap-y-0",
+            "tablet_gap_x": "md:gap-x-0",
+            "tablet_gap_y": "md:gap-y-0",
+            "mobile_gap_x": "gap-x-0",
+            "mobile_gap_y": "gap-y-0",
+            "vertical_alignment": "stretch",
+            "alignment": "stretch"
+          },
+          "blocks": [
+            {
+              "type": "stack",
+              "name": "Image",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "width": "fill",
+                "height": "fill",
+                "enable_padding": false,
+                "gap_desktop": 0,
+                "gap_mobile": 0
+              },
+              "blocks": [
+                {
+                  "type": "image",
+                  "settings": {
+                    "image_aspect_ratio": "square",
+                    "image_fill_height": true,
+                    "animation_type": "none"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "card",
+              "name": "Text card",
+              "settings": {
+                "color_style": "light",
+                "position": "middle",
+                "alignment": "left",
+                "padding_vertical": 48,
+                "padding_horizontal": 48,
+                "enable_padding_mobile": true,
+                "padding_vertical_mobile": 30,
+                "padding_horizontal_mobile": 20,
+                "width": "fill",
+                "height": "fill",
+                "gap": 24,
+                "enable_gap_mobile": true,
+                "gap_mobile": 20,
+                "border": "none",
+                "border_radius": 0,
+                "animation_type": "none"
+              },
+              "blocks": [
+                {
+                  "type": "icons",
+                  "settings": {
+                    "icon": "leaf",
+                    "icon_size_desktop": 40,
+                    "icon_size_mobile": 36,
+                    "animation_type": "none"
+                  }
+                },
+                {
+                  "type": "stack",
+                  "name": "Heading and intro",
+                  "settings": {
+                    "layout_direction_desktop": "vt-stack--vertical",
+                    "layout_direction_tablet": "vt-stack--vertical",
+                    "layout_direction_mobile": "vt-stack--vertical",
+                    "alignment": "flex-start",
+                    "position": "flex-start",
+                    "width": "fill",
+                    "height": "fit",
+                    "enable_padding": false,
+                    "gap_desktop": 12,
+                    "gap_mobile": 10
+                  },
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "Add a heading",
+                        "heading_size": "vt-heading-h3",
+                        "heading_tag": "h2",
+                        "animation_type": "none"
+                      }
+                    },
+                    {
+                      "type": "paragraph",
+                      "settings": {
+                        "text": "<p>Sum up your message in a sentence or two.</p>",
+                        "paragraph_size": "vt-paragraph-large",
+                        "animation_type": "none"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "stack",
+                  "name": "Details",
+                  "settings": {
+                    "layout_direction_desktop": "vt-stack--vertical",
+                    "layout_direction_tablet": "vt-stack--vertical",
+                    "layout_direction_mobile": "vt-stack--vertical",
+                    "alignment": "flex-start",
+                    "position": "flex-start",
+                    "width": "fill",
+                    "height": "fit",
+                    "enable_padding": false,
+                    "gap_desktop": 6,
+                    "gap_mobile": 8
+                  },
+                  "blocks": [
+                    {
+                      "type": "paragraph",
+                      "settings": {
+                        "text": "<p>Add a first detail that supports your message.</p>",
+                        "paragraph_size": "vt-paragraph-small",
+                        "animation_type": "none"
+                      }
+                    },
+                    {
+                      "type": "paragraph",
+                      "settings": {
+                        "text": "<p>Add a second detail that supports your message.</p>",
+                        "paragraph_size": "vt-paragraph-small",
+                        "animation_type": "none"
+                      }
+                    },
+                    {
+                      "type": "paragraph",
+                      "settings": {
+                        "text": "<p>Add a third detail that supports your message.</p>",
+                        "paragraph_size": "vt-paragraph-small",
+                        "animation_type": "none"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Image with quote",
       "category": "t:general.categories.text_and_images",
       "settings": {

@@ -1371,6 +1371,21 @@
 					},
 					"options__52": {
 						"label": "Garment take-back"
+					},
+					"options__53": {
+						"label": "Box with leaf"
+					},
+					"options__54": {
+						"label": "Calendar with return arrow"
+					},
+					"options__55": {
+						"label": "Cycle"
+					},
+					"options__56": {
+						"label": "Seedling"
+					},
+					"options__57": {
+						"label": "Return arrow"
 					}
 				},
 				"icon_size_desktop": {

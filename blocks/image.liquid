@@ -106,6 +106,9 @@
     assign desktop_sizes = block.settings.image_desktop_max_width | append: 'px'
   elsif block.settings.image_desktop_width == 'custom'
     assign desktop_sizes = block.settings.image_desktop_width_custom | append: 'vw'
+  elsif block.settings.image_fill_height
+    # Fill column height is for an image beside another column, so it never needs the full screen
+    assign desktop_sizes = '(min-width: 1200px) 60vw, 100vw'
   endif
 
   assign mobile_sizes = '100vw'
@@ -171,9 +174,14 @@
   # The first two sections are often on screen when the page opens: their images load
   # right away, so the Largest Contentful Paint isn't held back by lazy loading.
   # Only the first section's images also get a high fetch priority.
+  # On product pages the first section is taller than the screen, so the second one stays lazy.
   assign image_loading = 'lazy'
   assign image_priority = 'auto'
-  if section.location == 'template' and section.index <= 2
+  assign eager_sections = 2
+  if template.name == 'product'
+    assign eager_sections = 1
+  endif
+  if section.location == 'template' and section.index <= eager_sections
     assign image_loading = 'eager'
     if section.index == 1
       assign image_priority = 'high'
