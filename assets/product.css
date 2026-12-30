@@ -1567,12 +1567,7 @@ label.vt-variant-picker__legend {
   white-space: nowrap;
 }
 
-/* Room under the footer, and above the bar for the control in focus */
-body:has(.vt-sticky-bar) {
-  --vt-sticky-bar-space: calc(5.9375rem + env(safe-area-inset-bottom, 0px));
-  padding-block-end: var(--vt-sticky-bar-space);
-}
-
+/* Room above the bar for the control in focus */
 html:has(.vt-sticky-bar.is-visible) {
   scroll-padding-block-end: 7rem;
 }
@@ -1613,19 +1608,11 @@ html:has(.vt-sticky-bar.is-visible) {
   .vt-sticky-bar.is-visible {
     opacity: 1;
   }
-
-  body:has(.vt-sticky-bar) {
-    --vt-sticky-bar-space: 8.5rem;
-  }
 }
 
 @media screen and (min-width: 990px) {
   .vt-sticky-bar--mobile {
     display: none;
-  }
-
-  body:has(.vt-sticky-bar--mobile) {
-    --vt-sticky-bar-space: 0;
   }
 
   html:has(.vt-sticky-bar--mobile.is-visible) {

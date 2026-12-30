@@ -30,18 +30,7 @@
         {%- endif -%}
       </p>
 
-      {%- if vt_variant.unit_price_measurement -%}
-        <p class="vt-product-price__unit vt-paragraph-small">
-          <span class="vt-visually-hidden">{{ 'products.product.unit_price' | t }}</span>
-          {{- vt_variant.unit_price | money -}}
-          <span aria-hidden="true">/</span>
-          <span class="vt-visually-hidden">&nbsp;{{ 'products.product.unit_price_separator' | t }}&nbsp;</span>
-          {%- if vt_variant.unit_price_measurement.reference_value != 1 -%}
-            {{- vt_variant.unit_price_measurement.reference_value -}}
-          {%- endif -%}
-          {{- vt_variant.unit_price_measurement.reference_unit -}}
-        </p>
-      {%- endif -%}
+      {%- render 'unit-price', variant: vt_variant, class: 'vt-product-price__unit vt-paragraph-small' -%}
     </div>
 
     {%- if bs.show_tax_note -%}

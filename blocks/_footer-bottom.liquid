@@ -48,6 +48,18 @@
     padding-inline: var(--vt-section-padding-inline-start, 0) var(--vt-section-padding-inline-end, 0);
   }
 
+  /* Alignment on mobile: Center. Centered lines have no edge to clip the marks
+     against (blocks/menu.liquid, blocks/_copyright.liquid), so they are left out. */
+  @media (max-width: 767.98px) {
+    .vt-footer-bottom__inner.max-md\:items-center :is(.vt-copyright, .vt-menu__list) {
+      justify-content: center;
+    }
+
+    .vt-footer-bottom__inner.max-md\:items-center :is(.vt-copyright__powered, .vt-menu__item)::before {
+      display: none;
+    }
+  }
+
   .vt-footer-bottom--divider {
     border-block-start: 1px solid var(--vt-footer-bottom-divider, currentColor);
   }

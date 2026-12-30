@@ -1,0 +1,50 @@
+{% doc %}
+  "Follow on Shop" button: lets customers follow the store in the Shop app.
+  Shopify renders the button, and its colors must not be changed. It shows only
+  when the store has turned the feature on (shop.features.follow_on_shop?).
+
+  Self-contained: callers must leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'follow-on-shop', id: 'follow-on-shop' %}
+{% enddoc %}
+
+{%- if shop.features.follow_on_shop? -%}
+  <div class="vt-follow-on-shop flex {{ block.settings.alignment }}" {{ block.shopify_attributes }}>
+    {{ shop | login_button: action: 'follow' }}
+  </div>
+{%- elsif request.design_mode -%}
+  <p class="vt-paragraph-small opacity-70" {{ block.shopify_attributes }}>
+    {{- 'general.follow_on_shop.editor_notice' | t -}}
+  </p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Follow on Shop",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Lets customers follow your store in the Shop app. The button shows once [Follow on Shop](https://help.shopify.com/manual/online-store/themes/customizing-themes/follow-on-shop) is available for your store. Shopify sets its colors."
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "justify-start", "label": "Left" },
+        { "value": "justify-center", "label": "Center" },
+        { "value": "justify-end", "label": "Right" }
+      ],
+      "default": "justify-start"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Follow on Shop",
+      "category": "t:general.categories.footer"
+    }
+  ]
+}
+{% endschema %}

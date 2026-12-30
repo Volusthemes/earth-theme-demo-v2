@@ -18,7 +18,10 @@
     {%- if type == 'country' -%}
       <span class="vt-visually-hidden">{{ 'accessibility.country_selector' | t }}: </span>
       <span class="vt-localization__label">
-        {{- localization.country.name }} ({{ localization.country.currency.iso_code }}
+        {%- comment -%} The header shows the short code where its row is tight; screen readers keep the name {%- endcomment -%}
+        <span class="vt-localization__country">{{ localization.country.name }}</span>
+        <span class="vt-localization__country-code" aria-hidden="true">{{ localization.country.iso_code }}</span>
+        ({{ localization.country.currency.iso_code }}
         {{ localization.country.currency.symbol -}}
         )
       </span>

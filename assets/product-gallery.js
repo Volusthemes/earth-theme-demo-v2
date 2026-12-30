@@ -21,11 +21,6 @@
  * Loaded as a module, so it runs once however many galleries a page has.
  */
 
-import { loadStylesheet } from '@theme/modal';
-
-/** Shopify's styles for its 3D viewer controls, loaded with the first model */
-const MODEL_UI_STYLES = 'https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css';
-
 /** @type {WeakMap<Element, { play?: () => void, pause?: () => void }>} */
 const modelViewers = new WeakMap();
 
@@ -262,7 +257,7 @@ function setupModels(root) {
   ]);
 }
 
-document.addEventListener('click', (event) => {
+document.addEventListener('click', async (event) => {
   const button = event.target instanceof Element ? event.target.closest('[data-vt-model-load]') : null;
   if (!button) return;
   const model = button.closest('[data-vt-gallery-model]');
@@ -278,29 +273,16 @@ document.addEventListener('click', (event) => {
   const template = model?.querySelector('[data-vt-model-template]');
   if (!template || !window.Shopify?.loadFeatures || model.classList.contains('is-loaded')) return;
 
-  const stylesReady = loadStylesheet(MODEL_UI_STYLES);
   model.append(template.content.cloneNode(true));
   model.classList.add('is-loaded');
   const viewer = model.querySelector('model-viewer');
+  if (!viewer) return;
 
-  window.Shopify.loadFeatures([
-    {
-      name: 'model-viewer-ui',
-      version: '1.0',
-      onLoad: async (errors) => {
-        if (errors || !viewer) return;
-        // Its controls are plain, full-size boxes until the styles are in
-        await stylesReady;
-        const ui = new window.Shopify.ModelViewerUI(viewer);
-        modelViewers.set(model, ui);
-        // Its + and − buttons do nothing in a portrait frame: they cap the field of
-        // view below the one the viewer starts with. The viewer's own zoom works.
-        ui.zoom = (step) => viewer.zoom?.(step < 0 ? 4 : -4);
-        ui.play?.();
-        viewer.focus({ preventScroll: true });
-      },
-    },
-  ]);
+  const { startModel } = await import('@theme/product-model');
+  const ui = await startModel(viewer);
+  if (!ui) return;
+  modelViewers.set(model, ui);
+  viewer.focus({ preventScroll: true });
 });
 
 /* ---------- Lightbox ---------- */

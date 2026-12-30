@@ -1,0 +1,649 @@
+{% comment %}
+  Related products: a heading area and a carousel of the products Shopify recommends
+  with the product being viewed (Search & Discovery app).
+
+  Liquid only knows the recommendations when the product recommendations route renders
+  this section, so it renders in two ways:
+  - On the product page: the heading and an empty carousel, hidden until products arrive
+  - For assets/related-products.js, once the shopper starts to scroll: only the cards
+  Nothing to recommend: the section takes no space.
+{% endcomment %}
+
+{%- liquid
+  assign s = section.settings
+
+  assign vt_preview = false
+  if request.design_mode or request.visual_preview_mode
+    assign vt_preview = true
+  endif
+-%}
+
+{%- if recommendations.performed -%}
+  {%- if recommendations.products_count > 0 -%}
+    <ul class="swiper-wrapper vt-related__list" role="list" data-vt-related-list>
+      {%- for item in recommendations.products -%}
+        <li class="swiper-slide vt-products-swiper__slide">
+          {%- comment -%} Card options come from Theme settings > Product card {%- endcomment -%}
+          {% render 'product-card', product: item %}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+{%- elsif product != blank or vt_preview -%}
+  {%- liquid
+    assign inner_classes = 'vt-section__inner'
+    if s.make_section_page_width
+      assign inner_classes = inner_classes | append: ' vt-page-width'
+    endif
+
+    # Tablet: Large = 2, Compact = 3; mobile: Large = 1, Compact = 2
+    assign slides_per_view_tablet = 3
+    if s.tablet_card_size == 'large'
+      assign slides_per_view_tablet = 2
+    endif
+    assign slides_per_view_mobile = 1
+    if s.mobile_card_size == 'compact'
+      assign slides_per_view_mobile = 2
+    endif
+  -%}
+
+  {%- capture vt_url -%}
+    {{- routes.product_recommendations_url -}}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ s.products_to_show }}&intent=related
+  {%- endcapture -%}
+
+  {% render 'section-styles', section: section %}
+
+  <script src="{{ 'related-products.js' | asset_url }}" type="module"></script>
+  {%- if settings.enable_add_to_cart or settings.enable_quick_view -%}
+    <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+
+  <div
+    class="vt-related"
+    style="
+      --vt-products-gap: {% render 'fluid-clamp', min_px: s.space_between_mobile, max_px: s.space_between_desktop %};
+      --vt-slides-desktop: {{ s.slides_per_view_desktop }};
+      --vt-slides-tablet: {{ slides_per_view_tablet }};
+      --vt-slides-mobile: {{ slides_per_view_mobile }};
+    "
+    {% if product != blank %}
+      data-vt-related
+      data-url="{{ vt_url | escape }}"
+    {% endif %}
+  >
+    <div
+      class="vt-section"
+      data-vt-related-content
+      {% unless vt_preview %}
+        hidden
+      {% endunless %}
+    >
+      <div class="{{ inner_classes }}">
+        {% content_for 'block', type: 'stack', id: 'related-products-header' %}
+
+        {%- if request.design_mode -%}
+          <p class="vt-paragraph-small m-0 opacity-70" data-vt-related-notice>{{ 'products.related.editor_empty' | t }}</p>
+        {%- endif -%}
+
+        <div
+          class="swiper vt-products-swiper"
+          role="region"
+          aria-roledescription="{{ 'accessibility.column_layout.carousel_role_description' | t }}"
+          aria-label="{{ 'products.related.label' | t }}"
+          data-swiper
+          data-slides-desktop="{{ s.slides_per_view_desktop }}"
+          data-slides-tablet="{{ slides_per_view_tablet }}"
+          data-slides-mobile="{{ slides_per_view_mobile }}"
+          data-slide-role="listitem"
+          data-slide-style="{{ s.slide_style }}"
+          data-autoplay="{{ s.autoplay }}"
+          data-autoplay-delay="{{ s.autoplay_delay }}"
+          {%- comment -%} Next product always peeks in on tablet / mobile; desktop moves with the arrows only {%- endcomment %}
+          data-peek-tablet="0.5"
+          data-peek-mobile="0.3"
+          data-desktop-drag="false"
+        >
+          {%- if vt_preview -%}
+            <ul class="swiper-wrapper vt-related__list" role="list" data-vt-related-list>
+              {%- for i in (1..s.products_to_show) -%}
+                <li class="swiper-slide vt-products-swiper__slide">
+                  {% render 'product-card', placeholder_index: i %}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- if s.show_arrows -%}
+            {%- liquid
+              assign vt_arrow_class = 'vt-arrow vt-arrow--' | append: s.arrows_style
+              if settings.arrows_hover_effect == 'standard'
+                assign vt_arrow_class = vt_arrow_class | append: ' vt-arrow--hover-standard'
+              endif
+              assign vt_arrow_class = vt_arrow_class | append: ' vt-swiper-btn'
+              if s.arrows_on_hover
+                assign vt_arrow_class = vt_arrow_class | append: ' vt-swiper-btn--hover-only'
+              endif
+            -%}
+            <button
+              type="button"
+              class="{{ vt_arrow_class }} vt-swiper-btn--prev"
+              aria-label="{{ 'content.pagination.previous' | t }}"
+              data-swiper-prev
+            >
+              <span class="vt-arrow__icon vt-arrow__icon--previous" aria-hidden="true">{% render 'icons', icon: 'arrow-previous' %}</span>
+            </button>
+            <button
+              type="button"
+              class="{{ vt_arrow_class }} vt-swiper-btn--next"
+              aria-label="{{ 'content.pagination.next' | t }}"
+              data-swiper-next
+            >
+              <span class="vt-arrow__icon vt-arrow__icon--next" aria-hidden="true">{% render 'icons', icon: 'arrow-next' %}</span>
+            </button>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* Related products: the carousel is the one of Products tab carousel
+     (.vt-products-swiper), arrows and Align with page come from theme.css */
+  .vt-related > .vt-section[hidden] {
+    display: none;
+  }
+
+  .vt-related__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media screen and (max-width: 989px) {
+    .vt-related {
+      --vt-products-bleed-start: var(--vt-section-padding-inline-start, 0px);
+      --vt-products-bleed-end: var(--vt-section-padding-inline-end, 0px);
+      --vt-slides-peek: 0.3;
+    }
+
+    .vt-related .vt-page-width {
+      --vt-products-bleed-start: var(--vt-page-padding, 0px);
+      --vt-products-bleed-end: var(--vt-page-padding, 0px);
+    }
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 989px) {
+    .vt-related {
+      --vt-slides-peek: 0.5;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .vt-related {
+      --vt-related-gutter: var(--vt-section-padding-inline-end, 0px);
+    }
+
+    .vt-related .vt-page-width {
+      --vt-related-gutter: var(--vt-page-padding, 0px);
+    }
+
+    /* Align with page: the set number of cards fill the space from the heading to the
+       screen edge. On screens wider than the page they stop there and more cards show. */
+    .vt-related .vt-products-swiper[data-slide-style='page'][data-swiper] > .swiper-wrapper > .vt-products-swiper__slide {
+      width: calc(
+        (100% - var(--vt-carousel-bleed-start) - max(0px, var(--vt-carousel-bleed-end) - var(--vt-related-gutter)) -
+          var(--vt-products-gap) * (var(--vt-slides-desktop) - 1)) / var(--vt-slides-desktop)
+      );
+    }
+
+    /* No more products on that side: the arrow goes away instead of covering a photo */
+    .vt-related .vt-swiper-btn.vt-swiper-btn:is(:disabled, [aria-disabled='true']) {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "section",
+  "class": "related-products-section",
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shopify picks related products for each product automatically. Fine-tune them in the Search & Discovery app. [Learn more](https://help.shopify.com/manual/online-store/search-and-discovery/product-recommendations)"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Product gap"
+    },
+    {
+      "type": "range",
+      "id": "space_between_desktop",
+      "label": "Gap (desktop)",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "space_between_mobile",
+      "label": "Gap (mobile)",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "range",
+      "id": "slides_per_view_desktop",
+      "label": "Slides per view (desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "tablet_card_size",
+      "label": "Product item (tablet)",
+      "options": [
+        {
+          "value": "large",
+          "label": "2"
+        },
+        {
+          "value": "compact",
+          "label": "3"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "mobile_card_size",
+      "label": "Product item (mobile)",
+      "options": [
+        {
+          "value": "large",
+          "label": "1"
+        },
+        {
+          "value": "compact",
+          "label": "2"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "slide_style",
+      "label": "Slide style",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "page",
+          "label": "Align with page"
+        }
+      ],
+      "default": "page",
+      "info": "Align with page: on desktop the products run to the right edge of the screen, with the first one in line with the heading."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true,
+      "info": "Arrows show from 990px wide when there are more products than fit. Smaller screens swipe."
+    },
+    {
+      "type": "select",
+      "id": "arrows_style",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ],
+      "default": "primary",
+      "label": "Arrows style",
+      "visible_if": "{{ section.settings.show_arrows == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "arrows_on_hover",
+      "label": "Show arrows only on hover",
+      "default": false,
+      "visible_if": "{{ section.settings.show_arrows == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Enable autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_delay",
+      "label": "Autoplay delay",
+      "min": 2000,
+      "max": 8000,
+      "step": 500,
+      "unit": "ms",
+      "default": 4000,
+      "visible_if": "{{ section.settings.autoplay == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Section gap"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 64,
+      "label": "Gap (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "label": "Gap (mobile)"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "gradient",
+          "label": "Gradient"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Leave empty to use the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'solid' }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Leave empty to use colors from the color palette.",
+      "visible_if": "{{ section.settings.background_style == 'gradient' }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "color",
+      "id": "paragraph_color",
+      "label": "Paragraph",
+      "info": "Leave empty to use the color palette."
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 110,
+      "label": "Top (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 110,
+      "label": "Bottom (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Left (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 34,
+      "label": "Right (desktop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_mobile_padding",
+      "default": true,
+      "label": "Custom for mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 80,
+      "label": "Top (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 80,
+      "label": "Bottom (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Left (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "Right (mobile)",
+      "visible_if": "{{ section.settings.enable_custom_mobile_padding }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "make_section_page_width",
+      "default": true,
+      "label": "Apply max width"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related products",
+      "category": "t:general.categories.products",
+      "blocks": [
+        {
+          "type": "stack",
+          "id": "related-products-header",
+          "static": true,
+          "settings": {
+            "layout_direction_desktop": "vt-stack--horizontal",
+            "layout_direction_tablet": "vt-stack--horizontal",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "alignment": "space-between",
+            "position": "flex-end",
+            "width": "fill",
+            "height": "fit",
+            "gap_desktop": 32,
+            "gap_mobile": 20
+          },
+          "blocks": [
+            {
+              "type": "stack",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 20,
+                "gap_mobile": 16
+              },
+              "blocks": [
+                {
+                  "type": "heading-group",
+                  "settings": {
+                    "direction": "vertical",
+                    "alignment": "left",
+                    "gap_desktop": 16,
+                    "gap_mobile": 12,
+                    "width": "fit",
+                    "hide_icon_mobile": true
+                  },
+                  "blocks": [
+                    {
+                      "type": "icons",
+                      "settings": {
+                        "icon": "leaf",
+                        "icon_size_desktop": 40,
+                        "icon_size_mobile": 24,
+                        "show_box": false,
+                        "box_size_desktop": 56,
+                        "box_size_mobile": 40,
+                        "box_radius": "50%",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5,
+                        "color_style": "secondary"
+                      }
+                    },
+                    {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "You may also like",
+                        "heading_size": "vt-heading-h2",
+                        "heading_alignment": "text-inherit",
+                        "heading_tag": "h2",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Take a moment to explore selections tailored just for you.</p>",
+                    "paragraph_size": "vt-paragraph-large",
+                    "paragraph_alignment": "text-inherit",
+                    "paragraph_width": "fit",
+                    "enable_max_width": true,
+                    "paragraph_max_width": 600,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.2,
+                    "animation_easing": "ease-out-sine",
+                    "animation_blur_intensity": 5
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

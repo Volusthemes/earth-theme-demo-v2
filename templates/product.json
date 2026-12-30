@@ -1053,12 +1053,153 @@
       "block_order": [
         "ethical_craft_column_layout_1"
       ]
+    },
+    "related_products": {
+      "type": "related-products",
+      "blocks": {
+        "related-products-header": {
+          "type": "stack",
+          "static": true,
+          "settings": {
+            "layout_direction_desktop": "vt-stack--horizontal",
+            "layout_direction_tablet": "vt-stack--horizontal",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "alignment": "space-between",
+            "position": "flex-end",
+            "width": "fill",
+            "height": "fit",
+            "gap_desktop": 32,
+            "gap_mobile": 20
+          },
+          "blocks": {
+            "related_1_stack_1": {
+              "type": "stack",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "width": "fit",
+                "height": "fit",
+                "gap_desktop": 20,
+                "gap_mobile": 16
+              },
+              "blocks": {
+                "related_1_1_heading_group_1": {
+                  "type": "heading-group",
+                  "settings": {
+                    "direction": "vertical",
+                    "alignment": "left",
+                    "gap_desktop": 16,
+                    "gap_mobile": 12,
+                    "width": "fit",
+                    "hide_icon_mobile": true
+                  },
+                  "blocks": {
+                    "related_1_1_1_icons_1": {
+                      "type": "icons",
+                      "settings": {
+                        "icon": "leaf",
+                        "icon_size_desktop": 40,
+                        "icon_size_mobile": 24,
+                        "show_box": false,
+                        "box_size_desktop": 56,
+                        "box_size_mobile": 40,
+                        "box_radius": "50%",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5,
+                        "color_style": "secondary"
+                      }
+                    },
+                    "related_1_1_1_heading_2": {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "You may also like",
+                        "heading_size": "vt-heading-h2",
+                        "heading_alignment": "text-inherit",
+                        "heading_tag": "h2",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "related_1_1_1_icons_1",
+                    "related_1_1_1_heading_2"
+                  ]
+                },
+                "related_1_1_paragraph_2": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Take a moment to explore selections tailored just for you.</p>",
+                    "paragraph_size": "vt-paragraph-large",
+                    "paragraph_alignment": "text-inherit",
+                    "paragraph_width": "fit",
+                    "enable_max_width": true,
+                    "paragraph_max_width": 600,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.2,
+                    "animation_easing": "ease-out-sine",
+                    "animation_blur_intensity": 5
+                  }
+                }
+              },
+              "block_order": [
+                "related_1_1_heading_group_1",
+                "related_1_1_paragraph_2"
+              ]
+            }
+          },
+          "block_order": [
+            "related_1_stack_1"
+          ]
+        }
+      },
+      "settings": {
+        "products_to_show": 8,
+        "space_between_desktop": 30,
+        "space_between_mobile": 16,
+        "slides_per_view_desktop": 3,
+        "tablet_card_size": "large",
+        "mobile_card_size": "large",
+        "slide_style": "page",
+        "show_arrows": true,
+        "arrows_style": "primary",
+        "arrows_on_hover": false,
+        "autoplay": false,
+        "autoplay_delay": 4000,
+        "gap": 64,
+        "gap_mobile": 40,
+        "background_style": "solid",
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      }
     }
   },
   "order": [
     "main",
     "durability",
     "services",
-    "ethical_craft"
+    "ethical_craft",
+    "related_products"
   ]
 }

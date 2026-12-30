@@ -89,6 +89,9 @@
   endif
 -%}
 
+{%- # An email address too long for its column breaks after the @, not mid-word -%}
+{%- assign label_html = block.settings.label | escape | replace: '@', '@<wbr>' -%}
+
 {%- if block.settings.label != blank -%}
   <{{ tag }}
     class="{{ link_class }}"
@@ -102,7 +105,7 @@
     {{ block.shopify_attributes }}
   >
     {% content_for 'blocks' %}
-    <span class="vt-link-label">{{ block.settings.label | escape }}</span>
+    <span class="vt-link-label">{{ label_html }}</span>
     {%- if tag == 'a' and block.settings.open_in_new_tab -%}
       <span class="vt-visually-hidden">{{ 'accessibility.new_window' | t }}</span>
     {%- endif -%}

@@ -279,6 +279,10 @@
       "next": "Next product",
       "editor_empty": "Only you can see this: this product has no complementary products yet. Add them in the Shopify Search & Discovery app and they show here."
     },
+    "related": {
+      "label": "Related products",
+      "editor_empty": "Only you can see this: example products show here until Shopify has related products for this product."
+    },
     "size_finder": {
       "step": "Step {{ number }} of {{ total }}",
       "ft": "ft",
@@ -422,6 +426,7 @@
       "quantity": "Quantity",
       "quantity_decrease": "Decrease quantity for {{ product }}",
       "quantity_increase": "Increase quantity for {{ product }}",
+      "from_price": "From {{ price }}",
       "unit_price": "Unit price",
       "unit_price_separator": "per",
       "duties_and_taxes_included": "Duties and taxes included.",
@@ -475,6 +480,7 @@
       "play_video": "Play video: {{ alt }}",
       "show_model": "Show 3D model: {{ alt }}",
       "view_in_3d": "View in 3D",
+      "watch_video": "Play video",
       "view_in_3d_ar": "View in 3D · AR",
       "view_in_space": "View in your space",
       "lightbox_label": "{{ product }} images, zoom view",
@@ -568,6 +574,9 @@
     },
     "social": {
       "editor_notice": "Add your social media links in Theme settings > Social media."
+    },
+    "follow_on_shop": {
+      "editor_notice": "The Follow on Shop button shows once the feature is available for your store."
     },
     "payment": {
       "editor_notice": "Payment icons show once you set up payment methods."

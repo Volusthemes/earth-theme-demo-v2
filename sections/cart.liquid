@@ -16,6 +16,9 @@
         </td>
         <td>
           <p>{{ item.product.title }}</p>
+          {%- if item.selling_plan_allocation -%}
+            <p>{{ item.selling_plan_allocation.selling_plan.name }}</p>
+          {%- endif -%}
           {{ 'cart.remove' | t | link_to: item.url_to_remove }}
         </td>
         <td>

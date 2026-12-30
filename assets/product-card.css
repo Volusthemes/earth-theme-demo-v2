@@ -66,6 +66,7 @@
 .vt-product-card__subtitle,
 .vt-product-card__vendor,
 .vt-product-card__price,
+.vt-product-card__unit,
 .vt-product-card__meta {
   margin: 0;
 }

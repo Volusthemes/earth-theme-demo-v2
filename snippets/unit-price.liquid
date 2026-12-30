@@ -1,0 +1,23 @@
+{%- doc -%}
+  Unit price of a variant, for example "$12.00/kg". Renders nothing when the
+  variant has none. Used by the price block, product cards and the quick view.
+
+  @param {variant} variant - The variant
+  @param {string} [class] - Classes of the paragraph
+
+  @example
+  {% render 'unit-price', variant: variant, class: 'vt-paragraph-small' %}
+{%- enddoc -%}
+
+{%- if variant.unit_price_measurement -%}
+  <p{% if class != blank %} class="{{ class }}"{% endif %}>
+    <span class="vt-visually-hidden">{{ 'products.product.unit_price' | t }}</span>
+    {{ variant.unit_price | money -}}
+    <span aria-hidden="true">/</span>
+    <span class="vt-visually-hidden">&nbsp;{{ 'products.product.unit_price_separator' | t }}&nbsp;</span>
+    {%- if variant.unit_price_measurement.reference_value != 1 -%}
+      {{- variant.unit_price_measurement.reference_value -}}
+    {%- endif -%}
+    {{- variant.unit_price_measurement.reference_unit -}}
+  </p>
+{%- endif -%}

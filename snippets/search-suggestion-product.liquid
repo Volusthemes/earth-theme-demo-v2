@@ -49,7 +49,10 @@
       </span>
       <span class="vt-search-suggestions__meta">
         <span class="vt-paragraph-medium vt-search-suggestions__price">
-          {%- if product.compare_at_price > product.price -%}
+          {%- if product.price_varies -%}
+            {%- assign vt_price = product.price | money -%}
+            {{ 'products.product.from_price' | t: price: vt_price }}
+          {%- elsif product.compare_at_price > product.price -%}
             <span class="vt-visually-hidden">{{ 'products.product.sale_price' | t }}</span>
             {{ product.price | money }}
             <span class="vt-visually-hidden">{{ 'products.product.regular_price' | t }}</span>

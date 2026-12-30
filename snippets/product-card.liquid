@@ -77,8 +77,21 @@
     endunless
 
     # Product information
+    # The card shows its lowest price. When prices vary, the variant with that price
+    # gives the crossed-out and unit prices, never those of another variant.
+    if product.price_varies
+      assign vt_price_variant = product.variants | where: 'price', product.price | first
+      assign vt_compare = vt_price_variant.compare_at_price
+    else
+      assign vt_price_variant = product.selected_or_first_available_variant
+      assign vt_compare = product.compare_at_price
+    endif
+    assign vt_price = product.price | money
+    if product.price_varies
+      assign vt_price = 'products.product.from_price' | t: price: vt_price
+    endif
     assign vt_on_sale = false
-    if product.compare_at_price > product.price
+    if vt_compare > product.price
       assign vt_on_sale = true
     endif
     assign vt_material = product.metafields.custom.material | default: product.metafields.custom.composition
@@ -191,13 +204,14 @@
     <p class="vt-product-card__price vt-paragraph-extra-small">
       {%- if vt_on_sale -%}
         <span class="vt-product-card__sr">{{ 'products.product.sale_price' | t }}</span>
-        <span class="vt-product-card__price-sale">{{ product.price | money }}</span>
+        <span class="vt-product-card__price-sale">{{ vt_price }}</span>
         <span class="vt-product-card__sr">{{ 'products.product.regular_price' | t }}</span>
-        <s class="vt-product-card__price-compare">{{ product.compare_at_price | money }}</s>
+        <s class="vt-product-card__price-compare">{{ vt_compare | money }}</s>
       {%- else -%}
-        {{ product.price | money }}
+        {{ vt_price }}
       {%- endif -%}
     </p>
+    {%- render 'unit-price', variant: vt_price_variant, class: 'vt-product-card__unit vt-paragraph-extra-small' -%}
 
     {%- if s.show_tags and product.tags.size > 0 -%}
       {%- liquid
@@ -266,8 +280,8 @@
         {%- endif -%}
         {%- if vt_show_discount -%}
           {%- liquid
-            assign vt_save = product.compare_at_price | minus: product.price
-            assign vt_percent = vt_save | times: 100.0 | divided_by: product.compare_at_price | round
+            assign vt_save = vt_compare | minus: product.price
+            assign vt_percent = vt_save | times: 100.0 | divided_by: vt_compare | round
           -%}
           <span class="vt-product-card__meta-item">
             <span class="vt-product-card__meta-icon" aria-hidden="true">

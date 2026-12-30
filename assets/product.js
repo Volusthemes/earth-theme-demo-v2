@@ -270,7 +270,8 @@ function initGiftCards(scope = document) {
 /* ---------- Sticky Add to cart bar ---------- */
 
 /**
- * Shows the bar while the buttons it stands in for are off screen. It moves to
+ * Shows the bar while the buttons it stands in for are off screen, until the last
+ * part of the footer comes into view: it would cover the links there. It moves to
  * the end of the section: the details column can be sticky, which would trap the
  * bar under the sections that follow.
  */
@@ -282,14 +283,27 @@ function initStickyBars(scope = document) {
     if (!root || !row) return;
     root.append(bar);
 
+    // The footer's Bottom bar, or whatever comes last when the footer has none
+    const pageEnd =
+      document.querySelector('.vt-footer-bottom') ??
+      [...document.querySelectorAll('.shopify-section-group-footer-group')].pop();
+
     let offScreen = false;
+    let atEnd = false;
     // Never hide the bar under the keyboard focus
-    const update = () => bar.classList.toggle('is-visible', offScreen || Boolean(bar.querySelector(':focus-visible')));
+    const update = () =>
+      bar.classList.toggle('is-visible', (offScreen && !atEnd) || Boolean(bar.querySelector(':focus-visible')));
     bar.addEventListener('focusout', () => requestAnimationFrame(update));
-    new IntersectionObserver(([entry]) => {
-      offScreen = !entry.isIntersecting;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === row) offScreen = !entry.isIntersecting;
+        else atEnd = entry.isIntersecting;
+      });
       update();
-    }).observe(row);
+    });
+    observer.observe(row);
+    if (pageEnd) observer.observe(pageEnd);
   });
 }
 

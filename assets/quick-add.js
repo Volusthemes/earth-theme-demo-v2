@@ -83,6 +83,9 @@ function getDialog() {
   dialog.append(sheet);
 
   dialog.addEventListener('close', () => {
+    // A playing video stops at once, not when the fade is over
+    panel.querySelectorAll('[data-vt-qa-stage] video').forEach((video) => video.pause());
+    panel.querySelectorAll('[data-vt-qa-stage] iframe').forEach((frame) => frame.remove());
     // Empty the box once the close fade (assets/modal.css) has finished
     setTimeout(() => {
       if (!dialog.open) panel.replaceChildren();
@@ -121,6 +124,7 @@ async function openQuickAdd(trigger, pointer) {
     lastTrigger = trigger;
     setupModal(modal).open({ pointer });
     initVariantPicker(content);
+    initRichMedia(content);
   } catch (error) {
     if (error.name === 'AbortError') return;
     // Anything goes wrong: fall back to the product page
@@ -140,6 +144,7 @@ function initVariantPicker(root) {
   const fieldsets = [...root.querySelectorAll('[data-vt-qa-option]')];
   const idInput = root.querySelector('[data-vt-qa-variant-id]');
   const priceEl = root.querySelector('[data-vt-qa-price]');
+  const unitEl = root.querySelector('[data-vt-qa-unit]');
   const submit = root.querySelector('[data-vt-qa-submit]');
   const labels = root.querySelector('[data-vt-qa-price-labels]')?.content;
   const saleLabel = labels?.querySelector('[data-sale]')?.textContent ?? '';
@@ -175,11 +180,45 @@ function initVariantPicker(root) {
 
     idInput.value = variant.id;
     renderPrice(variant);
+    // Markup from snippets/unit-price.liquid, empty when the variant has none
+    if (unitEl) unitEl.innerHTML = variant.unit;
     submit.disabled = !variant.available;
     submit.textContent = variant.available ? submit.dataset.labelAdd : submit.dataset.labelSoldOut;
   };
 
   fieldsets.forEach((fieldset) => fieldset.addEventListener('change', update));
+}
+
+/* ---------- Videos and 3D models inside the modal ---------- */
+
+/** One player at a time: a button opens its video or model, and closes it when pressed again. */
+function initRichMedia(root) {
+  const stage = root.querySelector('[data-vt-qa-stage]');
+  if (!stage) return;
+  const buttons = [...root.querySelectorAll('[data-vt-qa-media]')];
+
+  root.querySelector('[data-vt-qa-rich]').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-vt-qa-media]');
+    if (!button) return;
+
+    const opening = button.getAttribute('aria-expanded') !== 'true';
+    buttons.forEach((item) => item.setAttribute('aria-expanded', String(opening && item === button)));
+    stage.replaceChildren();
+    stage.hidden = !opening;
+    if (!opening) return;
+
+    stage.dataset.type = button.dataset.vtQaMedia;
+    stage.style.setProperty('--vt-media-ratio', button.style.getPropertyValue('--vt-media-ratio'));
+    stage.append(button.nextElementSibling.content.cloneNode(true));
+    stage.scrollIntoView({ block: 'nearest' });
+
+    stage.querySelector('video')?.play().catch(() => {});
+    const viewer = stage.querySelector('model-viewer');
+    if (viewer) {
+      const { startModel } = await import('@theme/product-model');
+      await startModel(viewer);
+    }
+  });
 }
 
 /* ---------- AJAX add to cart ---------- */

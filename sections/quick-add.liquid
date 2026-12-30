@@ -45,8 +45,62 @@
             {{ vt_variant.price | money }}
           {%- endif -%}
         </p>
+        <div data-vt-qa-unit>
+          {%- render 'unit-price', variant: vt_variant, class: 'vt-quick-add__unit vt-paragraph-small' -%}
+        </div>
       </div>
     </div>
+
+    {%- comment -%}
+      Videos and 3D models: a button each, opening the player below. The players wait
+      in templates, so nothing loads until a shopper asks for it.
+    {%- endcomment -%}
+    {%- assign vt_rich_media = product.media | reject: 'media_type', 'image' -%}
+    {%- if vt_rich_media.size > 0 -%}
+      <div class="vt-quick-add__rich" data-vt-qa-rich>
+        <div class="vt-quick-add__rich-buttons">
+          {%- for media in vt_rich_media -%}
+            {%- liquid
+              assign vt_alt = media.alt | default: product.title
+              if media.media_type == 'model'
+                assign vt_media_icon = 'cube'
+                assign vt_media_label = 'products.media.view_in_3d' | t
+                assign vt_media_ratio = 1
+              else
+                assign vt_media_icon = 'play'
+                assign vt_media_label = 'products.media.watch_video' | t
+                assign vt_media_ratio = media.aspect_ratio | default: 1.7778
+              endif
+            -%}
+            <button
+              type="button"
+              class="vt-quick-add__rich-button vt-paragraph-small"
+              aria-expanded="false"
+              aria-controls="vt-qa-stage"
+              data-vt-qa-media="{{ media.media_type }}"
+              style="--vt-media-ratio: {{ vt_media_ratio }};"
+            >
+              {%- render 'icons', icon: vt_media_icon -%}
+              {{ vt_media_label }}
+              {%- if vt_rich_media.size > 1 -%}
+                <span class="vt-quick-add__sr">: {{ vt_alt | escape }}</span>
+              {%- endif -%}
+            </button>
+            <template>
+              {%- case media.media_type -%}
+                {%- when 'video' -%}
+                  {{ media | video_tag: image_size: '800x', controls: true, playsinline: true, preload: 'none' | replace: '<img ', '<img alt="" ' }}
+                {%- when 'external_video' -%}
+                  {{ media | external_video_url: autoplay: 1, playsinline: 1, rel: 0 | external_video_tag: title: vt_alt }}
+                {%- when 'model' -%}
+                  {{ media | model_viewer_tag: image_size: '800x', reveal: 'auto', toggleable: true }}
+              {%- endcase -%}
+            </template>
+          {%- endfor -%}
+        </div>
+        <div class="vt-quick-add__stage" id="vt-qa-stage" data-vt-qa-stage hidden></div>
+      </div>
+    {%- endif -%}
 
     {%- form 'product', product, class: 'vt-quick-add__form', data-vt-cart-form: '', novalidate: 'novalidate' -%}
       <input type="hidden" name="id" value="{{ vt_variant.id }}" data-vt-qa-variant-id>
@@ -135,12 +189,14 @@
     <script type="application/json" data-vt-qa-variants>
       [
         {%- for variant in product.variants -%}
+          {%- capture vt_unit -%}{%- render 'unit-price', variant: variant, class: 'vt-quick-add__unit vt-paragraph-small' -%}{%- endcapture -%}
           {
             "id": {{ variant.id }},
             "options": {{ variant.options | json }},
             "available": {{ variant.available | json }},
             "price": {{ variant.price | money | json }},
-            "compare": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %}
+            "compare": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+            "unit": {{ vt_unit | strip | json }}
           }{% unless forloop.last %},{% endunless %}
         {%- endfor -%}
       ]

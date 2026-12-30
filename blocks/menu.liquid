@@ -3,9 +3,10 @@
   in the bottom bar (Horizontal, with a dot or line between the links). Links come
   from a menu, or from the store policies set in Settings > Policies.
 
-  "Collapse on mobile" turns it into a disclosure below 750px: the heading opens
+  "Collapse on mobile" turns it into a disclosure below 768px: the heading opens
   and closes the links, animated by assets/accordion.js (the accordion's
-  data-static-from mode keeps it open and fixed from 750px up). The markup ships
+  data-static-from mode keeps it open and fixed from 768px up, where a
+  Column layout puts its columns side by side). The markup ships
   open, so the links stay reachable without JavaScript.
 
   Child blocks (contact details, a divider) render after the links, inside the
@@ -91,7 +92,7 @@
   {{ block.shopify_attributes }}
 >
   {%- if is_collapsible -%}
-    <vt-accordion class="vt-menu__accordion" data-effect="slide_fade" data-static-from="750">
+    <vt-accordion class="vt-menu__accordion" data-effect="slide_fade" data-static-from="768">
       <details class="vt-menu__details" data-vt-accordion-item open>
         <summary class="vt-menu__summary">
           <{{ heading_tag }} class="{{ heading_class }}">{{ heading | escape }}</{{ heading_tag }}>
@@ -190,21 +191,43 @@
   }
 
   /* Horizontal: one row that wraps, with an optional mark between links.
-     The marks are decoration only, so screen readers skip them. */
+     The marks are decoration only, so screen readers skip them. Each one sits in the
+     gap before its link; when the link starts a new line, the mark falls outside the
+     list and is clipped away. */
   .vt-menu--horizontal .vt-menu__list {
     flex-flow: row wrap;
     align-items: center;
   }
 
+  .vt-menu--separator-dot {
+    --vt-menu-mark: 0.3125rem;
+  }
+
+  .vt-menu--separator-line {
+    --vt-menu-mark: 1px;
+  }
+
+  .vt-menu:is(.vt-menu--separator-dot, .vt-menu--separator-line) .vt-menu__list {
+    column-gap: calc(var(--vt-menu-link-gap, 0.75rem) * 2 + var(--vt-menu-mark));
+    clip-path: inset(-0.5rem calc(-1 * min(0.25rem, var(--vt-menu-link-gap, 0.75rem))));
+  }
+
   .vt-menu--horizontal .vt-menu__item {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--vt-menu-link-gap, 0.75rem);
+  }
+
+  .vt-menu--horizontal .vt-menu__item + .vt-menu__item::before {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(-1 * (var(--vt-menu-link-gap, 0.75rem) + var(--vt-menu-mark, 0px)));
+    inline-size: var(--vt-menu-mark, 0px);
+    translate: 0 -50%;
   }
 
   .vt-menu--separator-dot .vt-menu__item + .vt-menu__item::before {
     content: '';
-    inline-size: 0.3125rem;
     block-size: 0.3125rem;
     border-radius: 50%;
     background: var(--vt-menu-link-color, var(--vt-section-paragraph-color, currentColor));
@@ -212,7 +235,6 @@
 
   .vt-menu--separator-line .vt-menu__item + .vt-menu__item::before {
     content: '';
-    inline-size: 1px;
     block-size: 1em;
     background: currentColor;
   }
@@ -248,7 +270,7 @@
     transform: rotate(-90deg);
   }
 
-  @media screen and (max-width: 749.98px) {
+  @media screen and (max-width: 767.98px) {
     .vt-menu--collapse .vt-menu__details {
       border-block-end: 1px solid var(--vt-menu-divider-color, currentColor);
     }
@@ -262,8 +284,8 @@
     }
   }
 
-  /* From 750px the collapsible menu is a plain, always-open column */
-  @media screen and (min-width: 750px) {
+  /* From 768px the collapsible menu is a plain, always-open column */
+  @media screen and (min-width: 768px) {
     .vt-menu--collapse .vt-menu__summary {
       cursor: default;
     }
@@ -380,7 +402,7 @@
       "type": "checkbox",
       "id": "collapse_on_mobile",
       "label": "Collapse on mobile",
-      "info": "Below 750px wide the heading opens and closes the links.",
+      "info": "Below 768px wide the heading opens and closes the links.",
       "default": true,
       "visible_if": "{{ block.settings.layout == 'vertical' and block.settings.show_heading }}"
     },

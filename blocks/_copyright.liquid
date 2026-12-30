@@ -2,7 +2,7 @@
   Copyright line: "© {year} {store name}." followed by the merchant's text, and
   optionally Shopify's "Powered by Shopify" link, in one paragraph. The paragraph
   is a wrapping flex row, so on narrow screens Powered by Shopify moves to the
-  next line as a whole and the separator bar stays at the end of the first one.
+  next line as a whole, and the separator bar between the two disappears.
 
   The Powered by Shopify link is output exactly as {{ powered_by_link }}: the
   Theme Store doesn't allow it to be altered, so it is only styled from here.
@@ -16,7 +16,7 @@
 {% enddoc %}
 
 {%- liquid
-  assign root_class = 'vt-copyright flex flex-wrap items-center gap-x-3.75 gap-y-2 ' | append: block.settings.text_size
+  assign root_class = 'vt-copyright flex flex-wrap items-center gap-y-2 ' | append: block.settings.text_size
   if block.settings.underline_powered_by
     assign root_class = root_class | append: ' vt-copyright--underline'
   endif
@@ -33,18 +33,27 @@
 </p>
 
 {% stylesheet %}    
-  .vt-copyright:has(.vt-copyright__powered) .vt-copyright__text::after {
+  /* The bar sits in the gap before Powered by Shopify. When that starts a new line,
+     the bar falls outside the paragraph and is clipped away. */
+  .vt-copyright {
+    column-gap: 1.9375rem;
+    clip-path: inset(-0.5rem -0.25rem);
+  }
+
+  .vt-copyright__powered::before {
     content: '';
-    display: inline-block;
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: -1rem;
     inline-size: 1px;
     block-size: 1.1em;
-    margin-inline-start: 0.9375rem;    
-    vertical-align: -0.2em;
     background: currentColor;
+    translate: 0 -50%;
   }
 
   /* Powered by Shopify never breaks inside itself */
   .vt-copyright__powered {
+    position: relative;
     white-space: nowrap;
   }
 

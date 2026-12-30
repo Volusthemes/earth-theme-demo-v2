@@ -557,11 +557,18 @@
                         "text_size": "vt-paragraph-small",
                         "open_direction": "up"
                       }
+                    },
+                    "follow_on_shop": {
+                      "type": "follow-on-shop",
+                      "settings": {
+                        "alignment": "justify-start"
+                      }
                     }
                   },
                   "block_order": [
                     "follow_heading",
                     "follow_social",
+                    "follow_on_shop",
                     "follow_text",
                     "follow_localization"
                   ]
@@ -639,7 +646,7 @@
                             "height": "fit",
                             "min_height": 400,
                             "gap_desktop": 20,
-                            "gap_mobile": 18,
+                            "gap_mobile": 12,
                             "enable_padding": false
                           },
                           "blocks": {
@@ -778,7 +785,7 @@
                 "separator": "dot",
                 "link_style": "vt-heading-h6",
                 "link_gap_desktop": 16,
-                "link_gap_mobile": 12
+                "link_gap_mobile": 8
               }
             }
           },
