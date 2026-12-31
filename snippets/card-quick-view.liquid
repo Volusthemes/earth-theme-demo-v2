@@ -1,8 +1,9 @@
 {%- doc -%}
   Quick view icon button for product cards: opens the product in the quick
-  modal. Desktop only (hidden below 990px).
+  view. Desktop only (hidden below 990px); on phones and tablets the card's
+  "Choose options" button opens it (snippets/card-add-to-cart).
   Used by snippets/card-actions.
-  Behaviour: assets/quick-add.js (module, runs once per page).
+  Behaviour: assets/quick-add.js, which loads assets/quick-view.js on first use.
 
   @param {object} product - The product
 
@@ -14,7 +15,7 @@
   {%- liquid
     assign vt_label = 'products.product.quick_view' | t
     assign vt_aria = 'products.product.quick_view_label' | t: title: product.title
-    assign vt_attrs = 'data-vt-quick-add data-product-url="' | append: product.url | append: '" aria-haspopup="dialog"'
+    assign vt_attrs = 'data-vt-quick-view data-product-url="' | append: product.url | append: '" aria-haspopup="dialog"'
   -%}
 
   <div class="vt-product-qv">

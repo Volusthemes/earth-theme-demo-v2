@@ -406,6 +406,7 @@
       "tags": "Tags",
       "placeholder_title": "Product title",
       "vendor": "Vendor",
+      "sku": "SKU",
       "quick_view_label": "Quick view: {{ title }}",
       "add_to_cart_label": "Add to cart: {{ title }}",
       "impact": "{{ value }}% impact",
@@ -416,8 +417,8 @@
       "made_in": "Made in {{ country }}",
       "material": "Material",
       "discount_note": "{{ percent }}% off (price as marked)",
-      "quick_add": "Quick add",
-      "quick_add_label": "Quick add: {{ title }}",
+      "choose_options": "Choose options",
+      "choose_options_label": "Choose options: {{ title }}",
       "sold_out_label": "Sold out: {{ title }}",
       "added_to_cart": "Added to cart",
       "unavailable": "Unavailable",
@@ -443,8 +444,13 @@
       "best_seller": "Best Seller"
     },
     "quick_add": {
+      "close": "Close"
+    },
+    "quick_view": {
       "close": "Close",
-      "unavailable": "Unavailable"
+      "loading": "Loading product",
+      "view_details": "View full details",
+      "gift_card_note": "To send it to someone else, open the full details."
     },
     "tabs": {
       "label": "Product categories",

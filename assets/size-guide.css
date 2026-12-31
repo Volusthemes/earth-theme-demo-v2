@@ -110,6 +110,18 @@
   }
 }
 
+/* Touch phones held upright: the square close button beside the title is enough, so the
+   round one above the sheet goes. A tall sheet leaves 44px of the page to tap on. */
+@media screen and (max-width: 749px) and (min-height: 31.3125rem) {
+  .vt-size-guide:not(.is-cursor) .vt-modal__cursor {
+    display: none;
+  }
+
+  .vt-size-guide:not(.is-cursor) .vt-modal__sheet {
+    max-height: calc(100% - 2.75rem);
+  }
+}
+
 /* As tall as its content, up to the screen; then the body scrolls */
 .vt-size-guide .vt-drawer__panel.vt-modal__panel {
   flex: 0 1 auto;

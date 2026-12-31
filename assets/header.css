@@ -77,8 +77,11 @@
 /* Logo */
 
 .vt-header__logo {
-  display: block;
+  display: grid;
+  align-content: center;
   min-width: 0;
+  /* Minimum touch target */
+  min-height: 1.5rem;
   color: var(--vt-header-logo-text);
   text-decoration: none;
 }

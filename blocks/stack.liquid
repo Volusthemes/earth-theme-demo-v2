@@ -39,6 +39,9 @@
     {%- if block.settings.width == 'custom' -%}
       --vt-stack-width: {{ block.settings.width_custom }}%;
     {%- endif -%}
+    {%- if block.settings.enable_max_width -%}
+      max-width: {{ block.settings.max_width | divided_by: 16.0 }}rem;
+    {%- endif -%}
     {%- if block.settings.position_type == 'sticky' -%}
       --vt-stack-sticky-gap: {{ block.settings.sticky_offset | divided_by: 16.0 }}rem;
     {%- endif -%}
@@ -546,6 +549,24 @@
       "unit": "%",
       "default": 100,
       "visible_if": "{{ block.settings.width == 'custom' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_max_width",
+      "label": "Width limit",
+      "default": false,
+      "info": "Keeps long content easy to read on wide screens. To center it, set the parent stack's alignment to center."
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 100,
+      "max": 1200,
+      "step": 20,
+      "unit": "px",
+      "default": 600,
+      "label": "Max width",
+      "visible_if": "{{ block.settings.enable_max_width == true }}"
     },
     {
       "type": "select",

@@ -1,5 +1,7 @@
 /**
  * Product page: variant picker, quantity and buy buttons (sections/product.liquid).
+ * Also runs Quick add and the quick view (sections/quick-add.liquid, quick-view.liquid),
+ * which use the same hooks.
  *
  * - Picking an option value asks the Section Rendering API for this section with
  *   the chosen option values (?option_values=…&section_id=…), then swaps every
@@ -141,6 +143,18 @@ function syncQuantityRules(root, doc) {
 }
 
 /**
+ * Screen readers: say the new price or status, only when it differs from the previous
+ * variant's. The option value itself is already read out by the picker.
+ * @param {HTMLElement} root
+ * @param {{ announcement: string }} variant
+ */
+function announceChange(root, variant) {
+  const status = root.querySelector('[data-vt-product-status]');
+  const previous = JSON.parse(root.querySelector('[data-vt-product-variant]').textContent);
+  if (status && variant.announcement !== previous.announcement) status.textContent = variant.announcement;
+}
+
+/**
  * @param {HTMLElement} root
  * @param {HTMLElement} picker
  */
@@ -187,10 +201,12 @@ async function changeVariant(root, picker) {
     const barStatus = root.querySelector('[data-vt-sticky-bar] [data-vt-cart-status]');
     if (barStatus) barStatus.textContent = '';
 
+    announceChange(root, variant);
     root.querySelector('[data-vt-product-variant]').textContent = variantData.textContent;
     updateTotals(root);
 
-    if (!variant.unavailable) {
+    // Quick add and the quick view leave the address of the page behind them alone
+    if (!variant.unavailable && !root.closest('dialog')) {
       const pageUrl = new URL(window.location.href);
       pageUrl.searchParams.set('variant', variant.id);
       window.history.replaceState(window.history.state, '', pageUrl);

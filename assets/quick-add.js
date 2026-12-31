@@ -1,15 +1,18 @@
 /**
- * Product card actions: quick add / quick view modal and AJAX add to cart.
+ * Product card actions: quick add, quick view and AJAX add to cart.
  *
  * - [data-vt-quick-add][data-product-url] buttons open a <dialog> whose content is
  *   server-rendered by sections/quick-add.liquid (Section Rendering API).
+ * - [data-vt-quick-view][data-product-url] buttons open the larger quick view
+ *   (assets/quick-view.js, loaded on first use). On phones and tablets, where the
+ *   card has one button, "Choose options" opens it too (data-vt-quick-view-touch).
  * - form[data-vt-cart-form] (card buttons and the modal) add to cart without a
  *   page load; without JS they still submit normally.
  *
  * Loaded as a module, so it runs once however many cards include it.
  */
 
-import { loadStylesheet, setupModal } from '@theme/modal';
+import { loadStylesheet, setupModal, styleUrl } from '@theme/modal';
 
 const SECTION_ID = 'quick-add';
 const DONE_MS = 2000;
@@ -20,22 +23,9 @@ let fetchController;
 
 /* ---------- Styles: loaded on first use only ---------- */
 
-/**
- * Versioned URL from the import map (layout/theme.liquid), so a theme update
- * never gets a stale cached stylesheet; the plain asset URL as a fallback.
- * @param {string} file
- */
-function styleUrl(file) {
-  try {
-    return import.meta.resolve(`@theme/${file}`);
-  } catch {
-    return new URL(file, import.meta.url).href;
-  }
-}
-
 function ensureStyles() {
-  // modal.css: the shared dialog shell; quick-add.css: the content
-  return Promise.all([loadStylesheet(styleUrl('modal.css')), loadStylesheet(styleUrl('quick-add.css'))]);
+  // modal.css: the shared dialog shell; product.css: the options; quick-add.css: the content
+  return Promise.all(['modal.css', 'product.css', 'quick-add.css'].map((file) => loadStylesheet(styleUrl(file))));
 }
 
 /* ---------- Screen reader announcements for card buttons ---------- */
@@ -66,11 +56,17 @@ function announce(message) {
  */
 let panel;
 
+/** Replaces what the box shows; the drag handle (assets/modal.js) stays. */
+function setContent(...content) {
+  panel.replaceChildren(...panel.querySelectorAll(':scope > .vt-modal__handle'), ...content);
+}
+
 function getDialog() {
   if (dialog) return dialog;
 
   dialog = document.createElement('dialog');
   dialog.className = 'vt-modal vt-quick-add';
+  dialog.setAttribute('data-vt-modal-swipe', '');
   // Theme settings > Drawers > Style: Floating applies here too (class set in layout/theme.liquid)
   if (document.body.classList.contains('vt-panels-floating')) dialog.classList.add('vt-modal--floating');
   dialog.setAttribute('aria-labelledby', 'vt-quick-add-title');
@@ -88,7 +84,7 @@ function getDialog() {
     panel.querySelectorAll('[data-vt-qa-stage] iframe').forEach((frame) => frame.remove());
     // Empty the box once the close fade (assets/modal.css) has finished
     setTimeout(() => {
-      if (!dialog.open) panel.replaceChildren();
+      if (!dialog.open) setContent();
     }, 250);
     // Return focus to the button that opened the modal
     lastTrigger?.focus();
@@ -101,6 +97,8 @@ function getDialog() {
 
 async function openQuickAdd(trigger, pointer) {
   const stylesReady = ensureStyles();
+  // Options, price and stock: the same script as the product page and the quick view
+  const behaviorReady = import('@theme/product');
   fetchController?.abort();
   fetchController = new AbortController();
 
@@ -118,12 +116,11 @@ async function openQuickAdd(trigger, pointer) {
     const content = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-vt-qa-content]');
     if (!content) throw new Error('Quick add content missing');
 
-    await stylesReady;
+    await Promise.all([stylesReady, behaviorReady]);
     const modal = getDialog();
-    panel.replaceChildren(content);
+    setContent(content);
     lastTrigger = trigger;
     setupModal(modal).open({ pointer });
-    initVariantPicker(content);
     initRichMedia(content);
   } catch (error) {
     if (error.name === 'AbortError') return;
@@ -132,61 +129,6 @@ async function openQuickAdd(trigger, pointer) {
   } finally {
     trigger.removeAttribute('aria-busy');
   }
-}
-
-/* ---------- Variant picker inside the modal ---------- */
-
-function initVariantPicker(root) {
-  const dataEl = root.querySelector('[data-vt-qa-variants]');
-  if (!dataEl) return;
-
-  const variants = JSON.parse(dataEl.textContent);
-  const fieldsets = [...root.querySelectorAll('[data-vt-qa-option]')];
-  const idInput = root.querySelector('[data-vt-qa-variant-id]');
-  const priceEl = root.querySelector('[data-vt-qa-price]');
-  const unitEl = root.querySelector('[data-vt-qa-unit]');
-  const submit = root.querySelector('[data-vt-qa-submit]');
-  const labels = root.querySelector('[data-vt-qa-price-labels]')?.content;
-  const saleLabel = labels?.querySelector('[data-sale]')?.textContent ?? '';
-  const regularLabel = labels?.querySelector('[data-regular]')?.textContent ?? '';
-
-  const renderPrice = (variant) => {
-    priceEl.replaceChildren();
-    const sr = (text) => Object.assign(document.createElement('span'), { className: 'vt-quick-add__sr', textContent: text });
-
-    if (variant.compare) {
-      const compare = Object.assign(document.createElement('s'), { className: 'vt-quick-add__compare', textContent: variant.compare });
-      priceEl.append(sr(saleLabel), document.createTextNode(`${variant.price} `), sr(regularLabel), compare);
-    } else {
-      priceEl.textContent = variant.price;
-    }
-  };
-
-  const update = () => {
-    const selected = fieldsets.map((fieldset) => {
-      const checked = fieldset.querySelector('input:checked');
-      const output = fieldset.querySelector('[data-vt-qa-selected]');
-      if (checked && output) output.textContent = checked.value;
-      return checked?.value;
-    });
-
-    const variant = variants.find((v) => v.options.every((value, index) => value === selected[index]));
-
-    if (!variant) {
-      submit.disabled = true;
-      submit.textContent = submit.dataset.labelUnavailable;
-      return;
-    }
-
-    idInput.value = variant.id;
-    renderPrice(variant);
-    // Markup from snippets/unit-price.liquid, empty when the variant has none
-    if (unitEl) unitEl.innerHTML = variant.unit;
-    submit.disabled = !variant.available;
-    submit.textContent = variant.available ? submit.dataset.labelAdd : submit.dataset.labelSoldOut;
-  };
-
-  fieldsets.forEach((fieldset) => fieldset.addEventListener('change', update));
 }
 
 /* ---------- Videos and 3D models inside the modal ---------- */
@@ -237,6 +179,8 @@ async function addToCart(form, submitter) {
     status.textContent = message;
   };
 
+  // A disabled button loses the keyboard focus: it gets it back afterwards
+  const hadFocus = document.activeElement === button;
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
 
@@ -266,18 +210,58 @@ async function addToCart(form, submitter) {
   } finally {
     button.disabled = false;
     button.removeAttribute('aria-busy');
+    if (hadFocus && document.activeElement === document.body) button.focus({ preventScroll: true });
   }
 }
 
 /* ---------- Event delegation (works for cards added later, e.g. new tab panels) ---------- */
 
-document.addEventListener('click', (event) => {
-  const trigger = event.target.closest('[data-vt-quick-add][data-product-url]');
+const desktop = window.matchMedia('(min-width: 990px)');
+
+/** @param {EventTarget | null} target */
+function quickViewTrigger(target) {
+  const trigger = target instanceof Element ? target.closest('[data-vt-quick-view], [data-vt-quick-view-touch]') : null;
+  if (!trigger) return null;
+  return trigger.hasAttribute('data-vt-quick-view') || !desktop.matches ? trigger : null;
+}
+
+const loadQuickView = () => import('@theme/quick-view');
+
+// Get the quick view ready while the pointer rests on its button (or on touch and
+// keyboard focus), so it opens without a wait
+let intent;
+const prepare = (event) => {
+  const trigger = quickViewTrigger(event.target);
+  if (!trigger) return;
+  clearTimeout(intent);
+  intent = setTimeout(
+    () => loadQuickView().then(({ prepareQuickView }) => prepareQuickView(trigger.dataset.productUrl)).catch(() => {}),
+    event.type === 'pointerover' && event.pointerType === 'mouse' ? 100 : 0
+  );
+};
+document.addEventListener('pointerover', prepare);
+document.addEventListener('focusin', prepare);
+document.addEventListener('pointerout', (event) => {
+  if (event.pointerType === 'mouse' && quickViewTrigger(event.target)) clearTimeout(intent);
+});
+
+document.addEventListener('click', async (event) => {
+  const viewTrigger = quickViewTrigger(event.target);
+  const trigger = viewTrigger ?? event.target.closest('[data-vt-quick-add][data-product-url]');
   if (!trigger) return;
   event.preventDefault();
   // Keyboard "clicks" report 0,0: no starting point for the cursor then
   const pointer = event.detail > 0 ? { x: event.clientX, y: event.clientY } : null;
-  openQuickAdd(trigger, pointer);
+  if (!viewTrigger) {
+    openQuickAdd(trigger, pointer);
+    return;
+  }
+  try {
+    const { openQuickView } = await loadQuickView();
+    openQuickView(trigger, pointer);
+  } catch {
+    window.location.href = trigger.dataset.productUrl;
+  }
 });
 
 document.addEventListener('submit', (event) => {

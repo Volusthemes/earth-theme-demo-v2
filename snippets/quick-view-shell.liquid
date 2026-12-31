@@ -1,0 +1,61 @@
+{%- doc -%}
+  Quick view dialog and its loading state, in a template: nothing renders or
+  loads until a shopper opens it (assets/quick-view.js), and then it opens at
+  once while the product (sections/quick-view.liquid) is on its way.
+  Rendered once per page by layout/theme.liquid.
+
+  @example
+  {% render 'quick-view-shell' %}
+{%- enddoc -%}
+
+<template data-vt-quick-view-shell>
+  <dialog class="vt-modal vt-modal--center vt-quick-view" data-vt-modal-swipe>
+    <div class="vt-modal__sheet">
+      <div class="vt-modal__panel">
+        <div class="vt-quick-view__bar">
+          <span class="vt-modal__handle" data-vt-modal-handle aria-hidden="true"></span>
+          <button
+            type="button"
+            class="vt-modal__close{% if settings.buttons_hover_effect == 'standard' %} vt-close--hover-standard{% endif %}"
+            data-vt-modal-close
+            autofocus
+            aria-label="{{ 'products.quick_view.close' | t }}"
+          >
+            <span aria-hidden="true">{% render 'icons', icon: 'close' %}</span>
+          </button>
+        </div>
+        <div class="vt-quick-view__body" data-vt-quick-view-body>
+          <p class="vt-visually-hidden" role="status">{{ 'products.quick_view.loading' | t }}</p>
+          <div class="vt-quick-view__layout vt-quick-view__skeleton" aria-hidden="true">
+            <div class="vt-quick-view__media">
+              <span class="vt-quick-view__bones vt-quick-view__bones--media">
+                <span class="vt-quick-view__bone vt-quick-view__bone--image"></span>
+                <span class="vt-quick-view__bone vt-quick-view__bone--image"></span>
+              </span>
+              <span class="vt-quick-view__bones vt-quick-view__bones--thumbs">
+                {%- for i in (1..6) -%}<span class="vt-quick-view__bone"></span>{%- endfor -%}
+              </span>
+            </div>
+            <div class="vt-quick-view__info">
+              <div class="vt-quick-view__scroll">
+                <span class="vt-quick-view__bone" style="width: 6.25rem; height: 1.5rem; border-radius: 1rem;"></span>
+                <span class="vt-quick-view__bone" style="width: 75%; height: 2rem;"></span>
+                <span class="vt-quick-view__bone" style="width: 45%; height: 1.125rem;"></span>
+                <span class="vt-quick-view__bone" style="width: 6.25rem; height: 1.75rem;"></span>
+                <span class="vt-quick-view__bones vt-quick-view__bones--swatches">
+                  {%- for i in (1..4) -%}<span class="vt-quick-view__bone"></span>{%- endfor -%}
+                </span>
+                <span class="vt-quick-view__bones vt-quick-view__bones--buttons">
+                  {%- for i in (1..5) -%}<span class="vt-quick-view__bone"></span>{%- endfor -%}
+                </span>
+                <span class="vt-quick-view__buy vt-quick-view__bones vt-quick-view__bones--buy">
+                  <span class="vt-quick-view__bone"></span><span class="vt-quick-view__bone"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</template>

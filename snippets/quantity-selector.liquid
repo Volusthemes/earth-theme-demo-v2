@@ -1,0 +1,48 @@
+{%- doc -%}
+  Quantity selector that follows the variant's quantity rules (minimum,
+  maximum and increment). Used by the Buy buttons block and the quick view.
+  Behaviour: assets/product.js. Styles: assets/product.css.
+
+  @param {object} product - The product
+  @param {object} rule - The selected variant's quantity_rule
+  @param {string} id - Unique ID for the field
+
+  @example
+  {% render 'quantity-selector', product: product, rule: variant.quantity_rule, id: 'quantity' %}
+{%- enddoc -%}
+
+<div class="vt-quantity" data-vt-quantity>
+  <label class="vt-visually-hidden" for="{{ id }}">
+    {{- 'products.product.quantity' | t -}}
+  </label>
+  <button
+    type="button"
+    class="vt-quantity__button"
+    data-vt-quantity-step="-1"
+    aria-label="{{ 'products.product.quantity_decrease' | t: product: product.title | escape }}"
+  >
+    {%- render 'icons', icon: 'minus' -%}
+  </button>
+  <input
+    type="number"
+    id="{{ id }}"
+    class="vt-quantity__input vt-paragraph-medium"
+    name="quantity"
+    value="{{ rule.min }}"
+    min="{{ rule.min }}"
+    {% if rule.max %}
+      max="{{ rule.max }}"
+    {% endif %}
+    step="{{ rule.increment }}"
+    inputmode="numeric"
+    data-vt-quantity-input
+  >
+  <button
+    type="button"
+    class="vt-quantity__button"
+    data-vt-quantity-step="1"
+    aria-label="{{ 'products.product.quantity_increase' | t: product: product.title | escape }}"
+  >
+    {%- render 'icons', icon: 'plus' -%}
+  </button>
+</div>

@@ -173,7 +173,11 @@
     list-style: none;
   }
 
+  /* At least 24px high, the minimum touch target */
   .vt-menu__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.5rem;
     color: var(--vt-menu-link-color, var(--vt-section-paragraph-color, inherit));
     text-decoration: none;
   }

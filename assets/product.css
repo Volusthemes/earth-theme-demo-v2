@@ -428,13 +428,7 @@
   height: calc(var(--vt-gallery-thumb) / var(--vt-gallery-ratio, 0.8));
   padding: 2px;
   border: 1px solid transparent;
-  /* Corner radius > Boxes */
-.vt-pickup__note,
-.vt-pickup__footer {
-  border-radius: var(--vt-box-radius, 0);
-}
-
-/* Corner radius > Media, scaled down for a small frame */
+  /* Corner radius > Media, scaled down for a small frame */
   border-radius: min(var(--vt-media-radius, 0px), 0.5rem);
   color: inherit;
 }
@@ -1367,14 +1361,11 @@ label.vt-variant-picker__legend {
 }
 
 .vt-combine__link {
-  display: -webkit-box;
-  overflow: hidden;
+  display: block;
   color: var(--vt-foreground-color);
   font-weight: 600;
   overflow-wrap: anywhere;
   text-decoration: none;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 /* The whole card opens the product, except the button */
@@ -1675,6 +1666,12 @@ html:has(.vt-sticky-bar.is-visible) {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+/* Corner radius > Boxes */
+.vt-pickup__note,
+.vt-pickup__footer {
+  border-radius: var(--vt-box-radius, 0);
 }
 
 .vt-pickup__note {

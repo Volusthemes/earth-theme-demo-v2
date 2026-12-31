@@ -41,7 +41,7 @@
         "heading_block": {
           "type": "heading",
           "settings": {
-            "heading": "Join 50,000+ Eco-Conscious Fashion Lovers",
+            "heading": "Join Our Community",
             "heading_tag": "h2",
             "heading_size": "vt-heading-h2",
             "heading_alignment": "text-inherit",
@@ -55,7 +55,7 @@
             "max_width": 800,
             "button_style": "icon",
             "corner_radius": 0,
-            "note": "Be first to wear change - exclusive drops + 10% off",
+            "note": "Be first to hear about new arrivals and exclusive drops",
             "note_icon": "sparkle",
             "note_icon_color": "{{ settings.color_palette.accent }}",
             "animation_type": "none"
@@ -118,7 +118,7 @@
             "brand_text": {
               "type": "paragraph",
               "settings": {
-                "text": "<p>Redefining fashion through sustainable practices, transparent supply chains, and timeless design.</p>",
+                "text": "<p>Thoughtful clothing with timeless design, made to be worn often and loved for longer.</p>",
                 "paragraph_alignment": "text-left",
                 "paragraph_size": "vt-paragraph-large",
                 "paragraph_width": "fill",
@@ -626,7 +626,7 @@
                         "certified_title": {
                           "type": "sub-heading",
                           "settings": {
-                            "sub_heading": "Certified by",
+                            "sub_heading": "Our standards",
                             "subheading_tag": "h3",
                             "subheading_alignment": "text-left"
                           }

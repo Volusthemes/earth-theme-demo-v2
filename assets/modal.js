@@ -18,11 +18,26 @@
  *   pointer over the backdrop and follows it; on touch it is a static button
  *   above the sheet. It is aria-hidden: the box's own close button serves
  *   keyboard and screen reader users, and Esc closes the dialog too.
+ * - Bottom sheets on phones (data-vt-modal-swipe on the dialog) get a drag handle
+ *   at the top: a swipe down on it closes them. Not for drawers, which come from the side.
  *
  * Imported through the import map in layout/theme.liquid as "@theme/modal".
  */
 
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+/**
+ * Versioned URL from the import map (layout/theme.liquid), so a theme update
+ * never gets a stale cached stylesheet; the plain asset URL as a fallback.
+ * @param {string} file
+ */
+export function styleUrl(file) {
+  try {
+    return import.meta.resolve(`@theme/${file}`);
+  } catch {
+    return new URL(file, import.meta.url).href;
+  }
+}
 
 /**
  * Adds a stylesheet once and resolves when it has loaded, so a modal never
@@ -48,6 +63,61 @@ export function loadStylesheet(href) {
     // A failed stylesheet should not block the modal forever
     link.addEventListener('error', () => resolve(), { once: true });
   });
+}
+
+const CLOSE_DISTANCE = 96;
+const CLOSE_SPEED = 0.5; // px per ms
+
+/**
+ * The drag handle of a bottom sheet (shown on phones only, assets/modal.css).
+ * Decorative for screen readers: the close button does the same.
+ * @param {HTMLDialogElement} dialog
+ * @param {HTMLElement} sheet
+ * @param {HTMLElement} panel
+ */
+function setupSwipe(dialog, sheet, panel) {
+  let handle = panel.querySelector('[data-vt-modal-handle]');
+  if (!handle) {
+    handle = document.createElement('span');
+    handle.className = 'vt-modal__handle';
+    handle.setAttribute('aria-hidden', 'true');
+    panel.prepend(handle);
+  }
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let start = null;
+  let distance = 0;
+
+  handle.addEventListener('pointerdown', (event) => {
+    start = { y: event.clientY, time: event.timeStamp };
+    distance = 0;
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!start) return;
+    distance = Math.max(0, event.clientY - start.y);
+    // translate, not transform: the sheets' own opening motion uses transform
+    sheet.style.translate = `0 ${distance}px`;
+  });
+
+  const end = (event) => {
+    if (!start) return;
+    const speed = distance / Math.max(1, event.timeStamp - start.time);
+    start = null;
+    const closing =
+      event.type === 'pointerup' && (distance > CLOSE_DISTANCE || (distance > 24 && speed > CLOSE_SPEED));
+    const motion = sheet.animate([{ translate: `0 ${distance}px` }, { translate: closing ? '0 100%' : '0 0' }], {
+      duration: reducedMotion.matches ? 0 : 200,
+      easing: 'ease-out',
+      fill: 'forwards',
+    });
+    sheet.style.translate = '';
+    if (closing) dialog.close();
+    // Back in place once the dialog has faded out, ready for the next time
+    setTimeout(() => motion.cancel(), closing ? 350 : 200);
+  };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
 }
 
 /**
@@ -147,6 +217,8 @@ export function setupModal(dialog) {
       }
     },
   };
+
+  if (dialog.hasAttribute('data-vt-modal-swipe')) setupSwipe(dialog, sheet, panel);
 
   dialog.vtModal = api;
   return api;

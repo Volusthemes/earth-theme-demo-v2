@@ -80,17 +80,15 @@
   text-transform: capitalize;
 }
 
-/* Long titles stop at 2 lines with an ellipsis; short ones keep their natural height */
+/* Titles always show in full: the Theme Store doesn't allow truncated product titles */
 .vt-product-card__title {
   margin: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .vt-product-card__title-link {
+  /* Tap target of at least 24px on phones; inline padding doesn't change the layout */
+  padding-block: 0.125rem;
   color: inherit;
   text-decoration: none;
   transition: color 0.2s ease;
@@ -102,7 +100,7 @@
   color: var(--vt-color-secondary);
 }
 
-/* The 2-line clamp clips anything outside the title box, so focus shows as an underline instead of an outline */
+/* Focus shows as an underline instead of an outline around each line of the title */
 .vt-product-card__title-link:focus-visible {
   outline: none;
   text-decoration: underline;
@@ -567,15 +565,19 @@
 @media screen and (min-width: 990px) {
   .vt-card-actions {
     opacity: 0;
-    visibility: hidden;
     transform: translateY(0.5rem);
-    transition: opacity 0.25s ease-out, transform 0.25s ease-out, visibility 0.25s ease-out;
+    transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+  }
+
+  /* Not visibility: hidden: the keyboard has to reach the buttons. A tap on a large
+     touch screen doesn't press a button that isn't showing yet. */
+  .vt-products-card:not(:hover) .vt-card-actions:not(:focus-within) > * {
+    pointer-events: none;
   }
 
   .vt-products-card:hover .vt-card-actions,
   .vt-card-actions:focus-within {
     opacity: 1;
-    visibility: visible;
     transform: none;
   }
 }

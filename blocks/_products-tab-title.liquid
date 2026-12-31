@@ -73,6 +73,13 @@
   The divider line under all tabs follows the first tab's text color. The section
   can't read this block's settings, so the first tab passes its color up.
 {%- endcomment -%}
+{%- liquid
+  # Selected tab: bold in the same text color, with the line in the secondary color
+  # (too light for text). An "Active color" applies to both.
+  assign vt_tab_color = block.settings.text_color | default: 'var(--vt-color-primary)'
+  assign vt_tab_active_color = block.settings.active_color | default: vt_tab_color
+  assign vt_tab_line_color = block.settings.active_color | default: 'var(--vt-color-secondary)'
+-%}
 {%- if section.blocks.first.id == block.id and block.settings.text_color != blank -%}
   {%- style -%}
     #shopify-section-{{ section.id }} {
@@ -97,12 +104,13 @@
   data-new-days="{{ block.settings.new_days | default: 30 }}"
   {{ block.shopify_attributes }}
   style="
-    --vt-tab-color: {{ block.settings.text_color | default: 'var(--vt-color-primary)' }};
-    --vt-tab-active-color: {{ block.settings.active_color | default: 'var(--vt-color-secondary)' }};
+    --vt-tab-color: {{ vt_tab_color }};
+    --vt-tab-active-color: {{ vt_tab_active_color }};
+    --vt-tab-active-line-color: {{ vt_tab_line_color }};
     {{ vt_anim_style }}
   "
 >
-  <span class="vt-tab-title__label">{{ tab_label | escape }}</span>
+  <span class="vt-tab-title__label" data-label="{{ tab_label | strip_html | escape }}">{{ tab_label | escape }}</span>
   {%- if block.settings.show_count -%}    
     {% render 'products-tab-panel',
       section: section,
@@ -165,12 +173,34 @@
   
   .vt-tab-title::before {
     z-index: 1;
-    background-color: var(--vt-tab-active-color);
+    background-color: var(--vt-tab-active-line-color);
     opacity: 0;
     transition: opacity 0.2s ease;
   }
 
-  .vt-tab-title:hover {
+  /* Body font: its regular and bold weights are always loaded. The hidden bold copy
+     keeps the width, so the tabs don't move when another one is selected. */
+  .vt-tab-title__label {
+    display: inline-grid;
+    font-family: var(--vt-font-body-family);
+    font-weight: 400;
+  }
+
+  .vt-tab-title__label::after {
+    content: attr(data-label) / "";
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 700;
+  }
+
+  .vt-tab-title.is-active .vt-tab-title__label,
+  .vt-tab-title[aria-selected="true"] .vt-tab-title__label {
+    font-weight: 700;
+  }
+
+  /* Beats the heading size class, which sets its own color */
+  button.vt-tab-title {
     color: var(--vt-tab-color);
   }
 
@@ -182,6 +212,13 @@
   .vt-tab-title.is-active::before,
   .vt-tab-title[aria-selected="true"]::before {
     opacity: 1;
+  }
+
+  /* The base line starts after the selected tab, so it can't show through the
+     active line; what is left covers the gap to the next tab */
+  .vt-tab-title.is-active::after,
+  .vt-tab-title[aria-selected="true"]::after {
+    inset-inline-start: 100%;
   }
 
   .vt-tab-title:focus-visible {
@@ -214,7 +251,7 @@
 
 {% schema %}
 {
-  "name": "Tab title",
+  "name": "Tab",
   "tag": null,
   "settings": [
     {
@@ -234,7 +271,7 @@
     {
       "type": "inline_richtext",
       "id": "title",
-      "label": "Custom title",
+      "label": "Custom label",
       "info": "Leave blank to use default label based on type"
     },
     {
@@ -302,8 +339,8 @@
     {
       "type": "color",
       "id": "active_color",
-      "label": "Active text color",
-      "info": "Leave empty to use the color palette."
+      "label": "Active color",
+      "info": "Text and line of the selected tab. Leave empty to use the color palette."
     },
     {
       "type": "header",
@@ -439,7 +476,7 @@
   ],
   "presets": [
     {
-      "name": "Tab title",
+      "name": "Tab",
       "category": "t:general.categories.product"
     }
   ]

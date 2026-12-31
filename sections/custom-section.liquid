@@ -3284,6 +3284,258 @@
       ]
     },
     {
+      "name": "FAQ",
+      "category": "t:general.categories.help_and_contact",
+      "settings": {
+        "gap": 0,
+        "gap_mobile": 0,
+        "background_style": "solid",
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      },
+      "blocks": [
+        {
+          "type": "stack",
+          "name": "Content",
+          "settings": {
+            "layout_direction_desktop": "vt-stack--vertical",
+            "layout_direction_tablet": "vt-stack--vertical",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "position_type": "default",
+            "wrap_content": "nowrap",
+            "width": "fill",
+            "height": "fit",
+            "enable_padding": false,
+            "alignment": "center",
+            "position": "center",
+            "gap_desktop": 56,
+            "gap_mobile": 36
+          },
+          "blocks": [
+            {
+              "type": "stack",
+              "name": "Header",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "center",
+                "position": "center",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "height": "fit",
+                "gap_desktop": 16,
+                "gap_mobile": 12,
+                "enable_padding": false
+              },
+              "blocks": [
+                {
+                  "type": "heading-group",
+                  "name": "Heading",
+                  "settings": {
+                    "direction": "horizontal",
+                    "alignment": "center",
+                    "vertical_alignment": "center",
+                    "gap_desktop": 20,
+                    "gap_mobile": 12,
+                    "width": "fit",
+                    "hide_icon_mobile": true
+                  },
+                  "blocks": [
+                    {
+                      "type": "icons",
+                      "settings": {
+                        "icon": "leaf",
+                        "icon_size_desktop": 40,
+                        "icon_size_mobile": 32,
+                        "show_box": false,
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.1,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5,
+                        "color_style": "secondary"
+                      }
+                    },
+                    {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "Frequently asked questions",
+                        "heading_size": "vt-heading-h2",
+                        "heading_tag": "h2",
+                        "heading_alignment": "text-center",
+                        "heading_width": "fit",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5
+                      }
+                    },
+                    {
+                      "type": "icons",
+                      "settings": {
+                        "icon": "leaf",
+                        "icon_size_desktop": 40,
+                        "icon_size_mobile": 32,
+                        "show_box": false,
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.1,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5,
+                        "color_style": "secondary"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Introduce this section in a sentence or two.</p>",
+                    "paragraph_size": "vt-paragraph-large",
+                    "paragraph_alignment": "text-center",
+                    "paragraph_width": "fit",
+                    "enable_max_width": true,
+                    "paragraph_max_width": 600,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.3,
+                    "animation_easing": "ease-out-sine",
+                    "animation_blur_intensity": 5
+                  }
+                }
+              ]
+            },
+            {
+              "type": "stack",
+              "name": "Questions",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "height": "fit",
+                "enable_padding": false,
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "enable_max_width": true,
+                "max_width": 600,
+                "gap_desktop": 0,
+                "gap_mobile": 0
+              },
+              "blocks": [
+                {
+                  "type": "accordion",
+                  "settings": {
+                    "open_one_at_a_time": true,
+                    "keep_first_open": true,
+                    "expand_effect": "slide_fade",
+                    "indicator": "arrow",
+                    "indicator_position": "right",
+                    "indicator_size_desktop": 24,
+                    "indicator_size_mobile": 18,
+                    "gap": 18,
+                    "padding_x_desktop": 20,
+                    "padding_x_mobile": 20,
+                    "padding_y_desktop": 20,
+                    "padding_y_mobile": 18,
+                    "content_gap_desktop": 24,
+                    "content_gap_mobile": 20,
+                    "border_style": "all",
+                    "header_divider": true,
+                    "border_thickness": 1,
+                    "border_opacity": 100,
+                    "border_radius": 0,
+                    "hover_highlight": "none",
+                    "open_highlight": "none",
+                    "animation_type": "none"
+                  },
+                  "blocks": [
+                    {
+                      "type": "_accordion-item",
+                      "settings": {
+                        "heading": "Add a question customers ask often",
+                        "heading_size": "vt-heading-h5",
+                        "heading_tag": "h3"
+                      },
+                      "blocks": [
+                        {
+                          "type": "paragraph",
+                          "settings": {
+                            "text": "<p>Answer it in a few clear sentences. Mention anything customers need to know before they buy.</p>",
+                            "paragraph_size": "vt-paragraph-medium",
+                            "paragraph_alignment": "text-left",
+                            "paragraph_width": "fill",
+                            "animation_type": "none"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "_accordion-item",
+                      "settings": {
+                        "heading": "Add a second question",
+                        "heading_size": "vt-heading-h5",
+                        "heading_tag": "h3"
+                      },
+                      "blocks": [
+                        {
+                          "type": "paragraph",
+                          "settings": {
+                            "text": "<p>Keep the answer short and link to a page with more details if it helps.</p>",
+                            "paragraph_size": "vt-paragraph-medium",
+                            "paragraph_alignment": "text-left",
+                            "paragraph_width": "fill",
+                            "animation_type": "none"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "_accordion-item",
+                      "settings": {
+                        "heading": "Add a third question",
+                        "heading_size": "vt-heading-h5",
+                        "heading_tag": "h3"
+                      },
+                      "blocks": [
+                        {
+                          "type": "paragraph",
+                          "settings": {
+                            "text": "<p>Shipping, returns, sizing and care are good topics to cover here.</p>",
+                            "paragraph_size": "vt-paragraph-medium",
+                            "paragraph_alignment": "text-left",
+                            "paragraph_width": "fill",
+                            "animation_type": "none"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Card with FAQ",
       "category": "t:general.categories.help_and_contact",
       "settings": {

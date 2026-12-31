@@ -31,6 +31,17 @@
     endfor
   endunless
 
+  # What screen readers hear after a variant change: its price, and that it can't be bought
+  if vt_unavailable
+    assign vt_announcement = 'products.product.unavailable' | t
+  else
+    assign vt_announcement = vt_variant.price | money | strip_html
+    unless vt_variant.available
+      assign vt_sold_out = 'products.product.sold_out' | t
+      assign vt_announcement = vt_announcement | append: ', ' | append: vt_sold_out
+    endunless
+  endif
+
   assign inner_classes = 'vt-section__inner'
   if s.make_section_page_width
     assign inner_classes = inner_classes | append: ' vt-page-width'
@@ -78,6 +89,11 @@
   </div>
 
   {%- comment -%}
+    Screen readers: product.js writes the new price or status here after a variant change
+  {%- endcomment -%}
+  <p class="vt-visually-hidden" role="status" data-vt-product-status></p>
+
+  {%- comment -%}
     The variant this render is for. product.js reads it from the fetched HTML after a
     variant change (URL, events for the gallery and other listeners).
   {%- endcomment -%}
@@ -87,6 +103,7 @@
       "available": {{ vt_variant.available | json }},
       "unavailable": {{ vt_unavailable | json }},
       "price": {{ vt_variant.price | json }},
+      "announcement": {{ vt_announcement | json }},
       "featuredMediaId": {{ vt_variant.featured_media.id | json }}
     }
   </script>
@@ -503,8 +520,8 @@
               "type": "icon-row",
               "settings": {
                 "icon": "30-day-returns",
-                "title": "Free 30-day returns & exchanges",
-                "text": "A prepaid return label is included in your parcel.",
+                "title": "Easy returns",
+                "text": "See our return policy.",
                 "hide_if_not_shipped": true
               }
             },
@@ -512,8 +529,8 @@
               "type": "icon-row",
               "settings": {
                 "icon": "zero-plastic",
-                "title": "Zero-plastic packaging",
-                "text": "Recycled paper and water-activated sealing tape.",
+                "title": "Packed with care",
+                "text": "Made to arrive in great shape.",
                 "hide_if_not_shipped": true
               }
             },
@@ -608,7 +625,7 @@
             "shipping": {
               "type": "_accordion-item",
               "settings": {
-                "heading": "Shipping & free returns",
+                "heading": "Shipping & returns",
                 "hide_if_not_shipped": true,
                 "heading_size": "vt-heading-h6",
                 "heading_tag": "h2"
@@ -617,7 +634,7 @@
                 "text": {
                   "type": "paragraph",
                   "settings": {
-                    "text": "<p>Orders are packed in recycled paper and delivered in 3–7 business days.</p><p>Not quite right? Send it back within 30 days with the prepaid label in your parcel.</p>",
+                    "text": "<p>Shipping options, costs and delivery times are shown at checkout.</p><p>Not quite right? See our return policy for how to send an item back.</p>",
                     "paragraph_size": "vt-paragraph-medium",
                     "animation_type": "none"
                   }

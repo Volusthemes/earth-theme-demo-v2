@@ -53,8 +53,6 @@
       assign vt_add_style = 'primary'
     endif
   endif
-
-  assign vt_total = vt_variant.price | times: vt_rule.min
 -%}
 
 {%- if vt_product != blank -%}
@@ -193,71 +191,18 @@
 
       <div class="vt-buy-buttons__row">
         {%- if bs.show_quantity -%}
-          <div class="vt-quantity" data-vt-quantity>
-            <label class="vt-visually-hidden" for="vt-quantity-{{ block.id }}">
-              {{- 'products.product.quantity' | t -}}
-            </label>
-            <button
-              type="button"
-              class="vt-quantity__button"
-              data-vt-quantity-step="-1"
-              aria-label="{{ 'products.product.quantity_decrease' | t: product: vt_product.title | escape }}"
-            >
-              {%- render 'icons', icon: 'minus' -%}
-            </button>
-            <input
-              type="number"
-              id="vt-quantity-{{ block.id }}"
-              class="vt-quantity__input vt-paragraph-medium"
-              name="quantity"
-              value="{{ vt_rule.min }}"
-              min="{{ vt_rule.min }}"
-              {% if vt_rule.max %}
-                max="{{ vt_rule.max }}"
-              {% endif %}
-              step="{{ vt_rule.increment }}"
-              inputmode="numeric"
-              data-vt-quantity-input
-            >
-            <button
-              type="button"
-              class="vt-quantity__button"
-              data-vt-quantity-step="1"
-              aria-label="{{ 'products.product.quantity_increase' | t: product: vt_product.title | escape }}"
-            >
-              {%- render 'icons', icon: 'plus' -%}
-            </button>
-          </div>
+          {%- assign vt_quantity_id = 'vt-quantity-' | append: block.id -%}
+          {% render 'quantity-selector', product: vt_product, rule: vt_rule, id: vt_quantity_id %}
         {%- endif -%}
 
-        <button
-          type="submit"
-          name="add"
-          class="vt-button vt-button--{{ vt_add_style }}{% if settings.buttons_hover_effect == 'standard' %} vt-button--hover-standard{% endif %} vt-buy-buttons__add"
-          data-vt-product-region="add-{{ block.id }}"
-          data-vt-add-button
-          data-price="{{ vt_variant.price }}"
-          {% unless vt_can_buy %}
-            disabled
-          {% endunless %}
-        >
-          {%- if vt_unavailable -%}
-            <span>{{ 'products.product.unavailable' | t }}</span>
-          {%- elsif vt_variant.available -%}
-            {%- comment -%}
-              Label and dash stay together; on a narrow button the total moves to a
-              second line instead of the label breaking. Spaces keep the accessible
-              name readable ("Add to cart – $90.00").
-            {%- endcomment -%}
-            <span class="vt-buy-buttons__label">
-              {{- 'products.product.add_to_cart' | t -}}
-              {%- if bs.show_total %}<span class="vt-buy-buttons__dash"> –</span>{% endif -%}
-            </span>
-            {%- if bs.show_total %} <span class="vt-buy-buttons__total" data-vt-total>{{ vt_total | money }}</span>{% endif -%}
-          {%- else -%}
-            <span>{{ 'products.product.sold_out' | t }}</span>
-          {%- endif -%}
-        </button>
+        {%- assign vt_region = 'add-' | append: block.id -%}
+        {% render 'product-add-button',
+          variant: vt_variant,
+          unavailable: vt_unavailable,
+          style: vt_add_style,
+          region: vt_region,
+          show_total: bs.show_total
+        %}
       </div>
 
       {%- if bs.show_dynamic_checkout -%}

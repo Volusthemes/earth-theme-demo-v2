@@ -1,4 +1,6 @@
 {%- doc -%}
+  Card button: Add to cart for products without options, Choose options (quick
+  add) for the others, Sold out when nothing is left.
 
   @param {object} product - The product
 
@@ -27,9 +29,13 @@
 
     {%- else -%}
       {%- liquid
-        assign vt_label = 'products.product.quick_add' | t
-        assign vt_aria = 'products.product.quick_add_label' | t: title: product.title
+        assign vt_label = 'products.product.choose_options' | t
+        assign vt_aria = 'products.product.choose_options_label' | t: title: product.title
         assign vt_attrs = 'data-vt-quick-add data-product-url="' | append: product.url | append: '" aria-haspopup="dialog"'
+        # Phones and tablets show this button only: it opens the quick view there
+        if settings.enable_quick_view
+          assign vt_attrs = vt_attrs | append: ' data-vt-quick-view-touch'
+        endif
       -%}
       {% render 'card-action-button', label: vt_label, aria_label: vt_aria, icon: 'cart-quick', attributes: vt_attrs %}
     {%- endif -%}

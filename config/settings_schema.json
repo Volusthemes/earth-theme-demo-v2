@@ -1,9 +1,9 @@
 [
 	{
 		"name": "theme_info",
-		"theme_name": "earth-theme-demo",
+		"theme_name": "Earth",
 		"theme_version": "0.1.0",
-		"theme_author": "Shopify",
+		"theme_author": "Volus Theme",
 		"theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
 		"theme_support_url": "https://support.shopify.com/"
 	},
@@ -1504,7 +1504,7 @@
 					}
 				],
 				"default": "circle",
-				"info": "Add to cart, Quick add and Quick view icons on product cards, Combine with and the sticky Add to cart bar."
+				"info": "Add to cart, Choose options and Quick view icons on product cards, Combine with and the sticky Add to cart bar."
 			},
 			{
 				"type": "header",
@@ -2516,7 +2516,7 @@
 			{
 				"type": "checkbox",
 				"id": "enable_add_to_cart",
-				"label": "Add to cart / Quick add",
+				"label": "Add to cart / Choose options",
 				"default": true
 			},
 			{
@@ -2524,7 +2524,7 @@
 				"id": "enable_quick_view",
 				"label": "Quick view",
 				"default": true,
-				"info": "Desktop only"
+				"info": "The eye icon shows on desktop. On phones and tablets, Choose options opens the quick view."
 			},
 			{
 				"type": "select",
@@ -2657,6 +2657,72 @@
 			}
 		]
 	},
+  {
+    "name": "Quick view",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "A larger view of the product, opened from the eye icon on product cards, and from Choose options on phones and tablets. Turn it on or off in Product cards > Quick view."
+      },
+      {
+        "type": "checkbox",
+        "id": "quick_view_show_badges",
+        "label": "Show badges",
+        "info": "Best seller, New, Sale and Sold out, as set in Product cards.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "quick_view_show_rating",
+        "label": "Show rating",
+        "info": "Shows when a reviews app has saved a rating.",
+        "default": true
+      },
+      {
+        "type": "color",
+        "id": "quick_view_star_color",
+        "label": "Star color",
+        "info": "Leave empty to use the color palette.",
+        "visible_if": "{{ settings.quick_view_show_rating }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "quick_view_show_quantity",
+        "label": "Show quantity selector",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "quick_view_show_total",
+        "label": "Show total in Add to cart",
+        "info": "Price × quantity. Hidden when the button is too narrow.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "quick_view_show_stock",
+        "label": "Show low stock message",
+        "info": "Uses the inventory Shopify tracks.",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "quick_view_stock_threshold",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "label": "Low stock at or below",
+        "default": 10,
+        "visible_if": "{{ settings.quick_view_show_stock }}"
+      },
+      {
+        "type": "text",
+        "id": "quick_view_note_metafield",
+        "label": "Fit note metafield",
+        "info": "A product metafield with text to show under the options, for example custom.fit_note. Leave empty to hide it."
+      }
+    ]
+  },
 	{
 		"name": "Blog cards",
 		"settings": [
@@ -2770,7 +2836,7 @@
 			{
 				"type": "select",
 				"id": "blog_card_heading_size",
-				"label": "Title size",
+				"label": "Heading size",
 				"options": [
 					{
 						"value": "vt-heading-h3",

@@ -1,0 +1,51 @@
+{%- doc -%}
+  Add to cart button with the running total, or "Sold out" / "Unavailable".
+  Used by the Buy buttons block, Quick add and the quick view.
+  Behaviour: assets/product.js (total, variant changes) and assets/quick-add.js (cart).
+
+  @param {object} variant - The selected variant
+  @param {boolean} unavailable - The chosen options don't exist as a variant
+  @param {string} style - primary | secondary | outline
+  @param {string} region - Unique region name, for the swap on a variant change
+  @param {boolean} [show_total] - Show price × quantity after the label
+
+  @example
+  {% render 'product-add-button', variant: variant, unavailable: false, style: 'primary', region: 'add', show_total: true %}
+{%- enddoc -%}
+
+{%- liquid
+  assign vt_can_buy = variant.available
+  if unavailable
+    assign vt_can_buy = false
+  endif
+  assign vt_total = variant.price | times: variant.quantity_rule.min
+-%}
+
+<button
+  type="submit"
+  name="add"
+  class="vt-button vt-button--{{ style }}{% if settings.buttons_hover_effect == 'standard' %} vt-button--hover-standard{% endif %} vt-buy-buttons__add"
+  data-vt-product-region="{{ region }}"
+  data-vt-add-button
+  data-price="{{ variant.price }}"
+  {% unless vt_can_buy %}
+    disabled
+  {% endunless %}
+>
+  {%- if unavailable -%}
+    <span>{{ 'products.product.unavailable' | t }}</span>
+  {%- elsif variant.available -%}
+    {%- comment -%}
+      Label and dash stay together; on a narrow button the total moves to a
+      second line instead of the label breaking. Spaces keep the accessible
+      name readable ("Add to cart – $90.00").
+    {%- endcomment -%}
+    <span class="vt-buy-buttons__label">
+      {{- 'products.product.add_to_cart' | t -}}
+      {%- if show_total %}<span class="vt-buy-buttons__dash"> –</span>{% endif -%}
+    </span>
+    {%- if show_total %} <span class="vt-buy-buttons__total" data-vt-total>{{ vt_total | money }}</span>{% endif -%}
+  {%- else -%}
+    <span>{{ 'products.product.sold_out' | t }}</span>
+  {%- endif -%}
+</button>

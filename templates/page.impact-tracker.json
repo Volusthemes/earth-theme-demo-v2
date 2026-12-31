@@ -218,7 +218,7 @@
                                         "water_number": {
                                             "type": "heading",
                                             "settings": {
-                                                "heading": "2,500,000",
+                                                "heading": "1,000",
                                                 "heading_size": "vt-heading-h2",
                                                 "heading_tag": "p",
                                                 "heading_alignment": "text-center",
@@ -286,7 +286,7 @@
                                         "co2_number": {
                                             "type": "heading",
                                             "settings": {
-                                                "heading": "15,400",
+                                                "heading": "100",
                                                 "heading_size": "vt-heading-h2",
                                                 "heading_tag": "p",
                                                 "heading_alignment": "text-center",
@@ -354,7 +354,7 @@
                                         "trees_number": {
                                             "type": "heading",
                                             "settings": {
-                                                "heading": "5,000",
+                                                "heading": "100",
                                                 "heading_size": "vt-heading-h2",
                                                 "heading_tag": "p",
                                                 "heading_alignment": "text-center",
@@ -403,7 +403,7 @@
                 "impact_updated": {
                     "type": "paragraph",
                     "settings": {
-                        "text": "<p>Last updated: June 5, 2026  •  Updated quarterly</p>",
+                        "text": "<p>Sample figures. Add your own numbers and update date.</p>",
                         "paragraph_size": "vt-paragraph-extra-small",
                         "paragraph_alignment": "text-center",
                         "paragraph_width": "fit",
@@ -581,7 +581,7 @@
                         "helps_text": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Your support makes these initiatives possible, connecting every purchase to verified conservation efforts.</p>",
+                                "text": "<p>Your support helps us keep improving, one purchase at a time.</p>",
                                 "paragraph_size": "vt-paragraph-large",
                                 "paragraph_alignment": "text-center",
                                 "paragraph_width": "fit",
@@ -683,7 +683,7 @@
                                 "helps_step_1_text": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Choose everyday pieces crafted from natural textiles and responsibly sourced from ethical mills.</p>",
+                                        "text": "<p>Choose everyday pieces designed to be worn often and loved for longer.</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -752,7 +752,7 @@
                                 "helps_step_2_text": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>We donate 1% of eligible revenue from every order to verified reforestation and community-led initiatives.</p>",
+                                        "text": "<p>We support projects that care for nature and local communities.</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -821,7 +821,7 @@
                                 "helps_step_3_text": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Discover our campaigns, environmental audits, and verified progress in quarterly reports.</p>",
+                                        "text": "<p>Follow our campaigns and see what we have learned along the way.</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -945,7 +945,7 @@
                         "timeline-intro_paragraph_3": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Explore the projects behind our progress through dated contributions, field reports, and real ecological action.</p>",
+                                "text": "<p>Explore the projects behind our progress and the people who make them happen.</p>",
                                 "paragraph_size": "vt-paragraph-large",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -1017,7 +1017,7 @@
                             "type": "button",
                             "settings": {
                                 "button_label": "Transparency",
-                                "button_link": "",
+                                "button_link": "/pages/about",
                                 "open_in_new_tab": false,
                                 "button_style": "primary",
                                 "animation_type": "slide",
@@ -1066,7 +1066,7 @@
                                 "campaign_1_badge": {
                                     "type": "badge",
                                     "settings": {
-                                        "text": "5,000 trees funded",
+                                        "text": "Tree planting",
                                         "color_style": "light",
                                         "badge_size": "vt-paragraph-small",
                                         "radius": "3.125rem",
@@ -1103,7 +1103,7 @@
                         "campaign_1_text": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>We donated $38,000 to support native oak and rowan planting across degraded Scottish Highland slopes, restoring habitats and improving water retention.</p>",
+                                "text": "<p>A project to plant native trees and help local habitats recover. Share where it takes place, who you work with and what you hope to achieve.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -1114,7 +1114,7 @@
                             "type": "button",
                             "settings": {
                                 "button_label": "Read campaign",
-                                "button_link": "",
+                                "button_link": "/blogs/journal",
                                 "open_in_new_tab": false,
                                 "button_style": "link",
                                 "animation_type": "none"
@@ -1160,7 +1160,7 @@
                                 "campaign_2_badge": {
                                     "type": "badge",
                                     "settings": {
-                                        "text": "500 garments returned",
+                                        "text": "Take-back program",
                                         "color_style": "light",
                                         "badge_size": "vt-paragraph-small",
                                         "radius": "3.125rem",
@@ -1197,7 +1197,7 @@
                         "campaign_2_text": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Customers returned 500 pre-loved garments for sorting, and responsible recycling.</p>",
+                                "text": "<p>Customers send back pre-loved garments so they can be sorted, reused or recycled.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -1208,7 +1208,7 @@
                             "type": "button",
                             "settings": {
                                 "button_label": "Read campaign",
-                                "button_link": "",
+                                "button_link": "/blogs/journal",
                                 "open_in_new_tab": false,
                                 "button_style": "link",
                                 "animation_type": "none"
@@ -1254,7 +1254,7 @@
                                 "campaign_3_badge": {
                                     "type": "badge",
                                     "settings": {
-                                        "text": "1,200 garments rehomed",
+                                        "text": "Reuse and resale",
                                         "color_style": "light",
                                         "badge_size": "vt-paragraph-small",
                                         "radius": "3.125rem",
@@ -1302,7 +1302,7 @@
                             "type": "button",
                             "settings": {
                                 "button_label": "View program",
-                                "button_link": "",
+                                "button_link": "/pages/faq",
                                 "open_in_new_tab": false,
                                 "button_style": "link",
                                 "animation_type": "none"
@@ -1446,7 +1446,7 @@
                         "numbers_intro": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Explore our reporting periods, sources, and records. We share real progress, not marketing claims.</p>",
+                                "text": "<p>See how we collect our figures, where they come from and when we update them.</p>",
                                 "paragraph_size": "vt-paragraph-large",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fit",
@@ -1615,7 +1615,7 @@
                                                 "numbers_title_heading": {
                                                     "type": "heading",
                                                     "settings": {
-                                                        "heading": "Q4 / Annual Review 2026",
+                                                        "heading": "Annual Review",
                                                         "heading_size": "vt-heading-h4",
                                                         "heading_tag": "h3",
                                                         "heading_alignment": "text-inherit",
@@ -1632,7 +1632,7 @@
                                         "numbers_text": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>A comprehensive summary of our fiscal disbursements, verified partner planting receipts, garment sorting audit weights, and planned ecological milestones for the upcoming year.</p>",
+                                                "text": "<p>A summary of the projects we supported, what we learned and what we plan to do next.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "paragraph_width": "fit",
@@ -1716,7 +1716,7 @@
                                                                 "numbers_period_value": {
                                                                     "type": "paragraph",
                                                                     "settings": {
-                                                                        "text": "<p>Jan 1, 2026 – Dec 31, 2026</p>",
+                                                                        "text": "<p>Add your dates</p>",
                                                                         "paragraph_size": "vt-paragraph-small",
                                                                         "paragraph_alignment": "text-left",
                                                                         "paragraph_width": "fit",
@@ -1760,7 +1760,7 @@
                                                                 "numbers_updated_value": {
                                                                     "type": "paragraph",
                                                                     "settings": {
-                                                                        "text": "<p>Jan 15, 2027</p>",
+                                                                        "text": "<p>Add a date</p>",
                                                                         "paragraph_size": "vt-paragraph-small",
                                                                         "paragraph_alignment": "text-left",
                                                                         "paragraph_width": "fit",
@@ -1796,7 +1796,7 @@
                                     "type": "button",
                                     "settings": {
                                         "button_label": "View impact summary",
-                                        "button_link": "",
+                                        "button_link": "/pages/about",
                                         "open_in_new_tab": false,
                                         "button_style": "link",
                                         "animation_type": "none"
@@ -1875,7 +1875,7 @@
                                                 "faq_updated_answer": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>We update this page quarterly. Each update includes the latest available contribution records, verified disbursement accounts, and ground-level partner progress reports.</p>",
+                                                        "text": "<p>We update this page when we have new results to share. The date of the latest update is shown above.</p>",
                                                         "paragraph_size": "vt-paragraph-medium",
                                                         "paragraph_alignment": "text-inherit",
                                                         "paragraph_width": "fit",
@@ -1901,7 +1901,7 @@
                                                 "faq_sources_answer": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>Our figures come directly from partner receipts, donation records, and on-site audit reports. Tree counts are confirmed by our planting partners, while garment data is based on weights recorded at our sorting facility.</p>",
+                                                        "text": "<p>Explain who provides your figures, how they are measured and where customers can learn more.</p>",
                                                         "paragraph_size": "vt-paragraph-medium",
                                                         "paragraph_alignment": "text-inherit",
                                                         "paragraph_width": "fit",
@@ -1927,7 +1927,7 @@
                                                 "faq_final_answer": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>Not always. Some figures, such as tree survival rates and recycling outcomes, are confirmed months after the activity takes place. Estimated results are clearly marked and updated once verified data is available.</p>",
+                                                        "text": "<p>Not always. Some results take time to confirm, so figures may change as we learn more.</p>",
                                                         "paragraph_size": "vt-paragraph-medium",
                                                         "paragraph_alignment": "text-inherit",
                                                         "paragraph_width": "fit",
@@ -1953,7 +1953,7 @@
                                                 "faq_garments_answer": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>Every returned garment is sorted by hand. Pieces in good condition are cleaned and resold, worn items are repaired or donated to local partners, and anything beyond use is sent to certified textile recyclers.</p>",
+                                                        "text": "<p>We look at the condition of each garment first, then decide whether it can be reused, repaired or recycled.</p>",
                                                         "paragraph_size": "vt-paragraph-medium",
                                                         "paragraph_alignment": "text-inherit",
                                                         "paragraph_width": "fit",

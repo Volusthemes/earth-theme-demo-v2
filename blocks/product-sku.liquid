@@ -1,0 +1,103 @@
+{% doc %}
+  Product SKU: the stock keeping unit of the selected variant.
+
+  The block is a [data-vt-product-region]: assets/product.js refreshes it on a
+  variant change. It stays in the page, hidden, when a variant has no SKU, so the
+  next variant can fill it. In the theme editor a short notice takes its place
+  outside a product context. Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'product-sku', id: 'sku' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_product = closest.product
+  assign vt_sku = vt_product.selected_or_first_available_variant.sku
+  assign bs = block.settings
+-%}
+
+{%- if vt_product != blank -%}
+  <p
+    class="vt-product-sku {{ bs.text_size }}{% if bs.uppercase %} uppercase!{% endif %}"
+    data-vt-product-region="sku-{{ block.id }}"
+    {% if vt_sku == blank %}
+      hidden
+    {% endif %}
+    {{ block.shopify_attributes }}
+  >
+    {%- if vt_sku != blank -%}
+      <span {% unless bs.show_label %} class="vt-visually-hidden"{% endunless %}>{{ 'products.product.sku' | t }}:</span>
+      {{ vt_sku | escape }}
+    {%- endif -%}
+  </p>
+{%- elsif request.design_mode -%}
+  <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
+    {{- 'products.product.editor_needs_product' | t -}}
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .vt-product-sku {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .vt-product-sku[hidden] {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "SKU",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the SKU of the selected variant. Hidden on variants without one."
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        {
+          "value": "vt-paragraph-extra-small",
+          "label": "Extra small"
+        },
+        {
+          "value": "vt-paragraph-small",
+          "label": "Small"
+        },
+        {
+          "value": "vt-paragraph-medium",
+          "label": "Medium"
+        },
+        {
+          "value": "vt-paragraph-large",
+          "label": "Large"
+        }
+      ],
+      "default": "vt-paragraph-small"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_label",
+      "label": "Show \"SKU\" label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "Uppercase",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "SKU",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

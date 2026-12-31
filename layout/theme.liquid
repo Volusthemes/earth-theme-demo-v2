@@ -58,9 +58,15 @@
       {
         "imports": {
           "@theme/modal": "{{ 'modal.js' | asset_url }}",
+          "@theme/product": "{{ 'product.js' | asset_url }}",
+          "@theme/product-gallery": "{{ 'product-gallery.js' | asset_url }}",
           "@theme/product-model": "{{ 'product-model.js' | asset_url }}",
+          "@theme/quick-view": "{{ 'quick-view.js' | asset_url }}",
           "@theme/modal.css": "{{ 'modal.css' | asset_url }}",
-          "@theme/quick-add.css": "{{ 'quick-add.css' | asset_url }}"
+          "@theme/product-card.css": "{{ 'product-card.css' | asset_url }}",
+          "@theme/product.css": "{{ 'product.css' | asset_url }}",
+          "@theme/quick-add.css": "{{ 'quick-add.css' | asset_url }}",
+          "@theme/quick-view.css": "{{ 'quick-view.css' | asset_url }}"
         }
       }
     </script>
@@ -86,6 +92,11 @@
 
     {% # Popups (Email signup popup): the "Overlays" group in the theme editor %}
     {% sections 'overlay-group' %}
+
+    {%- comment -%} Quick view from product cards: a template, so it costs nothing until opened {%- endcomment -%}
+    {%- if settings.enable_quick_view -%}
+      {%- render 'quick-view-shell' -%}
+    {%- endif -%}
 
     {%- comment -%}
       Search suggestions (predictive search): one dialog for the page, opened by

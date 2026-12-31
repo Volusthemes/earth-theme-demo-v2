@@ -59,7 +59,7 @@
                     "bg_color": "{{ settings.color_palette.background }}",
                     "text_color": "{{ settings.color_palette.foreground }}",
                     "border_color": "{{ settings.color_palette.background }}",
-                    "text": "Metaobjects",
+                    "text": "New",
                     "show_border": false,
                     "font_size": 16,
                     "width_custom": 100,

@@ -123,8 +123,8 @@
               "type": "icon-row",
               "settings": {
                 "icon": "shipping-delivery",
-                "title": "Estimated delivery: 3–7 business days",
-                "text": "Carbon-neutral shipping on every order.",
+                "title": "Estimated delivery",
+                "text": "See your options at checkout.",
                 "link": "",
                 "link_label": "",
                 "style": "plain",
@@ -135,8 +135,8 @@
               "type": "icon-row",
               "settings": {
                 "icon": "30-day-returns",
-                "title": "Free 30-day returns & exchanges",
-                "text": "A prepaid return label is included in your parcel.",
+                "title": "Easy returns",
+                "text": "See our return policy.",
                 "link": "",
                 "link_label": "",
                 "style": "plain",
@@ -147,8 +147,8 @@
               "type": "icon-row",
               "settings": {
                 "icon": "zero-plastic",
-                "title": "Zero-plastic packaging",
-                "text": "Recycled paper and water-activated sealing tape.",
+                "title": "Packed with care",
+                "text": "Made to arrive in great shape.",
                 "link": "",
                 "link_label": "",
                 "style": "plain",
@@ -252,7 +252,7 @@
             "shipping": {
               "type": "_accordion-item",
               "settings": {
-                "heading": "Shipping & free returns",
+                "heading": "Shipping & returns",
                 "heading_size": "vt-heading-h6",
                 "heading_tag": "h2",
                 "hide_if_not_shipped": true
@@ -261,7 +261,7 @@
                 "text": {
                   "type": "paragraph",
                   "settings": {
-                    "text": "<p>Orders are packed in recycled paper and delivered in 3–7 business days.</p><p>Not quite right? Send it back within 30 days with the prepaid label in your parcel.</p>",
+                    "text": "<p>Shipping options, costs and delivery times are shown at checkout.</p><p>Not quite right? See our return policy for how to send an item back.</p>",
                     "paragraph_size": "vt-paragraph-medium",
                     "animation_type": "none"
                   }
@@ -481,7 +481,7 @@
                     "durability_c2_paragraph_2": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Crafted to stay in your wardrobe for years, standing against the fast-fashion cycle.</p>",
+                        "text": "<p>Designed to be worn often and enjoyed well beyond one season.</p>",
                         "paragraph_size": "vt-paragraph-large",
                         "animation_type": "none"
                       }
@@ -511,7 +511,7 @@
                     "durability_c3_paragraph_1": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>High-Durability Fabric: Tightly woven fibers resist pilling, stretching, and fading wash after wash.</p>",
+                        "text": "<p>Quality Fabric: Chosen for comfort, shape, and easy everyday wear.</p>",
                         "paragraph_size": "vt-paragraph-small",
                         "animation_type": "none"
                       }
@@ -519,7 +519,7 @@
                     "durability_c3_paragraph_2": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Reinforced Stitching: High stitch-per-inch density with bar-tack reinforcement at key stress points.</p>",
+                        "text": "<p>Careful Stitching: Neat seams and considered details, inside and out.</p>",
                         "paragraph_size": "vt-paragraph-small",
                         "animation_type": "none"
                       }
@@ -650,7 +650,7 @@
                     "services_col2_heading_1": {
                       "type": "heading",
                       "settings": {
-                        "heading": "Worldwide Shipping",
+                        "heading": "Simple Shipping",
                         "heading_size": "vt-heading-h5",
                         "heading_tag": "h3",
                         "heading_alignment": "text-inherit",
@@ -660,7 +660,7 @@
                     "services_col2_paragraph_2": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Receive your order an estimated 3-5 days after shipment</p>",
+                        "text": "<p>See delivery options and times for your address at checkout</p>",
                         "paragraph_size": "vt-paragraph-medium",
                         "paragraph_alignment": "text-inherit",
                         "enable_max_width": true,
@@ -728,7 +728,7 @@
                     "services_col2_heading_1": {
                       "type": "heading",
                       "settings": {
-                        "heading": "Free 30-Day Returns",
+                        "heading": "Easy Returns",
                         "heading_size": "vt-heading-h5",
                         "heading_tag": "h3",
                         "heading_alignment": "text-inherit",
@@ -738,7 +738,7 @@
                     "services_col2_paragraph_2": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Not the right fit? Return or exchange it free within 30 days</p>",
+                        "text": "<p>Not the right fit? See our return policy for your options</p>",
                         "paragraph_size": "vt-paragraph-medium",
                         "paragraph_alignment": "text-inherit",
                         "enable_max_width": true,
@@ -806,7 +806,7 @@
                     "services_col2_heading_1": {
                       "type": "heading",
                       "settings": {
-                        "heading": "Plastic-Free Packaging",
+                        "heading": "Thoughtful Packaging",
                         "heading_size": "vt-heading-h5",
                         "heading_tag": "h3",
                         "heading_alignment": "text-inherit",
@@ -816,7 +816,7 @@
                     "services_col2_paragraph_2": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Every order arrives in recycled, fully compostable packaging</p>",
+                        "text": "<p>Every order is packed with care to arrive in great condition</p>",
                         "paragraph_size": "vt-paragraph-medium",
                         "paragraph_alignment": "text-inherit",
                         "enable_max_width": true,
@@ -940,7 +940,7 @@
                     "ethical_craf2_heading_1": {
                       "type": "heading",
                       "settings": {
-                        "heading": "Minimal Footprint &amp; Ethical Craft",
+                        "heading": "Mindful Materials &amp; Careful Craft",
                         "heading_size": "vt-heading-h3",
                         "heading_tag": "h2",
                         "animation_type": "none"
@@ -949,7 +949,7 @@
                     "ethical_craf2_paragraph_2": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Minimizing our footprint on nature while honoring the people behind every garment.</p>",
+                        "text": "<p>Made with care for nature and for the people behind every garment.</p>",
                         "paragraph_size": "vt-paragraph-large",
                         "animation_type": "none"
                       }
@@ -979,7 +979,7 @@
                     "ethical_craf3_paragraph_1": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Responsible Materials: Certified organic, recycled, or traceable fibers that are gentle on your skin.</p>",
+                        "text": "<p>Considered Materials: Fibers chosen for how they feel, wear, and age.</p>",
                         "paragraph_size": "vt-paragraph-small",
                         "animation_type": "none"
                       }
@@ -987,7 +987,7 @@
                     "ethical_craf3_paragraph_2": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Resource-Smart Process: Non-toxic dyes with closed-loop water recycling and reduced energy use.</p>",
+                        "text": "<p>Mindful Process: We keep looking for better ways to make each piece.</p>",
                         "paragraph_size": "vt-paragraph-small",
                         "animation_type": "none"
                       }
@@ -995,7 +995,7 @@
                     "ethical_craf3_paragraph_3": {
                       "type": "paragraph",
                       "settings": {
-                        "text": "<p>Ethical Craftsmanship: Safe, transparent working conditions and fair living wages for every maker.</p>",
+                        "text": "<p>Thoughtful Craftsmanship: Made with respect for the skill behind every garment.</p>",
                         "paragraph_size": "vt-paragraph-small",
                         "animation_type": "none"
                       }
@@ -1053,6 +1053,453 @@
       "block_order": [
         "ethical_craft_column_layout_1"
       ]
+    },
+    "scrolling_text": {
+      "type": "scrolling-content",
+      "settings": {
+        "background_style": "solid",
+        "border": "bottom",
+        "border_width": 1,
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 0,
+        "padding_right_desktop": 0,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 0,
+        "padding_right_mobile": 0,
+        "make_section_page_width": false,
+        "border_opacity": 20
+      },
+      "blocks": {
+        "scrolling-content": {
+          "type": "scrolling-content",
+          "static": true,
+          "settings": {
+            "direction": "left",
+            "speed_desktop": 40,
+            "speed_mobile": 30,
+            "pause_on_hover": true,
+            "gap_desktop": 40,
+            "gap_mobile": 24,
+            "separator": "icon",
+            "separator_icon": "flower",
+            "separator_size_desktop": 32,
+            "separator_size_mobile": 24,
+            "separator_color": "{{ settings.color_palette.secondary }}",
+            "image_height_desktop": 48,
+            "image_height_mobile": 32
+          },
+          "blocks": {
+            "fabrics_text": {
+              "type": "heading",
+              "settings": {
+                "heading": "Sustainable fabrics",
+                "heading_size": "vt-heading-h5",
+                "heading_tag": "p",
+                "uppercase": true,
+                "heading_alignment": "text-inherit",
+                "heading_width": "fit",
+                "animation_type": "none"
+              }
+            },
+            "clothes_text": {
+              "type": "heading",
+              "settings": {
+                "heading": "Feel good clothes",
+                "heading_size": "vt-heading-h5",
+                "heading_tag": "p",
+                "uppercase": true,
+                "heading_alignment": "text-inherit",
+                "heading_width": "fit",
+                "animation_type": "none"
+              }
+            }
+          },
+          "block_order": [
+            "fabrics_text",
+            "clothes_text"
+          ]
+        }
+      }
+    },
+    "faq": {
+      "type": "custom-section",
+      "name": "FAQs",
+      "blocks": {
+        "faq_stack_1": {
+          "type": "stack",
+          "name": "Content",
+          "settings": {
+            "layout_direction_desktop": "vt-stack--vertical",
+            "layout_direction_tablet": "vt-stack--vertical",
+            "layout_direction_mobile": "vt-stack--vertical",
+            "position_type": "default",
+            "wrap_content": "nowrap",
+            "width": "fill",
+            "height": "fit",
+            "enable_padding": false,
+            "alignment": "center",
+            "position": "center",
+            "gap_desktop": 56,
+            "gap_mobile": 36
+          },
+          "blocks": {
+            "faq1_stack_1": {
+              "type": "stack",
+              "name": "Header",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "alignment": "center",
+                "position": "center",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "height": "fit",
+                "gap_desktop": 16,
+                "gap_mobile": 12,
+                "enable_padding": false
+              },
+              "blocks": {
+                "faq11_heading_group_1": {
+                  "type": "heading-group",
+                  "name": "Heading",
+                  "settings": {
+                    "direction": "horizontal",
+                    "alignment": "center",
+                    "vertical_alignment": "center",
+                    "gap_desktop": 20,
+                    "gap_mobile": 12,
+                    "width": "fit",
+                    "hide_icon_mobile": true
+                  },
+                  "blocks": {
+                    "faq111_icons_1": {
+                      "type": "icons",
+                      "settings": {
+                        "icon": "leaf",
+                        "icon_size_desktop": 40,
+                        "icon_size_mobile": 32,
+                        "show_box": false,
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.1,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5,
+                        "color_style": "secondary"
+                      }
+                    },
+                    "faq111_heading_2": {
+                      "type": "heading",
+                      "settings": {
+                        "heading": "FAQs",
+                        "heading_size": "vt-heading-h2",
+                        "heading_tag": "h2",
+                        "heading_alignment": "text-center",
+                        "heading_width": "fit",
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.2,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5
+                      }
+                    },
+                    "faq111_icons_3": {
+                      "type": "icons",
+                      "settings": {
+                        "icon": "leaf",
+                        "icon_size_desktop": 40,
+                        "icon_size_mobile": 32,
+                        "show_box": false,
+                        "animation_type": "slide",
+                        "animation_direction": "from-bottom",
+                        "animation_duration": 1.2,
+                        "animation_delay": 0.1,
+                        "animation_easing": "ease-out-sine",
+                        "animation_blur_intensity": 5,
+                        "color_style": "secondary"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "faq111_icons_1",
+                    "faq111_heading_2",
+                    "faq111_icons_3"
+                  ]
+                },
+                "faq11_paragraph_2": {
+                  "type": "paragraph",
+                  "settings": {
+                    "text": "<p>Please read our FAQs page to find out more.</p>",
+                    "paragraph_size": "vt-paragraph-large",
+                    "paragraph_alignment": "text-center",
+                    "paragraph_width": "fit",
+                    "enable_max_width": true,
+                    "paragraph_max_width": 600,
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.3,
+                    "animation_easing": "ease-out-sine",
+                    "animation_blur_intensity": 5
+                  }
+                }
+              },
+              "block_order": [
+                "faq11_heading_group_1",
+                "faq11_paragraph_2"
+              ]
+            },
+            "faq1_stack_2": {
+              "type": "stack",
+              "name": "Questions",
+              "settings": {
+                "layout_direction_desktop": "vt-stack--vertical",
+                "layout_direction_tablet": "vt-stack--vertical",
+                "layout_direction_mobile": "vt-stack--vertical",
+                "position_type": "default",
+                "wrap_content": "nowrap",
+                "width": "fill",
+                "height": "fit",
+                "enable_padding": false,
+                "alignment": "flex-start",
+                "position": "flex-start",
+                "enable_max_width": true,
+                "max_width": 600,
+                "gap_desktop": 0,
+                "gap_mobile": 0
+              },
+              "blocks": {
+                "faq12_accordion_1": {
+                  "type": "accordion",
+                  "settings": {
+                    "open_one_at_a_time": true,
+                    "keep_first_open": true,
+                    "expand_effect": "slide_fade",
+                    "indicator": "arrow",
+                    "indicator_position": "right",
+                    "indicator_size_desktop": 24,
+                    "indicator_size_mobile": 18,
+                    "gap": 18,
+                    "padding_x_desktop": 20,
+                    "padding_x_mobile": 20,
+                    "padding_y_desktop": 20,
+                    "padding_y_mobile": 18,
+                    "content_gap_desktop": 24,
+                    "content_gap_mobile": 20,
+                    "border_style": "all",
+                    "header_divider": true,
+                    "border_thickness": 1,
+                    "border_opacity": 100,
+                    "border_radius": 0,
+                    "hover_highlight": "none",
+                    "open_highlight": "none",
+                    "animation_type": "none"
+                  },
+                  "blocks": {
+                    "faq121_accordion_item_1": {
+                      "type": "_accordion-item",
+                      "settings": {
+                        "heading": "How do I find my size?",
+                        "heading_size": "vt-heading-h5",
+                        "heading_tag": "h3"
+                      },
+                      "blocks": {
+                        "faq1211_paragraph_1": {
+                          "type": "paragraph",
+                          "settings": {
+                            "text": "<p>Tap \"Find my size\" next to the size options. Enter your height, weight, body shape, and how you like your clothes to fit, and we'll recommend the best size for this specific design, based on its actual garment measurements. Your size profile is saved, so you'll see personalized recommendations on other products too. You can also check the full size chart under \"Size guide\".</p>",
+                            "paragraph_size": "vt-paragraph-medium",
+                            "paragraph_alignment": "text-left",
+                            "paragraph_width": "fill",
+                            "animation_type": "none"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "faq1211_paragraph_1"
+                      ]
+                    },
+                    "faq121_accordion_item_2": {
+                      "type": "_accordion-item",
+                      "settings": {
+                        "heading": "How does the Trade-in program work?",
+                        "heading_size": "vt-heading-h5",
+                        "heading_tag": "h3"
+                      },
+                      "blocks": {
+                        "faq1212_paragraph_1": {
+                          "type": "paragraph",
+                          "settings": {
+                            "text": "<p>Tell us what you'd like to trade in and send us your item. Once we've checked its condition and accepted it, you'll receive store credit toward your next purchase. Contact us to find out which items we accept and how much credit you can get.</p>",
+                            "paragraph_size": "vt-paragraph-medium",
+                            "paragraph_alignment": "text-left",
+                            "paragraph_width": "fill",
+                            "animation_type": "none"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "faq1212_paragraph_1"
+                      ]
+                    },
+                    "faq121_accordion_item_3": {
+                      "type": "_accordion-item",
+                      "settings": {
+                        "heading": "How should I care for natural fabrics?",
+                        "heading_size": "vt-heading-h5",
+                        "heading_tag": "h3"
+                      },
+                      "blocks": {
+                        "faq1213_paragraph_1": {
+                          "type": "paragraph",
+                          "settings": {
+                            "text": "<p>Wash in cold water on a gentle cycle and line dry whenever possible. This saves energy and helps fibers last longer. Avoid bleach and harsh detergents, and iron linen while slightly damp for a smoother finish. Natural fabrics like linen and organic cotton get softer with every wash. You'll find care details for each product under \"Materials &amp; care\".</p>",
+                            "paragraph_size": "vt-paragraph-medium",
+                            "paragraph_alignment": "text-left",
+                            "paragraph_width": "fill",
+                            "animation_type": "none"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "faq1213_paragraph_1"
+                      ]
+                    },
+                    "faq121_accordion_item_4": {
+                      "type": "_accordion-item",
+                      "settings": {
+                        "heading": "How will my order be packaged?",
+                        "heading_size": "vt-heading-h5",
+                        "heading_tag": "h3"
+                      },
+                      "blocks": {
+                        "faq1214_paragraph_1": {
+                          "type": "paragraph",
+                          "settings": {
+                            "text": "<p>We pack every order with care so it arrives in great condition. Where we can, we choose packaging that's easy to reuse or recycle. Check your local recycling rules to see how to dispose of each part.</p>",
+                            "paragraph_size": "vt-paragraph-medium",
+                            "paragraph_alignment": "text-left",
+                            "paragraph_width": "fill",
+                            "animation_type": "none"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "faq1214_paragraph_1"
+                      ]
+                    },
+                    "faq121_accordion_item_5": {
+                      "type": "_accordion-item",
+                      "settings": {
+                        "heading": "Can I exchange an item if it doesn't fit?",
+                        "heading_size": "vt-heading-h5",
+                        "heading_tag": "h3"
+                      },
+                      "blocks": {
+                        "faq1215_paragraph_1": {
+                          "type": "paragraph",
+                          "settings": {
+                            "text": "<p>Yes. Get in touch and we'll help you find a better fit. Please keep the item unworn, with its original tags. You'll find the time limits and steps in our return policy. Not sure which size to pick? Use \"Find my size\" for a personalized recommendation.</p>",
+                            "paragraph_size": "vt-paragraph-medium",
+                            "paragraph_alignment": "text-left",
+                            "paragraph_width": "fill",
+                            "animation_type": "none"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "faq1215_paragraph_1"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "faq121_accordion_item_1",
+                    "faq121_accordion_item_2",
+                    "faq121_accordion_item_3",
+                    "faq121_accordion_item_4",
+                    "faq121_accordion_item_5"
+                  ]
+                }
+              },
+              "block_order": [
+                "faq12_accordion_1"
+              ]
+            }
+          },
+          "block_order": [
+            "faq1_stack_1",
+            "faq1_stack_2"
+          ]
+        }
+      },
+      "block_order": [
+        "faq_stack_1"
+      ],
+      "settings": {
+        "gap": 0,
+        "gap_mobile": 0,
+        "background_style": "solid",
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 110,
+        "padding_left_desktop": 34,
+        "padding_right_desktop": 34,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 80,
+        "padding_bottom_mobile": 80,
+        "padding_left_mobile": 20,
+        "padding_right_mobile": 20,
+        "make_section_page_width": true
+      }
+    },
+    "faq_divider": {
+      "type": "custom-section",
+      "blocks": {
+        "divider_block": {
+          "type": "divider",
+          "settings": {
+            "variant": "horizontal",
+            "style": "solid",
+            "thickness": 1,
+            "color_source": "inherit",
+            "margin_top_desktop": 0,
+            "margin_bottom_desktop": 0,
+            "margin_top_mobile": 0,
+            "margin_bottom_mobile": 0,
+            "animation_type": "none",
+            "animation_direction": "from-left",
+            "animation_duration": 1.2,
+            "animation_delay": 0.2,
+            "animation_easing": "ease-out-sine",
+            "animation_blur_intensity": 5,
+            "opacity": 20
+          }
+        }
+      },
+      "block_order": [
+        "divider_block"
+      ],
+      "settings": {
+        "gap": 0,
+        "gap_mobile": 0,
+        "background_style": "solid",
+        "padding_top_desktop": 0,
+        "padding_bottom_desktop": 0,
+        "padding_left_desktop": 0,
+        "padding_right_desktop": 0,
+        "enable_custom_mobile_padding": true,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0,
+        "padding_left_mobile": 0,
+        "padding_right_mobile": 0,
+        "make_section_page_width": false
+      },
+      "name": "Divider"
     },
     "related_products": {
       "type": "related-products",
@@ -1200,6 +1647,9 @@
     "durability",
     "services",
     "ethical_craft",
+    "scrolling_text",
+    "faq",
+    "faq_divider",
     "related_products"
   ]
 }

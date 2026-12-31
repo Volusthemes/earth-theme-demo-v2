@@ -7,6 +7,7 @@
  * a thumbnail or a color is picked (never the page), and pauses a video that
  * was swiped away.
  * Desktop: the media sit in a grid; a picked color's image moves to the front.
+ * The quick view (data-slider) is a carousel on every screen.
  *
  * - Variant change (vt:variant:change from assets/product.js): jump to the
  *   variant's image. With "Show only the selected variant's media", the other
@@ -35,7 +36,7 @@ const behavior = () => (reducedMotion.matches ? 'auto' : 'smooth');
 /* ---------- Gallery ---------- */
 
 /** @param {HTMLElement} root [data-vt-gallery] */
-function setupGallery(root) {
+export function setupGallery(root) {
   if (galleries.has(root)) return galleries.get(root);
 
   const viewport = root.querySelector('[data-vt-gallery-viewport]');
@@ -50,6 +51,7 @@ function setupGallery(root) {
   const itemFor = (id) => list?.querySelector(`:scope > [data-media-id="${id}"]`);
 
   let active = items()[0] || null;
+  const isGrid = () => desktop.matches && !root.hasAttribute('data-slider');
 
   /** @param {HTMLElement} item */
   function setActive(item) {
@@ -115,8 +117,9 @@ function setupGallery(root) {
    */
   function goTo(item, how = behavior()) {
     if (!item || !list) return;
-    // offsetLeft is measured from the list (position: relative), whatever its scroll
-    list.scrollTo({ left: item.offsetLeft, behavior: how });
+    // offsetLeft is measured from the list (position: relative), whatever its scroll;
+    // less the first item's, for a list with padding
+    list.scrollTo({ left: item.offsetLeft - items()[0].offsetLeft, behavior: how });
     setActive(item);
   }
 
@@ -143,13 +146,35 @@ function setupGallery(root) {
   // The item most in view of the carousel is the active one
   const observer = new IntersectionObserver(
     (entries) => {
-      if (desktop.matches) return;
+      if (isGrid()) return;
       const seen = entries.filter((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.6);
       if (seen.length) setActive(/** @type {HTMLElement} */ (seen[seen.length - 1].target));
     },
     { root: list, threshold: [0.6] }
   );
-  [...(list?.children || [])].forEach((item) => observer.observe(item));
+  if (root.hasAttribute('data-slider')) {
+    // Quick view: phones show several items at once. The active one is at the start,
+    // or the last one when the list can't scroll further.
+    let settled;
+    list?.addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(settled);
+        settled = setTimeout(() => {
+          const visible = items();
+          if (!visible.length) return;
+          const position = Math.abs(list.scrollLeft);
+          const atEnd = position > 2 && position >= list.scrollWidth - list.clientWidth - 2;
+          const distance = (item) => Math.abs(Math.abs(item.offsetLeft - visible[0].offsetLeft) - position);
+          const item = atEnd ? visible.at(-1) : visible.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+          if (item !== active) setActive(item);
+        }, 80);
+      },
+      { passive: true }
+    );
+  } else {
+    [...(list?.children || [])].forEach((item) => observer.observe(item));
+  }
 
   thumbs?.addEventListener('click', (event) => {
     const link = event.target instanceof Element ? event.target.closest('a') : null;
@@ -183,14 +208,14 @@ function setupGallery(root) {
     // The variant's image moves to the front, as on page load: always on
     // desktop, and on phones when only its media show. Otherwise phones keep
     // the order and the carousel jumps to it.
-    const toFront = desktop.matches || root.hasAttribute('data-hide-variant-media');
+    const toFront = isGrid() || root.hasAttribute('data-hide-variant-media');
     if (toFront && list.firstElementChild !== item) {
       list.prepend(item);
       const thumb = thumbFor(item.dataset.mediaId);
       if (thumb) thumbs.prepend(thumb);
     }
 
-    if (!desktop.matches) {
+    if (!isGrid()) {
       goTo(item);
       return;
     }
@@ -227,6 +252,16 @@ function setupGallery(root) {
   if (active) setActive(active);
   setupVideos();
   setupModels(root);
+  // Quick view: a YouTube or Vimeo player takes its poster's place
+  list?.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-vt-embed-play]') : null;
+    if (!button) return;
+    const player = button.nextElementSibling.content.cloneNode(true);
+    const video = button.parentElement;
+    video.replaceChildren(player);
+    video.querySelector('iframe')?.focus({ preventScroll: true });
+    updateCounter();
+  });
   return api;
 }
 

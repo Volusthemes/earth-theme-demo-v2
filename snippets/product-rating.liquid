@@ -1,0 +1,65 @@
+{%- doc -%}
+  Stars, the average and the number of reviews, from the standard review
+  metafields. Renders nothing without a rating.
+  Used by the Product rating block and the quick view. Styles: assets/product.css.
+
+  @param {object} product - The product
+  @param {string} [star_color] - Star color. Blank: the color palette
+  @param {string} [anchor] - ID of the reviews on the page, to link to them
+  @param {string} [attributes] - Extra attributes for the wrapper
+
+  @example
+  {% render 'product-rating', product: product %}
+{%- enddoc -%}
+
+{%- liquid
+  assign vt_rating = product.metafields.reviews.rating.value
+  assign vt_count = product.metafields.reviews.rating_count.value | default: 0
+-%}
+
+{%- if vt_rating != blank -%}
+  {%- liquid
+    assign vt_max = vt_rating.scale_max | default: 5 | times: 1.0
+    assign vt_value = vt_rating.rating | times: 1.0
+    assign vt_percent = vt_value | divided_by: vt_max | times: 100 | at_most: 100 | at_least: 0
+    assign vt_value_text = vt_value | round: 1
+    assign vt_max_text = vt_max | round
+    assign vt_stars = vt_max | ceil | at_most: 10
+
+    if star_color != blank
+      assign vt_style = '--vt-rating-color: ' | append: star_color | append: ';'
+    endif
+
+    assign vt_anchor = anchor | strip | remove: '#'
+  -%}
+  {%- capture vt_star -%}
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 2.6l2.82 5.92 6.48.82-4.76 4.5 1.2 6.44L12 17.14l-5.74 3.14 1.2-6.44-4.76-4.5 6.48-.82z"/>
+    </svg>
+  {%- endcapture -%}
+
+  <div class="vt-rating vt-paragraph-medium" style="{{ vt_style }}" {{ attributes }}>
+    <span class="vt-rating__stars" style="--vt-rating-percent: {{ vt_percent }}%;" aria-hidden="true">
+      <span class="vt-rating__row vt-rating__row--empty">
+        {%- for i in (1..vt_stars) -%}{{ vt_star }}{%- endfor -%}
+      </span>
+      <span class="vt-rating__row vt-rating__row--filled">
+        {%- for i in (1..vt_stars) -%}{{ vt_star }}{%- endfor -%}
+      </span>
+    </span>
+
+    {%- capture vt_text -%}
+      <span class="vt-visually-hidden">
+        {{- 'products.rating.rated' | t: rating: vt_value_text, max: vt_max_text -}}
+      </span>
+      <span aria-hidden="true">{{ vt_value_text }}</span>
+      {% if vt_count > 0 %}({{ 'products.rating.count' | t: count: vt_count }}){% endif %}
+    {%- endcapture -%}
+
+    {%- if vt_anchor != blank -%}
+      <a class="vt-rating__link" href="#{{ vt_anchor | escape }}">{{ vt_text }}</a>
+    {%- else -%}
+      <span class="vt-rating__text">{{ vt_text }}</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

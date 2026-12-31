@@ -113,7 +113,7 @@
                         "width_custom": 100,
                         "enable_max_width": true,
                         "heading_max_width": 1100,
-                        "animation_type": "slide",
+                        "animation_type": "none",
                         "animation_direction": "from-bottom",
                         "animation_duration": 1.2,
                         "animation_delay": 0.2,
@@ -124,11 +124,11 @@
                 "paragraph_block": {
                     "type": "paragraph",
                     "settings": {
-                        "text": "<p>One tree planted per product - 5,000+ Trees Planted</p>",
+                        "text": "<p>Everyday pieces made with care for people and planet</p>",
                         "paragraph_size": "vt-paragraph-large",
                         "paragraph_alignment": "text-inherit",
                         "paragraph_max_width": 800,
-                        "animation_type": "slide",
+                        "animation_type": "none",
                         "animation_direction": "from-bottom",
                         "animation_duration": 1.2,
                         "animation_delay": 0.3,
@@ -143,7 +143,7 @@
                         "button_link": "/collections/all",
                         "open_in_new_tab": false,
                         "button_style": "primary",
-                        "animation_type": "slide",
+                        "animation_type": "none",
                         "animation_direction": "from-bottom",
                         "animation_duration": 1.2,
                         "animation_delay": 0.4,
@@ -322,7 +322,7 @@
                         "paragraph_block": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Transparency is at the heart of everything we do. Track our environmental and social impact in real-time.</p>",
+                                "text": "<p>Transparency is at the heart of everything we do. Here's how we measure our progress.</p>",
                                 "paragraph_size": "vt-paragraph-large",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fit",
@@ -433,7 +433,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "5,000+",
+                                        "heading": "100+",
                                         "heading_size": "vt-heading-h2",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h2",
@@ -466,7 +466,7 @@
                                 "paragraph_small_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>80% of 2025 goal reached</p>",
+                                        "text": "<p>Sample figure, add your own</p>",
                                         "paragraph_size": "vt-paragraph-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -554,7 +554,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "500T",
+                                        "heading": "100T",
                                         "heading_size": "vt-heading-h2",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h2",
@@ -587,7 +587,7 @@
                                 "paragraph_small_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p># Equal to 2,500 cars off the road yearly</p>",
+                                        "text": "<p>Sample figure, add your own</p>",
                                         "paragraph_size": "vt-paragraph-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -667,7 +667,7 @@
                                         "badge_block_one": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "GOTS",
+                                                "text": "Cotton",
                                                 "radius": "3.125rem",
                                                 "badge_size": "vt-paragraph-small",
                                                 "font_size": 16,
@@ -690,7 +690,7 @@
                                         "badge_block_two": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "B Corp",
+                                                "text": "Impact",
                                                 "radius": "3.125rem",
                                                 "badge_size": "vt-paragraph-small",
                                                 "font_size": 16,
@@ -739,7 +739,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "100%",
+                                        "heading": "50%",
                                         "heading_size": "vt-heading-h2",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h2",
@@ -754,7 +754,7 @@
                                 "paragraph_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Fair Trade Certified</p>",
+                                        "text": "<p>Traceable (sample)</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -842,7 +842,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "1,000,159",
+                                        "heading": "1,000",
                                         "heading_size": "vt-heading-h2",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h2",
@@ -875,7 +875,7 @@
                                 "paragraph_small_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Live update</p>",
+                                        "text": "<p>Sample figure, add your own</p>",
                                         "paragraph_size": "vt-paragraph-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -951,7 +951,7 @@
                         "heading_block": {
                             "type": "heading",
                             "settings": {
-                                "heading": "<span>Your Personal Sustainability Impact</span>",
+                                "heading": "<span>Behind Every Piece</span>",
                                 "heading_size": "vt-heading-h3",
                                 "heading_alignment": "text-inherit",
                                 "heading_tag": "h2",
@@ -970,7 +970,7 @@
                         "paragraph_block": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Connect your account to see how you contribute to sustainability goals.</p>",
+                                "text": "<p>See how the choices behind each piece add up, from materials to packaging.</p>",
                                 "paragraph_size": "vt-paragraph-large",
                                 "paragraph_alignment": "text-inherit",
                                 "enable_max_width": true,
@@ -992,7 +992,7 @@
                 "button_block": {
                     "type": "button",
                     "settings": {
-                        "button_label": "Track My Impact",
+                        "button_label": "Explore Our Impact",
                         "button_link": "/collections/all",
                         "open_in_new_tab": false,
                         "button_style": "primary",
@@ -1089,7 +1089,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "<span>95%</span>",
+                                        "heading": "<span>10%</span>",
                                         "heading_size": "vt-heading-h4",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h3",
@@ -1122,7 +1122,7 @@
                                 "paragraph_block_two": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>of materials used</p>",
+                                        "text": "<p>sample figure</p>",
                                         "paragraph_size": "vt-paragraph-extra-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -1178,7 +1178,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "<span>2,500+</span>",
+                                        "heading": "<span>100+</span>",
                                         "heading_size": "vt-heading-h4",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h3",
@@ -1195,7 +1195,7 @@
                                 "paragraph_block_one": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Factory Workers</p>",
+                                        "text": "<p>Skilled Makers</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -1211,7 +1211,7 @@
                                 "paragraph_block_two": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>earning fair wages</p>",
+                                        "text": "<p>sample figure</p>",
                                         "paragraph_size": "vt-paragraph-extra-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -1267,7 +1267,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "<span>40%</span>",
+                                        "heading": "<span>10%</span>",
                                         "heading_size": "vt-heading-h4",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h3",
@@ -1300,7 +1300,7 @@
                                 "paragraph_block_two": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>in our products</p>",
+                                        "text": "<p>sample figure</p>",
                                         "paragraph_size": "vt-paragraph-extra-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -1356,7 +1356,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "<span>2026</span>",
+                                        "heading": "<span>Goal</span>",
                                         "heading_size": "vt-heading-h4",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h3",
@@ -1373,7 +1373,7 @@
                                 "paragraph_block_one": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Carbon Neutral</p>",
+                                        "text": "<p>Lower Emissions</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -1389,7 +1389,7 @@
                                 "paragraph_block_two": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>achieved</p>",
+                                        "text": "<p>our next step</p>",
                                         "paragraph_size": "vt-paragraph-extra-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -1524,7 +1524,7 @@
                                 "paragraph_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Where fashion meets purpose: recycled fabrics, reduced impact, endless wear.</p>",
+                                        "text": "<p>Where fashion meets purpose: considered fabrics and pieces made for endless wear.</p>",
                                         "paragraph_size": "vt-paragraph-large",
                                         "paragraph_alignment": "text-inherit",
                                         "animation_type": "slide",
@@ -2490,7 +2490,7 @@
                                         "badge_block": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "GOTS certified farms",
+                                                "text": "Natural and breathable",
                                                 "badge_size": "vt-paragraph-extra-small",
                                                 "radius": "3.125rem",
                                                 "width": "fit",
@@ -2530,7 +2530,7 @@
                                                 "paragraph_block": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>91% Less Water Used</p>",
+                                                        "text": "<p>Soft on skin, made to last</p>",
                                                         "paragraph_size": "vt-paragraph-small",
                                                         "paragraph_alignment": "text-inherit",
                                                         "animation_type": "none"
@@ -2545,7 +2545,7 @@
                                         "paragraph_block": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Every thread sourced from organic farms in India and Turkey, certified by Global Organic Textile Standard.</p>",
+                                                "text": "<p>Soft, breathable cotton for everyday pieces that feel good from the first wear.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "animation_type": "none"
@@ -2651,7 +2651,7 @@
                                         "badge_block": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "Ocean plastic reborn",
+                                                "text": "A second life",
                                                 "badge_size": "vt-paragraph-extra-small",
                                                 "radius": "3.125rem",
                                                 "width": "fit",
@@ -2691,7 +2691,7 @@
                                                 "paragraph_block": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>Diverts 5 Tons of Plastic Monthly</p>",
+                                                        "text": "<p>New from used materials</p>",
                                                         "paragraph_size": "vt-paragraph-small",
                                                         "paragraph_alignment": "text-inherit",
                                                         "animation_type": "none"
@@ -2706,7 +2706,7 @@
                                         "paragraph_block": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Fishing nets and plastic bottles transformed into premium fabrics through innovative recycling technology.</p>",
+                                                "text": "<p>Used materials turned into comfortable, hard-wearing fabrics for a new season of wear.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "animation_type": "none"
@@ -2744,7 +2744,7 @@
                 "slide_three": {
                     "type": "_slideshow-slide",
                     "settings": {
-                        "title": "Fair Trade"
+                        "title": "Fair Partnerships"
                     },
                     "blocks": {
                         "stack_block": {
@@ -2802,7 +2802,7 @@
                                         "heading_block": {
                                             "type": "heading",
                                             "settings": {
-                                                "heading": "Fair Trade",
+                                                "heading": "Fair Partnerships",
                                                 "heading_size": "vt-heading-h3",
                                                 "heading_alignment": "text-inherit",
                                                 "heading_tag": "h3",
@@ -2812,7 +2812,7 @@
                                         "badge_block": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "Ethical wages guaranteed",
+                                                "text": "People first",
                                                 "badge_size": "vt-paragraph-extra-small",
                                                 "radius": "3.125rem",
                                                 "width": "fit",
@@ -2852,7 +2852,7 @@
                                                 "paragraph_block": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>Fully Worker-Owned</p>",
+                                                        "text": "<p>Made with respect</p>",
                                                         "paragraph_size": "vt-paragraph-small",
                                                         "paragraph_alignment": "text-inherit",
                                                         "animation_type": "none"
@@ -2867,7 +2867,7 @@
                                         "paragraph_block": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Partnering with Fair Trade certified factories ensuring safe conditions and living wages for 2,500+ artisans.</p>",
+                                                "text": "<p>We value long-term relationships with the skilled people who make our clothes.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "animation_type": "none"
@@ -2905,7 +2905,7 @@
                 "slide_four": {
                     "type": "_slideshow-slide",
                     "settings": {
-                        "title": "Carbon Neutral"
+                        "title": "Lower Impact"
                     },
                     "blocks": {
                         "stack_block": {
@@ -2963,7 +2963,7 @@
                                         "heading_block": {
                                             "type": "heading",
                                             "settings": {
-                                                "heading": "Carbon Neutral",
+                                                "heading": "Lower Impact",
                                                 "heading_size": "vt-heading-h3",
                                                 "heading_alignment": "text-inherit",
                                                 "heading_tag": "h3",
@@ -2973,7 +2973,7 @@
                                         "badge_block": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "Climate positive shipping",
+                                                "text": "Mindful choices",
                                                 "badge_size": "vt-paragraph-extra-small",
                                                 "radius": "3.125rem",
                                                 "width": "fit",
@@ -3013,7 +3013,7 @@
                                                 "paragraph_block": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>Net negative since 2024</p>",
+                                                        "text": "<p>Improving step by step</p>",
                                                         "paragraph_size": "vt-paragraph-small",
                                                         "paragraph_alignment": "text-inherit",
                                                         "animation_type": "none"
@@ -3028,7 +3028,7 @@
                                         "paragraph_block": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Offset 150% of our carbon emissions through verified reforestation and renewable energy projects.</p>",
+                                                "text": "<p>From fabric to delivery, we keep looking for ways to lighten our footprint.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "animation_type": "none"
@@ -3066,7 +3066,7 @@
                 "slide_five": {
                     "type": "_slideshow-slide",
                     "settings": {
-                        "title": "Vegan & Cruelty-Free"
+                        "title": "Animal-Free"
                     },
                     "blocks": {
                         "stack_block": {
@@ -3124,7 +3124,7 @@
                                         "heading_block": {
                                             "type": "heading",
                                             "settings": {
-                                                "heading": "Vegan & Cruelty-Free",
+                                                "heading": "Animal-Free",
                                                 "heading_size": "vt-heading-h3",
                                                 "heading_alignment": "text-inherit",
                                                 "heading_tag": "h3",
@@ -3174,7 +3174,7 @@
                                                 "paragraph_block": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>PETA-Approved Vegan</p>",
+                                                        "text": "<p>Plant-based options</p>",
                                                         "paragraph_size": "vt-paragraph-small",
                                                         "paragraph_alignment": "text-inherit",
                                                         "animation_type": "none"
@@ -3189,7 +3189,7 @@
                                         "paragraph_block": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Zero animal-derived materials. Plant-based alternatives that never compromise on style or quality.</p>",
+                                                "text": "<p>Pieces made without animal materials, with the style and quality you expect.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "animation_type": "none"
@@ -3257,7 +3257,7 @@
                 "heading_block": {
                     "type": "heading",
                     "settings": {
-                        "heading": "From organic farms to your wardrobe",
+                        "heading": "From the field to your wardrobe",
                         "heading_size": "vt-heading-h1",
                         "heading_alignment": "text-inherit",
                         "heading_tag": "h2",
@@ -3614,7 +3614,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>Average 1-7 wears before disposal</p>",
+                                                                "text": "<p>Often worn only a few times</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -3655,7 +3655,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>92 million tons → landfill yearly</p>",
+                                                                "text": "<p>Adds to textile waste</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -3696,7 +3696,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>High water pollution from synthetic dyes</p>",
+                                                                "text": "<p>Made quickly, with little thought for resources</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -3737,7 +3737,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>Exploitative labor practices</p>",
+                                                                "text": "<p>Hard to know who made it</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -3819,7 +3819,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>Average 20+ wears, recyclable design</p>",
+                                                                "text": "<p>Made to be worn for years</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -3860,7 +3860,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>Circular economy reduces 80% waste</p>",
+                                                                "text": "<p>Repaired, resold or recycled</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -3901,7 +3901,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>Natural/recycled materials, low-impact dyes</p>",
+                                                                "text": "<p>Natural or recycled materials</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -3942,7 +3942,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>Fair wages, safe working conditions</p>",
+                                                                "text": "<p>More care for the people who make it</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -4050,7 +4050,7 @@
                                                         "paragraph_block": {
                                                             "type": "paragraph",
                                                             "settings": {
-                                                                "text": "<p>The fashion industry produces 10% of global CO₂ emissions—more than international flights and maritime shipping combined. By choosing sustainable fashion, you can reduce your personal fashion footprint by up to 73%.</p>",
+                                                                "text": "<p>Wearing a piece for longer is one of the simplest ways to get more from the resources used to make it. Choose clothes you love, care for them well and keep them in rotation.</p>",
                                                                 "paragraph_size": "vt-paragraph-medium",
                                                                 "paragraph_alignment": "text-inherit",
                                                                 "animation_type": "none"
@@ -4110,7 +4110,7 @@
                                 "paragraph_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Organic cotton, recycled polyester, TENCEL™ and linen use less water and energy than conventional fabrics. Look for GOTS, GRS and OEKO-TEX® labels when you shop.</p>",
+                                        "text": "<p>Cotton, linen, wool and recycled fibers each feel, wear and wash differently. Check the material details on each product page to find what suits you.</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "animation_type": "none"
@@ -4140,7 +4140,7 @@
                         "item_calculator_block": {
                             "type": "_accordion-item",
                             "settings": {
-                                "heading": "Impact Calculator Teaser",
+                                "heading": "Everyday Impact",
                                 "description": "See the real impact of your choices",
                                 "description_visibility": "always",
                                 "description_size": "vt-paragraph-medium",
@@ -4152,7 +4152,7 @@
                                 "paragraph_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Every piece you choose saves water, carbon and waste. Add items to your cart to see the impact of your order.</p>",
+                                        "text": "<p>Small choices add up. Buy what you love, wear it often and pass it on when you no longer need it.</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "animation_type": "none"
@@ -4183,7 +4183,7 @@
                             "type": "_accordion-item",
                             "settings": {
                                 "heading": "Care Instructions",
-                                "description": "Extend garment life by 3x with proper care",
+                                "description": "Help your clothes last longer",
                                 "description_visibility": "always",
                                 "description_size": "vt-paragraph-medium",
                                 "show_icon": true,
@@ -4225,7 +4225,7 @@
                             "type": "_accordion-item",
                             "settings": {
                                 "heading": "Circular Fashion 101",
-                                "description": "From your closet back to ours—zero waste",
+                                "description": "Give your clothes a longer life",
                                 "description_visibility": "always",
                                 "description_size": "vt-paragraph-medium",
                                 "show_icon": true,
@@ -4236,7 +4236,7 @@
                                 "paragraph_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>When a piece reaches the end of its life, send it back. We repair, resell or recycle every returned garment, so nothing ends up in landfill.</p>",
+                                        "text": "<p>Repair it, swap it, resell it or recycle it. There are many ways to keep a well-made piece in use.</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "animation_type": "none"
@@ -4539,7 +4539,7 @@
                                         "ananya_role": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Organic Farmer, Gujarat</p>",
+                                                "text": "<p>Cotton Farmer, Gujarat</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-left",
                                                 "paragraph_width": "fit",
@@ -4684,7 +4684,7 @@
                                         "mateo_badge": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "Fair Trade Certified",
+                                                "text": "Handwoven",
                                                 "badge_size": "vt-paragraph-extra-small",
                                                 "radius": "3.125rem",
                                                 "show_border": false,
@@ -5414,7 +5414,7 @@
                                 "traceable_number": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "94%",
+                                        "heading": "10%",
                                         "heading_size": "vt-heading-h2",
                                         "heading_tag": "p",
                                         "heading_alignment": "text-inherit",
@@ -5425,7 +5425,7 @@
                                 "traceable_label": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Traceable Origin</p>",
+                                        "text": "<p>Traceable (sample)</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -5469,7 +5469,7 @@
                                 "plastic_number": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "0%",
+                                        "heading": "10%",
                                         "heading_size": "vt-heading-h2",
                                         "heading_tag": "p",
                                         "heading_alignment": "text-inherit",
@@ -5480,7 +5480,7 @@
                                 "plastic_label": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Plastic Packaging</p>",
+                                        "text": "<p>Less Packaging (sample)</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -5535,7 +5535,7 @@
                                 "artisans_label": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Fair Wage Artisans</p>",
+                                        "text": "<p>Artisans (sample)</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -5579,7 +5579,7 @@
                                 "bcorp_number": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "B-Corp",
+                                        "heading": "Goal",
                                         "heading_size": "vt-heading-h2",
                                         "heading_tag": "p",
                                         "heading_alignment": "text-inherit",
@@ -5590,7 +5590,7 @@
                                 "bcorp_label": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Pending Status</p>",
+                                        "text": "<p>Our Next Milestone</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -5961,7 +5961,7 @@
                                         "material_subtitle": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>\"Organic &amp; Recycled\"</p>",
+                                                "text": "<p>\"Chosen with care\"</p>",
                                                 "paragraph_size": "vt-paragraph-large",
                                                 "paragraph_alignment": "text-inherit",
                                                 "paragraph_width": "fit",
@@ -5975,7 +5975,7 @@
                                         "material_text": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>We prioritize regenerative fibers that restore soil health and recycled synthetics that divert waste from our oceans. Every thread has a purpose.</p>",
+                                                "text": "<p>We look for fibers that feel good, wear well and ask less of the planet. Every thread has a purpose.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "paragraph_width": "fit",
@@ -6008,7 +6008,7 @@
                                                 "badge_gots": {
                                                     "type": "badge",
                                                     "settings": {
-                                                        "text": "GOTS Certified",
+                                                        "text": "Organic cotton",
                                                         "color_style": "dark",
                                                         "badge_size": "vt-paragraph-small",
                                                         "radius": "3.125rem",
@@ -6039,7 +6039,7 @@
                                                 "badge_fair_trade": {
                                                     "type": "badge",
                                                     "settings": {
-                                                        "text": "Fair Trade",
+                                                        "text": "Recycled fibers",
                                                         "color_style": "dark",
                                                         "badge_size": "vt-paragraph-small",
                                                         "radius": "3.125rem",
@@ -6142,7 +6142,7 @@
                                 "supply_text": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Ethical Manufacturing: Seen from within our atelier.</p>",
+                                        "text": "<p>A look inside how our pieces are made.</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "animation_type": "slide",
@@ -6545,7 +6545,7 @@
                                         "heading_block": {
                                             "type": "heading",
                                             "settings": {
-                                                "heading": "Our footprint is small, but our impact is deep.",
+                                                "heading": "Small steps add up.",
                                                 "heading_size": "vt-heading-h2",
                                                 "heading_tag": "h2",
                                                 "heading_alignment": "text-inherit",
@@ -6604,7 +6604,7 @@
                                                 "stat_number": {
                                                     "type": "heading",
                                                     "settings": {
-                                                        "heading": "50k+",
+                                                        "heading": "100+",
                                                         "heading_size": "vt-heading-h1",
                                                         "heading_tag": "p",
                                                         "heading_alignment": "text-inherit",
@@ -6639,7 +6639,7 @@
                                         "stat_text": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Liters of water saved compared to traditional manufacturing processes.</p>",
+                                                "text": "<p>Liters of water saved. Sample figure, add your own.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "paragraph_width": "fill",
@@ -6711,7 +6711,7 @@
                                                 "stat_number_2": {
                                                     "type": "heading",
                                                     "settings": {
-                                                        "heading": "100%",
+                                                        "heading": "10%",
                                                         "heading_size": "vt-heading-h1",
                                                         "heading_tag": "p",
                                                         "heading_alignment": "text-inherit",
@@ -6732,7 +6732,7 @@
                                         "stat_text_2": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Plastic-free packaging. Every box we ship returns to the earth as compost.</p>",
+                                                "text": "<p>Less packaging per order. Sample figure, add your own.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "paragraph_width": "fill",
@@ -6790,7 +6790,7 @@
                                                 "stat_number_3": {
                                                     "type": "heading",
                                                     "settings": {
-                                                        "heading": "5,000",
+                                                        "heading": "100",
                                                         "heading_size": "vt-heading-h1",
                                                         "heading_tag": "p",
                                                         "heading_alignment": "text-inherit",
@@ -6825,7 +6825,7 @@
                                         "stat_text_3": {
                                             "type": "paragraph",
                                             "settings": {
-                                                "text": "<p>Native trees planted across our partner organic farms this year.</p>",
+                                                "text": "<p>Native trees planted. Sample figure, add your own.</p>",
                                                 "paragraph_size": "vt-paragraph-medium",
                                                 "paragraph_alignment": "text-inherit",
                                                 "paragraph_width": "fill",
@@ -7074,7 +7074,7 @@
                         "timeline-intro_paragraph_3": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>From a small organic farm to global impact – our story unfolds through transparent milestones and unwavering commitment to the planet</p>",
+                                "text": "<p>How we started, what we have learned and where we are going next</p>",
                                 "paragraph_size": "vt-paragraph-large",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -7146,7 +7146,7 @@
                             "type": "button",
                             "settings": {
                                 "button_label": "Transparency",
-                                "button_link": "",
+                                "button_link": "/pages/impact-tracker",
                                 "open_in_new_tab": false,
                                 "button_style": "primary",
                                 "animation_type": "slide",
@@ -7203,7 +7203,7 @@
                         "milestone_1_paragraph_4": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Founded in Memphis with mission to source 100% organic cotton from local farms</p>",
+                                "text": "<p>We started with a simple idea: make clothes people love and keep for longer.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -7246,7 +7246,7 @@
                         "milestone_2_heading_3": {
                             "type": "heading",
                             "settings": {
-                                "heading": "Fair Trade Partnership",
+                                "heading": "Growing Partnerships",
                                 "heading_size": "vt-heading-h4",
                                 "heading_tag": "h3",
                                 "heading_alignment": "text-inherit",
@@ -7258,7 +7258,7 @@
                         "milestone_2_paragraph_4": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Partnered with first Fair Trade factories, ensuring ethical labor for 500 artisans</p>",
+                                "text": "<p>We began working with makers who share our care for quality and people.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -7301,7 +7301,7 @@
                         "milestone_3_heading_3": {
                             "type": "heading",
                             "settings": {
-                                "heading": "Reforestation Initiative",
+                                "heading": "Giving Back",
                                 "heading_size": "vt-heading-h4",
                                 "heading_tag": "h3",
                                 "heading_alignment": "text-inherit",
@@ -7313,7 +7313,7 @@
                         "milestone_3_paragraph_4": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Launched \"1 Tree Per Product\" – planting trees for reforestation in Vietnam</p>",
+                                "text": "<p>We started supporting projects that care for nature and local communities.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -7356,7 +7356,7 @@
                         "milestone_4_heading_3": {
                             "type": "heading",
                             "settings": {
-                                "heading": "Carbon Neutral",
+                                "heading": "Lighter Footprint",
                                 "heading_size": "vt-heading-h4",
                                 "heading_tag": "h3",
                                 "heading_alignment": "text-inherit",
@@ -7368,7 +7368,7 @@
                         "milestone_4_paragraph_4": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Achieved B Corp certification and full carbon-neutral shipping</p>",
+                                "text": "<p>We looked for better ways to make, pack and ship each piece.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -7569,7 +7569,7 @@
                                 "organic_title": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "100% Organic",
+                                        "heading": "Natural fibers",
                                         "heading_size": "vt-heading-h6",
                                         "heading_tag": "p",
                                         "uppercase": true,
@@ -7631,7 +7631,7 @@
                                 "carbon_title": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "Carbon neutral",
+                                        "heading": "Lower impact",
                                         "heading_size": "vt-heading-h6",
                                         "heading_tag": "p",
                                         "uppercase": true,
@@ -7693,7 +7693,7 @@
                                 "wages_title": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "Fair wages",
+                                        "heading": "Fair partnerships",
                                         "heading_size": "vt-heading-h6",
                                         "heading_tag": "p",
                                         "uppercase": true,

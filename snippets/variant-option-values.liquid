@@ -1,0 +1,91 @@
+{%- doc -%}
+  The values of one product option as radio buttons that look like color
+  swatches or buttons. Sold-out values stay selectable but are crossed out.
+  Used by the Variant picker block, Quick add and the quick view.
+  Behaviour: assets/product.js. Styles: assets/product.css.
+
+  @param {object} option - Product option from options_with_values
+  @param {string} style - swatch | button
+  @param {string} group_id - Unique name for this group of radios
+
+  @example
+  {% render 'variant-option-values', option: option, style: 'swatch', group_id: 'color' %}
+{%- enddoc -%}
+
+<div class="vt-variant-picker__values vt-variant-picker__values--{{ style }}">
+  {%- for value in option.values -%}
+    {%- liquid
+      assign vt_input_id = group_id | append: '-' | append: forloop.index
+
+      # Sold out: the combination exists but has no stock. Unavailable: the store
+      # doesn't make it. Same words as the Add to cart button
+      assign vt_status = ''
+      assign vt_status_key = ''
+      if value.available == false
+        assign vt_status = 'products.product.unavailable_value' | t
+        assign vt_status_key = 'unavailable'
+        if value.variant != blank
+          assign vt_status = 'products.product.sold_out' | t
+          assign vt_status_key = 'sold_out'
+        endif
+      endif
+    -%}
+    <input
+      type="radio"
+      class="vt-variant-picker__input"
+      id="{{ vt_input_id }}"
+      name="{{ group_id }}"
+      value="{{ value | escape }}"
+      data-option-value-id="{{ value.id }}"
+      {% if vt_status_key != blank %}
+        data-status="{{ vt_status_key }}"
+      {% endif %}
+      {% if value.product_url != blank %}
+        data-product-url="{{ value.product_url }}"
+      {% endif %}
+      {% if value.selected %}
+        checked
+      {% endif %}
+    >
+    {%- if style == 'swatch' -%}
+      {%- liquid
+        # Shopify swatch first (image, then color); otherwise the color name
+        # itself ("Sage green" → sagegreen works for CSS names like "Brown")
+        assign vt_swatch_color = value.swatch.color
+        if vt_swatch_color == blank
+          assign vt_swatch_color = value | handle | replace: '-', ''
+        endif
+      -%}
+      <label
+        for="{{ vt_input_id }}"
+        class="vt-variant-picker__swatch{% unless value.available %} is-unavailable{% endunless %}"
+        style="--vt-swatch: {{ vt_swatch_color }};{% if value.swatch.image %} --vt-swatch-image: url({{ value.swatch.image | image_url: width: 96 }});{% endif %}"
+      >
+        <span class="vt-visually-hidden">
+          {{- value | escape -}}
+          {%- if vt_status != blank %}, {{ vt_status }}{% endif -%}
+        </span>
+        {%- comment -%} The first swatches sit at the column's edge: line the tooltip up with it {%- endcomment -%}
+        <span
+          class="vt-tooltip{% if forloop.index < 3 %} vt-tooltip--start{% endif %} vt-paragraph-extra-small"
+          aria-hidden="true"
+        >
+          {{- value | escape -}}
+          {%- if vt_status != blank %} – {{ vt_status }}{% endif -%}
+        </span>
+      </label>
+    {%- else -%}
+      <label
+        for="{{ vt_input_id }}"
+        class="vt-variant-picker__button vt-paragraph-small{% unless value.available %} is-unavailable{% endunless %}"
+      >
+        {{- value | escape -}}
+        {%- if vt_status != blank -%}
+          <span class="vt-visually-hidden">, {{ vt_status }}</span>
+          {%- comment -%} No space between the two: it would add a grid row and push the text up {%- endcomment -%}
+          <span class="vt-tooltip vt-paragraph-extra-small" aria-hidden="true">{{ vt_status }}</span>
+        {%- endif -%}
+      </label>
+    {%- endif -%}
+  {%- endfor -%}
+</div>

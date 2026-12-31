@@ -1,0 +1,44 @@
+{%- doc -%}
+  "Only 2 left in size M" when the variant's real stock is at or under the
+  threshold, and optionally "In stock" above it. Renders nothing otherwise.
+  Used by the Inventory status block and the quick view. Styles: assets/product.css.
+
+  @param {object} product - The product
+  @param {object} variant - The selected variant
+  @param {number} [threshold] - Low stock at or below (default 10)
+  @param {boolean} [show_in_stock] - Show "In stock" above the threshold
+
+  @example
+  {% render 'inventory-status', product: product, variant: variant, threshold: 10 %}
+{%- enddoc -%}
+
+{%- liquid
+  assign vt_quantity = variant.inventory_quantity | default: 0
+  assign vt_threshold = threshold | default: 10
+
+  assign vt_message = ''
+  assign vt_state = ''
+  if product != blank and variant.available and variant.inventory_management == 'shopify'
+    if vt_quantity > 0 and vt_quantity <= vt_threshold
+      assign vt_state = 'low'
+      # Name the option that usually runs out (the last one, for example Size)
+      if product.has_only_default_variant
+        assign vt_message = 'products.inventory.low_stock' | t: count: vt_quantity
+      else
+        assign vt_option = product.options_with_values.last
+        assign vt_option_name = vt_option.name | downcase
+        assign vt_message = 'products.inventory.low_stock_in' | t: count: vt_quantity, option: vt_option_name, value: vt_option.selected_value
+      endif
+    elsif vt_quantity > vt_threshold and show_in_stock
+      assign vt_state = 'in-stock'
+      assign vt_message = 'products.inventory.in_stock' | t
+    endif
+  endif
+-%}
+
+{%- if vt_message != blank -%}
+  <p class="vt-inventory__status vt-inventory__status--{{ vt_state }} vt-paragraph-small">
+    <span class="vt-inventory__dot" aria-hidden="true"></span>
+    {{- vt_message -}}
+  </p>
+{%- endif -%}

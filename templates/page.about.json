@@ -105,6 +105,7 @@
                     "type": "button",
                     "settings": {
                         "button_label": "Explore journal",
+                        "button_link": "/blogs/journal",
                         "button_style": "link-light",
                         "animation_type": "slide",
                         "animation_direction": "from-bottom",
@@ -403,7 +404,7 @@
                                                 "material_subtitle": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>\"Organic & Recycled\"</p>",
+                                                        "text": "<p>\"Chosen with care\"</p>",
                                                         "paragraph_size": "vt-paragraph-large",
                                                         "paragraph_alignment": "text-inherit",
                                                         "animation_type": "none"
@@ -412,7 +413,7 @@
                                                 "material_text": {
                                                     "type": "paragraph",
                                                     "settings": {
-                                                        "text": "<p>We prioritize regenerative fibers that restore soil health and recycled synthetics that divert waste from our oceans. Every thread has a purpose.</p>",
+                                                        "text": "<p>We look for fibers that feel good, wear well and ask less of the planet. Every thread has a purpose.</p>",
                                                         "paragraph_size": "vt-paragraph-medium",
                                                         "paragraph_alignment": "text-inherit",
                                                         "paragraph_width": "fill",
@@ -438,7 +439,7 @@
                                                         "badge_gots": {
                                                             "type": "badge",
                                                             "settings": {
-                                                                "text": "GOTS Certified",
+                                                                "text": "Organic cotton",
                                                                 "radius": "3.125rem",
                                                                 "badge_size": "vt-paragraph-extra-small",
                                                                 "width": "fit",
@@ -465,7 +466,7 @@
                                                         "badge_fair_trade": {
                                                             "type": "badge",
                                                             "settings": {
-                                                                "text": "Fair Trade",
+                                                                "text": "Recycled fibers",
                                                                 "radius": "3.125rem",
                                                                 "badge_size": "vt-paragraph-extra-small",
                                                                 "width": "fit",
@@ -512,6 +513,7 @@
                                     "type": "button",
                                     "settings": {
                                         "button_label": "Learn our materials",
+                                        "button_link": "/blogs/journal",
                                         "button_style": "link",
                                         "animation_type": "none"
                                     }
@@ -558,7 +560,7 @@
                 "heading_block": {
                     "type": "heading",
                     "settings": {
-                        "heading": "From organic farms to your wardrobe",
+                        "heading": "From the field to your wardrobe",
                         "heading_size": "vt-heading-h1",
                         "heading_alignment": "text-inherit",
                         "heading_tag": "h2",
@@ -2164,7 +2166,7 @@
                         "paragraph_block": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Transparency is at the heart of everything we do. Track our environmental and social impact in real-time.</p>",
+                                "text": "<p>Transparency is at the heart of everything we do. Here's how we measure our progress.</p>",
                                 "paragraph_size": "vt-paragraph-large",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fit",
@@ -2275,7 +2277,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "5,000+",
+                                        "heading": "100+",
                                         "heading_size": "vt-heading-h2",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h2",
@@ -2308,7 +2310,7 @@
                                 "paragraph_small_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>80% of 2025 goal reached</p>",
+                                        "text": "<p>Sample figure, add your own</p>",
                                         "paragraph_size": "vt-paragraph-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -2396,7 +2398,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "500T",
+                                        "heading": "100T",
                                         "heading_size": "vt-heading-h2",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h2",
@@ -2429,7 +2431,7 @@
                                 "paragraph_small_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p># Equal to 2,500 cars off the road yearly</p>",
+                                        "text": "<p>Sample figure, add your own</p>",
                                         "paragraph_size": "vt-paragraph-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -2509,7 +2511,7 @@
                                         "badge_block_one": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "GOTS",
+                                                "text": "Cotton",
                                                 "radius": "3.125rem",
                                                 "badge_size": "vt-paragraph-small",
                                                 "font_size": 16,
@@ -2532,7 +2534,7 @@
                                         "badge_block_two": {
                                             "type": "badge",
                                             "settings": {
-                                                "text": "B Corp",
+                                                "text": "Impact",
                                                 "radius": "3.125rem",
                                                 "badge_size": "vt-paragraph-small",
                                                 "font_size": 16,
@@ -2581,7 +2583,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "100%",
+                                        "heading": "50%",
                                         "heading_size": "vt-heading-h2",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h2",
@@ -2596,7 +2598,7 @@
                                 "paragraph_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Fair Trade Certified</p>",
+                                        "text": "<p>Traceable (sample)</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -2684,7 +2686,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "1,000,159",
+                                        "heading": "1,000",
                                         "heading_size": "vt-heading-h2",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h2",
@@ -2717,7 +2719,7 @@
                                 "paragraph_small_block": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Live update</p>",
+                                        "text": "<p>Sample figure, add your own</p>",
                                         "paragraph_size": "vt-paragraph-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -2793,7 +2795,7 @@
                         "heading_block": {
                             "type": "heading",
                             "settings": {
-                                "heading": "<span>Your Personal Sustainability Impact</span>",
+                                "heading": "<span>Behind Every Piece</span>",
                                 "heading_size": "vt-heading-h3",
                                 "heading_alignment": "text-inherit",
                                 "heading_tag": "h2",
@@ -2812,7 +2814,7 @@
                         "paragraph_block": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Connect your account to see how you contribute to sustainability goals.</p>",
+                                "text": "<p>See how the choices behind each piece add up, from materials to packaging.</p>",
                                 "paragraph_size": "vt-paragraph-large",
                                 "paragraph_alignment": "text-inherit",
                                 "enable_max_width": true,
@@ -2834,7 +2836,7 @@
                 "button_block": {
                     "type": "button",
                     "settings": {
-                        "button_label": "Track My Impact",
+                        "button_label": "Explore Our Impact",
                         "button_link": "/collections/all",
                         "open_in_new_tab": false,
                         "button_style": "primary",
@@ -2931,7 +2933,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "<span>95%</span>",
+                                        "heading": "<span>10%</span>",
                                         "heading_size": "vt-heading-h4",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h3",
@@ -2964,7 +2966,7 @@
                                 "paragraph_block_two": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>of materials used</p>",
+                                        "text": "<p>sample figure</p>",
                                         "paragraph_size": "vt-paragraph-extra-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -3020,7 +3022,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "<span>2,500+</span>",
+                                        "heading": "<span>100+</span>",
                                         "heading_size": "vt-heading-h4",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h3",
@@ -3037,7 +3039,7 @@
                                 "paragraph_block_one": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Factory Workers</p>",
+                                        "text": "<p>Skilled Makers</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -3053,7 +3055,7 @@
                                 "paragraph_block_two": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>earning fair wages</p>",
+                                        "text": "<p>sample figure</p>",
                                         "paragraph_size": "vt-paragraph-extra-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -3109,7 +3111,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "<span>40%</span>",
+                                        "heading": "<span>10%</span>",
                                         "heading_size": "vt-heading-h4",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h3",
@@ -3142,7 +3144,7 @@
                                 "paragraph_block_two": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>in our products</p>",
+                                        "text": "<p>sample figure</p>",
                                         "paragraph_size": "vt-paragraph-extra-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -3198,7 +3200,7 @@
                                 "heading_block": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "<span>2026</span>",
+                                        "heading": "<span>Goal</span>",
                                         "heading_size": "vt-heading-h4",
                                         "heading_alignment": "text-inherit",
                                         "heading_tag": "h3",
@@ -3215,7 +3217,7 @@
                                 "paragraph_block_one": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>Carbon Neutral</p>",
+                                        "text": "<p>Lower Emissions</p>",
                                         "paragraph_size": "vt-paragraph-medium",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -3231,7 +3233,7 @@
                                 "paragraph_block_two": {
                                     "type": "paragraph",
                                     "settings": {
-                                        "text": "<p>achieved</p>",
+                                        "text": "<p>our next step</p>",
                                         "paragraph_size": "vt-paragraph-extra-small",
                                         "paragraph_alignment": "text-inherit",
                                         "paragraph_width": "fit",
@@ -3319,7 +3321,7 @@
                                 "timeline-intro_heading_2": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "Our Sustainability Journey: from a small organic farm to global impact",
+                                        "heading": "Our Sustainability Journey: how we started and where we are going",
                                         "heading_size": "vt-heading-h2",
                                         "heading_tag": "h2",
                                         "heading_alignment": "text-inherit",
@@ -3395,7 +3397,7 @@
                             "type": "button",
                             "settings": {
                                 "button_label": "Transparency",
-                                "button_link": "",
+                                "button_link": "/pages/impact-tracker",
                                 "open_in_new_tab": false,
                                 "button_style": "primary",
                                 "animation_type": "slide",
@@ -3452,7 +3454,7 @@
                         "milestone_1_paragraph_4": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Founded in Memphis with mission to source 100% organic cotton from local farms</p>",
+                                "text": "<p>We started with a simple idea: make clothes people love and keep for longer.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -3495,7 +3497,7 @@
                         "milestone_2_heading_3": {
                             "type": "heading",
                             "settings": {
-                                "heading": "Fair Trade Partnership",
+                                "heading": "Growing Partnerships",
                                 "heading_size": "vt-heading-h4",
                                 "heading_tag": "h3",
                                 "heading_alignment": "text-inherit",
@@ -3507,7 +3509,7 @@
                         "milestone_2_paragraph_4": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Partnered with first Fair Trade factories, ensuring ethical labor for 500 artisans</p>",
+                                "text": "<p>We began working with makers who share our care for quality and people.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -3550,7 +3552,7 @@
                         "milestone_3_heading_3": {
                             "type": "heading",
                             "settings": {
-                                "heading": "Reforestation Initiative",
+                                "heading": "Giving Back",
                                 "heading_size": "vt-heading-h4",
                                 "heading_tag": "h3",
                                 "heading_alignment": "text-inherit",
@@ -3562,7 +3564,7 @@
                         "milestone_3_paragraph_4": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Launched \"1 Tree Per Product\" – planting trees for reforestation in Vietnam</p>",
+                                "text": "<p>We started supporting projects that care for nature and local communities.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -3605,7 +3607,7 @@
                         "milestone_4_heading_3": {
                             "type": "heading",
                             "settings": {
-                                "heading": "Carbon Neutral",
+                                "heading": "Lighter Footprint",
                                 "heading_size": "vt-heading-h4",
                                 "heading_tag": "h3",
                                 "heading_alignment": "text-inherit",
@@ -3617,7 +3619,7 @@
                         "milestone_4_paragraph_4": {
                             "type": "paragraph",
                             "settings": {
-                                "text": "<p>Achieved B Corp certification and full carbon-neutral shipping</p>",
+                                "text": "<p>We looked for better ways to make, pack and ship each piece.</p>",
                                 "paragraph_size": "vt-paragraph-medium",
                                 "paragraph_alignment": "text-inherit",
                                 "paragraph_width": "fill",
@@ -3978,7 +3980,7 @@
                                 "organic_title": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "100% Organic",
+                                        "heading": "Natural fibers",
                                         "heading_size": "vt-heading-h6",
                                         "heading_tag": "p",
                                         "uppercase": true,
@@ -4040,7 +4042,7 @@
                                 "carbon_title": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "Carbon neutral",
+                                        "heading": "Lower impact",
                                         "heading_size": "vt-heading-h6",
                                         "heading_tag": "p",
                                         "uppercase": true,
@@ -4102,7 +4104,7 @@
                                 "wages_title": {
                                     "type": "heading",
                                     "settings": {
-                                        "heading": "Fair wages",
+                                        "heading": "Fair partnerships",
                                         "heading_size": "vt-heading-h6",
                                         "heading_tag": "p",
                                         "uppercase": true,

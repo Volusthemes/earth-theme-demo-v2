@@ -1,0 +1,230 @@
+{% comment %}
+  Quick view content: media, options and Add to cart for one product, in the
+  dialog opened from product cards (snippets/quick-view-shell.liquid).
+
+  Fetched with the Section Rendering API by assets/quick-view.js, and again by
+  assets/product.js on a variant change (the data-vt-product-region parts). It is
+  not on any page, so its settings are in Theme settings > Quick view.
+{% endcomment %}
+
+{%- liquid
+  assign vt_variant = product.selected_or_first_available_variant
+
+  # The chosen values can name a combination that doesn't exist: Shopify then
+  # falls back to another variant (same check as sections/product.liquid)
+  assign vt_unavailable = false
+  unless product.has_only_default_variant
+    for option in product.options_with_values
+      assign vt_index = forloop.index0
+      if option.selected_value != vt_variant.options[vt_index]
+        assign vt_unavailable = true
+      endif
+    endfor
+  endunless
+
+  # What screen readers hear after a variant change
+  if vt_unavailable
+    assign vt_announcement = 'products.product.unavailable' | t
+  else
+    assign vt_announcement = vt_variant.price | money | strip_html
+    unless vt_variant.available
+      assign vt_sold_out = 'products.product.sold_out' | t
+      assign vt_announcement = vt_announcement | append: ', ' | append: vt_sold_out
+    endunless
+  endif
+
+  # "View full details" opens the variant chosen here
+  assign vt_details_url = product.url
+  unless product.has_only_default_variant or vt_unavailable
+    assign vt_details_url = vt_variant.url
+  endunless
+
+  # Fit note: a product metafield ("namespace.key")
+  assign vt_note = ''
+  assign vt_note_path = settings.quick_view_note_metafield | strip | split: '.'
+  if vt_note_path.size == 2
+    assign vt_note_namespace = vt_note_path[0]
+    assign vt_note_key = vt_note_path[1]
+    assign vt_note_field = product.metafields[vt_note_namespace][vt_note_key]
+    if vt_note_field.type == 'rich_text_field'
+      assign vt_note = vt_note_field | metafield_tag
+    elsif vt_note_field.value != blank
+      assign vt_note = vt_note_field.value | escape
+    endif
+  endif
+-%}
+
+{%- if product != blank -%}
+  <div
+    class="vt-quick-view__content"
+    data-vt-product
+    data-vt-quick-view-content
+    data-section-id="{{ section.id }}"
+    data-product-url="{{ product.url }}"
+    data-money-format="{{ shop.money_format | strip_html | escape }}"
+  >
+    <div class="vt-quick-view__layout">
+      <div class="vt-quick-view__media">
+        {% render 'product-gallery', product: product, section: section, layout: 'slider' %}
+      </div>
+
+      <div class="vt-quick-view__info vt-product__details">
+        <div class="vt-quick-view__scroll">
+          <div class="vt-quick-view__head">
+            {%- if settings.quick_view_show_badges -%}
+              {%- capture vt_badges -%}
+                {%- if product.available -%}
+                  {%- if settings.badge_show_best_seller -%}
+                    {%- render 'card-badge', product: product, type: 'best_seller', tag_match: settings.badge_best_seller_tag -%}
+                  {%- endif -%}
+                  {%- if settings.badge_show_new -%}
+                    {%- render 'card-badge', product: product, type: 'new', new_days: settings.badge_new_days -%}
+                  {%- endif -%}
+                  {%- if settings.badge_show_sale -%}
+                    {%- render 'card-badge', product: product, type: 'sale' -%}
+                  {%- endif -%}
+                {%- elsif settings.badge_show_sold_out -%}
+                  {%- render 'card-badge', product: product, type: 'sold_out' -%}
+                {%- endif -%}
+              {%- endcapture -%}
+              {%- if vt_badges != blank -%}
+                <div class="vt-quick-view__badges">{{ vt_badges }}</div>
+              {%- endif -%}
+            {%- endif -%}
+
+            <h2 id="vt-quick-view-title" class="vt-quick-view__title vt-heading-h5">{{ product.title | escape }}</h2>
+
+            {%- if settings.quick_view_show_rating -%}
+              {% render 'product-rating', product: product, star_color: settings.quick_view_star_color %}
+            {%- endif -%}
+          </div>
+
+          <div class="vt-product-price" data-vt-product-region="quick-view-price">
+            <p class="vt-product-price__amounts vt-heading-h5">
+              {%- if vt_variant.compare_at_price > vt_variant.price -%}
+                <span class="vt-visually-hidden">{{ 'products.product.sale_price' | t }}</span>
+                <span class="vt-product-price__current">{{ vt_variant.price | money }}</span>
+                <span class="vt-visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+                <s class="vt-product-price__compare">{{ vt_variant.compare_at_price | money }}</s>
+              {%- else -%}
+                <span class="vt-product-price__current">{{ vt_variant.price | money }}</span>
+              {%- endif -%}
+            </p>
+            {%- render 'unit-price', variant: vt_variant, class: 'vt-product-price__unit vt-paragraph-small' -%}
+          </div>
+
+          {%- unless product.has_only_default_variant -%}
+            <div class="vt-variant-picker" data-vt-variant-picker>
+              <div class="vt-variant-picker__region" data-vt-product-region="quick-view-picker">
+                {%- for option in product.options_with_values -%}
+                  {%- liquid
+                    assign vt_option_handle = option.name | handle
+                    assign vt_style = 'button'
+                    if option.values.first.swatch or vt_option_handle == 'color' or vt_option_handle == 'colour'
+                      assign vt_style = 'swatch'
+                    endif
+                    assign vt_group_id = 'vt-quick-view-option-' | append: option.position
+                  -%}
+                  <fieldset class="vt-variant-picker__option" data-vt-option>
+                    <legend class="vt-variant-picker__legend vt-paragraph-small">
+                      <span class="vt-variant-picker__name">{{ option.name | escape }}:</span>
+                      <span class="vt-variant-picker__selected" data-vt-option-selected>
+                        {{- option.selected_value | escape -}}
+                      </span>
+                    </legend>
+                    {% render 'variant-option-values', option: option, style: vt_style, group_id: vt_group_id %}
+                  </fieldset>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endunless -%}
+
+          {%- if vt_note != blank or settings.quick_view_show_stock -%}
+            <div class="vt-quick-view__notes" data-vt-product-region="quick-view-notes">
+              {%- if vt_note != blank -%}
+                <div class="vt-quick-view__note vt-paragraph-small">{{ vt_note }}</div>
+              {%- endif -%}
+              {%- if settings.quick_view_show_stock and vt_unavailable == false -%}
+                {%- render 'inventory-status',
+                  product: product,
+                  variant: vt_variant,
+                  threshold: settings.quick_view_stock_threshold
+                -%}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if product.gift_card? -%}
+            <p class="vt-quick-view__note vt-paragraph-small">{{ 'products.quick_view.gift_card_note' | t }}</p>
+          {%- endif -%}
+
+          <div class="vt-buy-buttons vt-quick-view__buy">
+            {%- form 'product',
+              product,
+              id: 'vt-quick-view-form',
+              class: 'vt-buy-buttons__form',
+              data-vt-cart-form: '',
+              data-vt-product-form: ''
+            -%}
+              <input type="hidden" name="id" value="{{ vt_variant.id }}">
+              <div class="vt-buy-buttons__row">
+                {%- if settings.quick_view_show_quantity -%}
+                  {% render 'quantity-selector',
+                    product: product,
+                    rule: vt_variant.quantity_rule,
+                    id: 'vt-quick-view-quantity'
+                  %}
+                {%- endif -%}
+                {% render 'product-add-button',
+                  variant: vt_variant,
+                  unavailable: vt_unavailable,
+                  style: 'primary',
+                  region: 'quick-view-add',
+                  show_total: settings.quick_view_show_total
+                %}
+              </div>
+              {%- comment -%} Add-to-cart result and errors (assets/quick-add.js) {%- endcomment -%}
+              <p
+                class="vt-buy-buttons__status vt-paragraph-small"
+                role="status"
+                data-vt-cart-status
+                data-added="{{ 'products.product.added_to_cart' | t }}"
+              ></p>
+            {%- endform -%}
+          </div>
+        </div>
+
+        <a
+          href="{{ vt_details_url }}"
+          class="vt-quick-view__link vt-paragraph-medium"
+          data-vt-product-region="quick-view-link"
+        >
+          {{ 'products.quick_view.view_details' | t }}
+          <span class="vt-quick-view__link-icon" aria-hidden="true">{% render 'icons', icon: 'arrow-right' %}</span>
+        </a>
+      </div>
+    </div>
+
+    {%- comment -%} Screen readers: the new price or status after a variant change {%- endcomment -%}
+    <p class="vt-visually-hidden" role="status" data-vt-product-status></p>
+    <script type="application/json" data-vt-product-variant>
+      {
+        "id": {{ vt_variant.id | json }},
+        "available": {{ vt_variant.available | json }},
+        "unavailable": {{ vt_unavailable | json }},
+        "price": {{ vt_variant.price | json }},
+        "announcement": {{ vt_announcement | json }},
+        "featuredMediaId": {{ vt_variant.featured_media.id | json }}
+      }
+    </script>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Quick view",
+  "tag": "section",
+  "class": "vt-quick-view-section",
+  "settings": []
+}
+{% endschema %}

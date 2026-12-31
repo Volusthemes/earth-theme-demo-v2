@@ -1,0 +1,100 @@
+{% doc %}
+  Product vendor: the brand or maker of the product. With "Link to the vendor's
+  products" it opens the list of everything the store sells from that vendor.
+
+  Renders nothing without a vendor; in the theme editor a short notice takes its
+  place outside a product context. Self-contained: callers leave the body empty.
+
+  @example
+  {% content_for 'block', type: 'product-vendor', id: 'vendor' %}
+{% enddoc %}
+
+{%- liquid
+  assign vt_product = closest.product
+  assign bs = block.settings
+-%}
+
+{%- if vt_product.vendor != blank -%}
+  <p class="vt-product-vendor {{ bs.text_size }}{% if bs.uppercase %} uppercase!{% endif %}" {{ block.shopify_attributes }}>
+    <span class="vt-visually-hidden">{{ 'products.product.vendor' | t }}:</span>
+    {% if bs.link_to_vendor -%}
+      <a class="vt-product-vendor__link vt-link" href="{{ vt_product.vendor | url_for_vendor }}">
+        <span class="vt-link-label">{{ vt_product.vendor | escape }}</span>
+      </a>
+    {%- else -%}
+      {{ vt_product.vendor | escape }}
+    {%- endif %}
+  </p>
+{%- elsif vt_product == blank and request.design_mode -%}
+  <p class="vt-paragraph-small m-0 opacity-70" {{ block.shopify_attributes }}>
+    {{- 'products.product.editor_needs_product' | t -}}
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .vt-product-vendor {
+    margin: 0;
+  }
+
+  .vt-product-vendor__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    color: inherit;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Vendor",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the vendor set on the product in Shopify admin. Hidden on products without one."
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        {
+          "value": "vt-paragraph-extra-small",
+          "label": "Extra small"
+        },
+        {
+          "value": "vt-paragraph-small",
+          "label": "Small"
+        },
+        {
+          "value": "vt-paragraph-medium",
+          "label": "Medium"
+        },
+        {
+          "value": "vt-paragraph-large",
+          "label": "Large"
+        }
+      ],
+      "default": "vt-paragraph-small"
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "Uppercase",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "link_to_vendor",
+      "label": "Link to the vendor's products",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Vendor",
+      "category": "t:general.categories.product"
+    }
+  ]
+}
+{% endschema %}

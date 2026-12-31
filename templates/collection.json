@@ -359,7 +359,7 @@
           "blocks": {
             "trust_1": {
               "type": "stack",
-              "name": "Certified organic fibers",
+              "name": "Carefully chosen fibers",
               "settings": {
                 "layout_direction_desktop": "vt-stack--horizontal",
                 "layout_direction_tablet": "vt-stack--horizontal",
@@ -386,7 +386,7 @@
                 "text": {
                   "type": "paragraph",
                   "settings": {
-                    "text": "<p>Certified organic fibers</p>",
+                    "text": "<p>Carefully chosen fibers</p>",
                     "paragraph_size": "vt-paragraph-small",
                     "uppercase": true,
                     "paragraph_width": "max-content",
@@ -401,7 +401,7 @@
             },
             "trust_2": {
               "type": "stack",
-              "name": "100% plastic-free wraps",
+              "name": "Thoughtful packaging",
               "settings": {
                 "layout_direction_desktop": "vt-stack--horizontal",
                 "layout_direction_tablet": "vt-stack--horizontal",
@@ -428,7 +428,7 @@
                 "text": {
                   "type": "paragraph",
                   "settings": {
-                    "text": "<p>100% plastic-free wraps</p>",
+                    "text": "<p>Thoughtful packaging</p>",
                     "paragraph_size": "vt-paragraph-small",
                     "uppercase": true,
                     "paragraph_width": "max-content",
@@ -443,7 +443,7 @@
             },
             "trust_3": {
               "type": "stack",
-              "name": "Carbon-neutral transit",
+              "name": "Simple shipping",
               "settings": {
                 "layout_direction_desktop": "vt-stack--horizontal",
                 "layout_direction_tablet": "vt-stack--horizontal",
@@ -470,7 +470,7 @@
                 "text": {
                   "type": "paragraph",
                   "settings": {
-                    "text": "<p>Carbon-neutral transit</p>",
+                    "text": "<p>Simple shipping</p>",
                     "paragraph_size": "vt-paragraph-small",
                     "uppercase": true,
                     "paragraph_width": "max-content",
@@ -485,7 +485,7 @@
             },
             "trust_4": {
               "type": "stack",
-              "name": "Free circular take-back",
+              "name": "Easy returns",
               "settings": {
                 "layout_direction_desktop": "vt-stack--horizontal",
                 "layout_direction_tablet": "vt-stack--horizontal",
@@ -512,7 +512,7 @@
                 "text": {
                   "type": "paragraph",
                   "settings": {
-                    "text": "<p>Free circular take-back</p>",
+                    "text": "<p>Easy returns</p>",
                     "paragraph_size": "vt-paragraph-small",
                     "uppercase": true,
                     "paragraph_width": "max-content",
@@ -759,7 +759,8 @@
                 "link": {
                   "type": "button",
                   "settings": {
-                    "button_label": "Read the thesis",
+                    "button_label": "Read more",
+                    "button_link": "/blogs/journal",
                     "button_style": "link",
                     "animation_type": "slide",
                     "animation_direction": "from-bottom",
@@ -983,7 +984,7 @@
             "text": {
               "type": "paragraph",
               "settings": {
-                "text": "<p>Fast fashion harms ecosystems. Our lifecycle data reveals the true impact and longevity of each garment.</p>",
+                "text": "<p>See how our garments compare. These are sample figures, so replace them with your own.</p>",
                 "paragraph_size": "vt-paragraph-large",
                 "paragraph_alignment": "text-inherit",
                 "paragraph_width": "fit",
@@ -1006,8 +1007,8 @@
         "table": {
           "type": "comparison-table",
           "settings": {
-            "first_heading": "Conventional fast fashion",
-            "second_heading": "Our organic garment",
+            "first_heading": "Conventional garment",
+            "second_heading": "Our garment",
             "highlight": "second",
             "max_width": 780,
             "animation_type": "slide",
@@ -1021,9 +1022,9 @@
               "type": "_comparison-row",
               "settings": {
                 "heading": "Water footprint",
-                "first_value": "2,700 liters",
+                "first_value": "100 liters",
                 "first_icon": "none",
-                "second_value": "640 liters",
+                "second_value": "50 liters",
                 "second_icon": "none"
               }
             },
@@ -1031,19 +1032,19 @@
               "type": "_comparison-row",
               "settings": {
                 "heading": "CO2 footprint",
-                "first_value": "12.8 kg",
+                "first_value": "10 kg",
                 "first_icon": "none",
-                "second_value": "3.2 kg",
+                "second_value": "5 kg",
                 "second_icon": "none"
               }
             },
             "row_3": {
               "type": "_comparison-row",
               "settings": {
-                "heading": "Chemical additives",
-                "first_value": "Petroleum dyes & PFAS",
+                "heading": "Dyes and finishes",
+                "first_value": "Standard",
                 "first_icon": "none",
-                "second_value": "0 synthetic toxins",
+                "second_value": "Carefully chosen",
                 "second_icon": "check-circle"
               }
             },
@@ -1051,9 +1052,9 @@
               "type": "_comparison-row",
               "settings": {
                 "heading": "Average wears",
-                "first_value": "~30 wears",
+                "first_value": "10 wears",
                 "first_icon": "none",
-                "second_value": "150+ wears",
+                "second_value": "20 wears",
                 "second_icon": "none"
               }
             },
@@ -1061,9 +1062,9 @@
               "type": "_comparison-row",
               "settings": {
                 "heading": "Real cost per wear",
-                "first_value": "$2.00 / wear",
+                "first_value": "$2 / wear",
                 "first_icon": "none",
-                "second_value": "$0.80 / wear",
+                "second_value": "$1 / wear",
                 "second_icon": "none"
               }
             }

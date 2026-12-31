@@ -30,19 +30,19 @@
         "announcement-one": {
           "type": "_announcement",
           "settings": {
-            "text": "Free shipping over $100"
+            "text": "See shipping options at checkout"
           }
         },
         "announcement-two": {
           "type": "_announcement",
           "settings": {
-            "text": "Save 15% code SUNNYDAY15"
+            "text": "New arrivals are here"
           }
         },
         "announcement-three": {
           "type": "_announcement",
           "settings": {
-            "text": "Easy returns within 30 days"
+            "text": "Easy returns"
           }
         }
       },

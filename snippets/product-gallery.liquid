@@ -15,6 +15,8 @@
 
   @param {product} product - The product
   @param {section} section - The Product information section (gallery settings)
+  @param {string} [layout] - "slider": one item at a time on every screen, portrait, without zoom, showing
+    only the selected variant's media (quick view). Blank: the section's settings.
 
   @example
   {% render 'product-gallery', product: product, section: section %}
@@ -22,6 +24,16 @@
 
 {%- liquid
   assign s = section.settings
+  assign vt_slider = false
+  assign vt_hide_media = s.hide_variant_media
+  assign vt_zoom = s.enable_zoom
+  assign vt_media_ratio = s.media_ratio
+  if layout == 'slider'
+    assign vt_slider = true
+    assign vt_hide_media = true
+    assign vt_zoom = false
+    assign vt_media_ratio = 'portrait'
+  endif
   assign vt_featured = product.selected_or_first_available_variant.featured_media
 
   # Variant media groups. A variant's image starts a group; the images after it
@@ -64,7 +76,7 @@
 
   # A variant without an image, when every image belongs to another variant:
   # show them all rather than an empty gallery
-  assign vt_only_selected = s.hide_variant_media
+  assign vt_only_selected = vt_hide_media
   if vt_selected_group == '0' and vt_has_shared == false
     assign vt_only_selected = false
   endif
@@ -83,7 +95,7 @@
   assign vt_image_count = product.media | where: 'media_type', 'image' | size
   assign vt_models = product.media | where: 'media_type', 'model'
 
-  case s.media_ratio
+  case vt_media_ratio
     when 'square'
       assign vt_ratio = '1'
     when 'portrait'
@@ -95,7 +107,7 @@
   # How close a video's shape must be to the frame's to fill it (1 = the same).
   # "Match first media" promises whole media: only hairline gaps are closed there.
   assign vt_fill_from = 0.85
-  if s.media_ratio == 'adapt'
+  if vt_media_ratio == 'adapt'
     assign vt_fill_from = 0.97
   endif
 
@@ -104,7 +116,10 @@
 
   assign vt_gallery_classes = 'vt-product-gallery vt-product-gallery--' | append: s.desktop_media_layout
   assign vt_gallery_classes = vt_gallery_classes | append: ' vt-product-gallery--mobile-' | append: s.mobile_media_style
-  assign vt_gallery_classes = vt_gallery_classes | append: ' vt-product-gallery--fit-' | append: s.media_ratio
+  assign vt_gallery_classes = vt_gallery_classes | append: ' vt-product-gallery--fit-' | append: vt_media_ratio
+  if vt_slider
+    assign vt_gallery_classes = 'vt-product-gallery vt-product-gallery--slider vt-product-gallery--fit-portrait'
+  endif
 -%}
 
 <div
@@ -112,10 +127,13 @@
   style="--vt-gallery-ratio: {{ vt_ratio }};"
   data-vt-gallery
   data-section-id="{{ section.id }}"
-  {% if s.hide_variant_media %}
+  {% if vt_slider %}
+    data-slider
+  {% endif %}
+  {% if vt_hide_media %}
     data-hide-variant-media
   {% endif %}
-  {% if s.enable_zoom and vt_image_count > 0 %}
+  {% if vt_zoom and vt_image_count > 0 %}
     data-lightbox-script="{{ 'product-lightbox.js' | asset_url }}"
     data-lightbox-style="{{ 'product-lightbox.css' | asset_url }}"
   {% endif %}
@@ -128,6 +146,9 @@
     <div class="vt-product-gallery__viewport" data-vt-gallery-viewport>
       <ul
         class="vt-product-gallery__list"
+        {% if vt_slider %}
+          tabindex="0"
+        {% endif %}
         role="list"
         aria-label="{{ 'products.media.gallery_label' | t: product: product.title | escape }}"
       >
@@ -165,6 +186,9 @@
             else
               assign vt_sizes = '(min-width: 990px) ' | append: vt_item_vw | append: 'vw, calc(100vw - 40px)'
             endif
+            if vt_slider
+              assign vt_sizes = '(min-width: 750px) 450px, 75vw'
+            endif
 
             assign vt_alt = media.alt | default: product.title
           -%}
@@ -192,7 +216,7 @@
                       alt: vt_alt
                   }}
                 {%- endcapture -%}
-                {%- if s.enable_zoom -%}
+                {%- if vt_zoom -%}
                   {%- assign vt_hires = media.width | at_most: 3000 -%}
                   {%- comment -%} Without JavaScript the link opens the large image {%- endcomment -%}
                   <a
@@ -257,11 +281,41 @@
                   # The player API lets assets/product-gallery.js pause a video swiped away
                   if media.host == 'youtube'
                     assign vt_video_url = media | external_video_url: enablejsapi: 1, playsinline: 1, rel: 0
+                    if vt_slider
+                      assign vt_video_url = media | external_video_url: enablejsapi: 1, playsinline: 1, rel: 0, autoplay: 1
+                    endif
                   else
                     assign vt_video_url = media | external_video_url: api: 1
+                    if vt_slider
+                      assign vt_video_url = media | external_video_url: api: 1, autoplay: 1
+                    endif
                   endif
                 -%}
                 <div class="vt-product-gallery__video" data-vt-gallery-video>
+                  {%- if vt_slider -%}
+                    {%- comment -%} Quick view: the YouTube or Vimeo player loads when asked for {%- endcomment -%}
+                    {{
+                      media.preview_image
+                      | image_url: width: 1200
+                      | image_tag:
+                        loading: vt_loading,
+                        widths: '400, 600, 800, 1200',
+                        sizes: vt_sizes,
+                        class: 'vt-product-gallery__image',
+                        alt: ''
+                    }}
+                    <button
+                      type="button"
+                      class="vt-product-gallery__play"
+                      data-vt-embed-play
+                      aria-label="{{ 'products.media.play_video' | t: alt: vt_alt | escape }}"
+                    >
+                      <span class="vt-product-gallery__play-icon" aria-hidden="true">
+                        {%- render 'icons', icon: 'play' -%}
+                      </span>
+                    </button>
+                    <template>
+                  {%- endif -%}
                   {{
                     vt_video_url
                     | external_video_tag:
@@ -269,6 +323,9 @@
                       loading: 'lazy',
                       title: vt_alt
                   }}
+                  {%- if vt_slider -%}
+                    </template>
+                  {%- endif -%}
                 </div>
 
               {%- when 'model' -%}
@@ -382,7 +439,7 @@
       </script>
     {%- endif -%}
 
-    {%- if s.enable_zoom and vt_image_count > 0 -%}
+    {%- if vt_zoom and vt_image_count > 0 -%}
       {%- comment -%}
         The lightbox, inert until opened: assets/product-lightbox.js clones it and
         drops the images that are hidden on the page (other variants' media).

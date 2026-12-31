@@ -1,0 +1,463 @@
+/* ==========================================================================
+   Quick view (snippets/quick-view-shell.liquid, sections/quick-view.liquid).
+   Loaded on first use by assets/quick-view.js, after modal.css (the dialog),
+   product-card.css (badges) and product.css (gallery, picker, buy buttons).
+
+   Phones: a bottom sheet with a drag handle that scrolls as one; the buy row sticks to the bottom.
+   From 750px: a centered box, media on one side; the details scroll by
+   themselves when the screen is short, "View full details" stays in view.
+   ========================================================================== */
+
+.vt-quick-view {
+  --vt-modal-width: 58.75rem;
+  --vt-modal-padding: 0px;
+  --vt-modal-close-inset: 0.75rem;
+  --vt-quick-view-inset: 1.25rem;
+  --vt-quick-view-line: 1px solid color-mix(in srgb, var(--vt-foreground-color) 12%, transparent);
+  --vt-quick-view-tint: color-mix(in srgb, var(--vt-foreground-color) 4%, var(--vt-background-color));
+}
+
+/* The close button and the handle stay in view while the sheet scrolls */
+.vt-quick-view__bar {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  height: 0;
+}
+
+.vt-quick-view__media {
+  min-width: 0;
+  background: var(--vt-quick-view-tint);
+}
+
+.vt-quick-view__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.vt-quick-view__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem var(--vt-quick-view-inset) 0;
+}
+
+.vt-quick-view__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.vt-quick-view__title,
+.vt-quick-view__note,
+.vt-quick-view__note p {
+  margin: 0;
+}
+
+.vt-quick-view__title {
+  overflow-wrap: anywhere;
+}
+
+.vt-quick-view__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* On the card the badges sit on the photo; here, on the background color */
+.vt-quick-view__badges .vt-product-badge--best_seller {
+  background: var(--vt-color-accent);
+  color: var(--vt-foreground-color);
+}
+
+.vt-quick-view__badges .vt-product-badge--sale {
+  background: var(--vt-color-secondary);
+  color: var(--vt-foreground-color);
+}
+
+.vt-quick-view__badges :is(.vt-product-badge--new, .vt-product-badge--sold_out) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+/* Five sizes fit on one row, also on a 320px screen */
+.vt-quick-view .vt-variant-picker__values--button {
+  gap: 0.5rem;
+}
+
+.vt-quick-view .vt-variant-picker__button {
+  flex-basis: 3rem;
+  padding-inline: 0.375rem;
+}
+
+.vt-quick-view__notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vt-quick-view__notes:empty {
+  display: none;
+}
+
+/* Quantity and button always on one row; a narrow button leaves out the total,
+   which the price above already shows */
+.vt-quick-view .vt-buy-buttons__row {
+  flex-direction: row;
+}
+
+.vt-quick-view .vt-quantity {
+  align-self: auto;
+}
+
+.vt-quick-view .vt-buy-buttons__add {
+  padding-inline: 0.75rem;
+}
+
+@container vt-buy-buttons (width < 23rem) {
+  .vt-quick-view .vt-quantity + .vt-buy-buttons__add :is(.vt-buy-buttons__dash, .vt-buy-buttons__total) {
+    display: none;
+  }
+}
+
+.vt-quick-view__link {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem var(--vt-quick-view-inset);
+  border-block-start: var(--vt-quick-view-line);
+  color: var(--vt-color-primary, inherit);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.vt-quick-view__link:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: -4px;
+}
+
+.vt-quick-view__link-icon {
+  flex: none;
+  transition: translate 0.2s ease-out;
+}
+
+.vt-quick-view__link-icon svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+[dir='rtl'] .vt-quick-view__link-icon {
+  scale: -1 1;
+}
+
+@media (hover: hover) {
+  .vt-quick-view__link:hover .vt-quick-view__link-icon {
+    translate: 0.25rem 0;
+  }
+
+  [dir='rtl'] .vt-quick-view__link:hover .vt-quick-view__link-icon {
+    translate: -0.25rem 0;
+  }
+}
+
+/* ---------- Media: one item at a time, filling the space it gets ---------- */
+
+.vt-quick-view .vt-product-gallery__list {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.vt-quick-view .vt-product-gallery__list:focus-visible {
+  outline: 2px solid var(--vt-foreground-color);
+  outline-offset: -2px;
+}
+
+.vt-quick-view .vt-product-gallery__viewport,
+.vt-quick-view .vt-product-gallery__item > *,
+.vt-quick-view .vt-product-gallery__item {
+  height: 100%;
+}
+
+.vt-quick-view :is(.vt-product-gallery__image, .vt-product-gallery__placeholder, .vt-product-gallery__video) {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* A frame shorter than the photo cuts its bottom rather than its top */
+.vt-quick-view .vt-product-gallery__image {
+  object-position: center 20%;
+}
+
+.vt-quick-view .vt-product-gallery__model-button {
+  top: auto;
+  bottom: var(--vt-gallery-inset);
+  left: auto;
+  inset-inline-end: var(--vt-gallery-inset);
+  translate: none;
+}
+
+/* ---------- Loading ---------- */
+
+.vt-quick-view__bone {
+  display: block;
+  flex: none;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--vt-foreground-color) 9%, transparent);
+}
+
+.vt-quick-view__bones {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.vt-quick-view__bones--swatches .vt-quick-view__bone {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--vt-swatch-radius, 50%);
+}
+
+.vt-quick-view__bones--buttons .vt-quick-view__bone {
+  flex: 1;
+  height: 3rem;
+}
+
+.vt-quick-view__bones--buy .vt-quick-view__bone {
+  flex: 1;
+  height: var(--vt-button-min-height, 3.5rem);
+}
+
+.vt-quick-view__bones--buy .vt-quick-view__bone:first-child {
+  flex: 0 0 8rem;
+}
+
+.vt-quick-view__skeleton .vt-quick-view__bone {
+  animation: vt-quick-view-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes vt-quick-view-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+.vt-quick-view__content {
+  animation: vt-quick-view-show 0.2s ease-out;
+}
+
+@keyframes vt-quick-view-show {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Phones: bottom sheet ---------- */
+
+@media screen and (max-width: 749px) {
+  /* As tall as the screen allows from the start, so nothing jumps when the product arrives */
+  .vt-quick-view .vt-modal__sheet {
+    height: calc(100dvh - 1rem);
+  }
+
+  .vt-quick-view .vt-modal__panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .vt-quick-view__body,
+  .vt-quick-view__content,
+  .vt-quick-view__layout,
+  .vt-quick-view__info,
+  .vt-quick-view__scroll {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  /* A slim strip over the media; it stays while the sheet scrolls */
+  .vt-quick-view__bar {
+    flex: none;
+    height: 1.5rem;
+    background: var(--vt-background-color);
+  }
+
+  /* Whole photos, side by side with the next one peeking in. The height leaves the
+     price and options in view, and the width room for the next photo. */
+  .vt-quick-view__media {
+    background: none;
+  }
+
+  .vt-quick-view .vt-product-gallery__viewport,
+  .vt-quick-view__bones--media {
+    height: clamp(13rem, 100dvh - 32.5rem, min(45dvh, (100vw - 4.5rem) * 1.25));
+  }
+
+  .vt-quick-view .vt-product-gallery__list,
+  .vt-quick-view__bones--media {
+    gap: 0.5rem;
+    padding-inline: var(--vt-quick-view-inset);
+    scroll-padding-inline: var(--vt-quick-view-inset);
+    overflow-y: hidden;
+  }
+
+  .vt-quick-view__bones--media {
+    overflow: hidden;
+  }
+
+  .vt-quick-view .vt-product-gallery__item,
+  .vt-quick-view__bone--image {
+    flex: none;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 0.8;
+  }
+
+  /* The only photo: centered */
+  .vt-quick-view .vt-product-gallery__item:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) {
+    margin-inline: auto;
+  }
+
+  .vt-quick-view .vt-product-gallery__counter {
+    inset-inline-start: calc(var(--vt-quick-view-inset) + var(--vt-gallery-inset));
+  }
+
+  .vt-quick-view :is(.vt-product-gallery__thumbs, .vt-quick-view__bones--thumbs) {
+    display: none;
+  }
+
+  .vt-quick-view__buy {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    margin: auto calc(-1 * var(--vt-quick-view-inset)) 0;
+    padding: 0.75rem var(--vt-quick-view-inset);
+    border-block-start: var(--vt-quick-view-line);
+    background: var(--vt-quick-view-tint);
+  }
+
+  .vt-quick-view__link {
+    padding-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Touch phones held upright: the square close button would cover the photos, and the
+   round one above the sheet does the same. It stays for screen readers and shows when
+   the keyboard reaches it. Low screens have no round one (assets/modal.css). */
+@media screen and (max-width: 749px) and (min-height: 31.3125rem) {
+  .vt-quick-view:not(.is-cursor) .vt-modal__close:not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- From 750px: centered box ---------- */
+
+@media screen and (min-width: 750px) {
+  .vt-quick-view {
+    --vt-quick-view-inset: clamp(1.5rem, -0.5rem + 4vw, 2.5rem);
+  }
+
+  .vt-quick-view .vt-modal__panel {
+    height: min(45.375rem, 100dvh - 4rem);
+    overflow: hidden;
+  }
+
+  /* Theme settings > Drawers > Corner radius (Floating) */
+  .vt-panels-floating .vt-quick-view .vt-modal__panel {
+    border-radius: var(--vt-drawer-radius, 0);
+  }
+
+  .vt-quick-view__body,
+  .vt-quick-view__content {
+    height: 100%;
+  }
+
+  .vt-quick-view__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 482fr) minmax(0, 458fr);
+    height: 100%;
+  }
+
+  .vt-quick-view__media {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border-inline-end: var(--vt-quick-view-line);
+  }
+
+  .vt-quick-view .vt-product-gallery {
+    /* Six thumbnails across, like the media's width */
+    --vt-gallery-thumb: 4rem;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .vt-quick-view .vt-product-gallery__viewport,
+  .vt-quick-view__bones--media {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .vt-quick-view .vt-product-gallery__thumbs {
+    display: flex;
+    flex: none;
+    gap: 0.625rem;
+  }
+
+  .vt-quick-view__bone--image {
+    flex: 1;
+  }
+
+  .vt-quick-view__bone--image + .vt-quick-view__bone--image {
+    display: none;
+  }
+
+  .vt-quick-view__bones--thumbs .vt-quick-view__bone {
+    flex: 1;
+    height: 5rem;
+  }
+
+  .vt-quick-view__info {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .vt-quick-view__scroll {
+    flex: 1;
+    min-height: 0;
+    padding-block: 2.5rem 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The badges end before the close button */
+  .vt-quick-view__head {
+    padding-inline-end: calc(var(--vt-modal-close-inset) + 3.25rem - var(--vt-quick-view-inset));
+  }
+
+  .vt-quick-view__buy {
+    margin-block-start: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-quick-view__skeleton .vt-quick-view__bone,
+  .vt-quick-view__content {
+    animation: none;
+  }
+
+  .vt-quick-view__link-icon {
+    transition: none;
+  }
+}

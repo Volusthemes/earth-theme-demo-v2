@@ -164,6 +164,38 @@
   height: 0.875rem;
 }
 
+/* Drag handle of a bottom sheet, phones only (assets/modal.js, data-vt-modal-swipe):
+   the bar itself is slim, the area around it is for the finger */
+.vt-modal__handle {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .vt-modal__handle {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 50%;
+    display: block;
+    width: 8rem;
+    height: 2rem;
+    translate: -50% 0;
+    touch-action: none;
+  }
+
+  .vt-modal__handle::before {
+    content: '';
+    position: absolute;
+    top: 0.625rem;
+    left: 50%;
+    width: 2.25rem;
+    height: 0.25rem;
+    translate: -50% 0;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--vt-foreground-color) 35%, var(--vt-background-color));
+  }
+}
+
 /* Round close control outside the box */
 .vt-modal__cursor {
   display: grid;
