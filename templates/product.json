@@ -414,7 +414,12 @@
                   "settings": {
                     "image_aspect_ratio": "square",
                     "image_fill_height": true,
-                    "animation_type": "none"
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.2,
+                    "animation_easing": "ease-out-sine",
+                    "animation_blur_intensity": 5
                   }
                 }
               },
@@ -441,7 +446,12 @@
                 "gap_mobile": 20,
                 "border": "none",
                 "border_radius": 0,
-                "animation_type": "none"
+                "animation_type": "slide",
+                "animation_direction": "from-bottom",
+                "animation_duration": 1.2,
+                "animation_delay": 0.4,
+                "animation_easing": "ease-out-sine",
+                "animation_blur_intensity": 5
               },
               "blocks": {
                 "durability_column_layout_1_card_2_icons_1": {
@@ -620,7 +630,12 @@
                 "gap_mobile": 10,
                 "border": "none",
                 "border_radius": 0,
-                "animation_type": "none"
+                "animation_type": "slide",
+                "animation_direction": "from-bottom",
+                "animation_duration": 1.2,
+                "animation_delay": 0.1,
+                "animation_easing": "ease-out-sine",
+                "animation_blur_intensity": 5
               },
               "blocks": {
                 "services_column_layout_1_card_1_icons_1": {
@@ -698,7 +713,12 @@
                 "gap_mobile": 10,
                 "border": "none",
                 "border_radius": 0,
-                "animation_type": "none"
+                "animation_type": "slide",
+                "animation_direction": "from-bottom",
+                "animation_duration": 1.2,
+                "animation_delay": 0.2,
+                "animation_easing": "ease-out-sine",
+                "animation_blur_intensity": 5
               },
               "blocks": {
                 "services_column_layout_1_card_2_icons_1": {
@@ -776,7 +796,12 @@
                 "gap_mobile": 10,
                 "border": "none",
                 "border_radius": 0,
-                "animation_type": "none"
+                "animation_type": "slide",
+                "animation_direction": "from-bottom",
+                "animation_duration": 1.2,
+                "animation_delay": 0.3,
+                "animation_easing": "ease-out-sine",
+                "animation_blur_intensity": 5
               },
               "blocks": {
                 "services_column_layout_1_card_3_icons_1": {
@@ -909,7 +934,12 @@
                 "gap_mobile": 20,
                 "border": "none",
                 "border_radius": 0,
-                "animation_type": "none"
+                "animation_type": "slide",
+                "animation_direction": "from-bottom",
+                "animation_duration": 1.2,
+                "animation_delay": 0.2,
+                "animation_easing": "ease-out-sine",
+                "animation_blur_intensity": 5
               },
               "blocks": {
                 "ethical_craft_column_layout_1_card_1_icons_1": {
@@ -1035,7 +1065,12 @@
                   "settings": {
                     "image_aspect_ratio": "square",
                     "image_fill_height": true,
-                    "animation_type": "none"
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.4,
+                    "animation_easing": "ease-out-sine",
+                    "animation_blur_intensity": 5
                   }
                 }
               },
@@ -1299,7 +1334,12 @@
                     "border_radius": 0,
                     "hover_highlight": "none",
                     "open_highlight": "none",
-                    "animation_type": "none"
+                    "animation_type": "slide",
+                    "animation_direction": "from-bottom",
+                    "animation_duration": 1.2,
+                    "animation_delay": 0.4,
+                    "animation_easing": "ease-out-sine",
+                    "animation_blur_intensity": 5
                   },
                   "blocks": {
                     "faq121_accordion_item_1": {

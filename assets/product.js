@@ -84,6 +84,36 @@ function updateTotals(root) {
   });
 }
 
+/* ---------- Tooltips of the option values ---------- */
+
+/**
+ * A tooltip sits centered over its swatch or button. Near an edge that would cut it
+ * off (the screen, or the box of Quick add and the quick view) it moves just enough.
+ * @param {Element | null | undefined} label
+ */
+function placeTooltip(label) {
+  const tooltip = label?.querySelector(':scope > .vt-tooltip');
+  if (!tooltip) return;
+  const box = label.closest('.vt-quick-view__scroll, .vt-modal__panel')?.getBoundingClientRect();
+  const from = Math.max(0, box?.left ?? 0) + 4;
+  const to = Math.min(document.documentElement.clientWidth, box?.right ?? Infinity) - 4;
+  const { left, width } = label.getBoundingClientRect();
+  const center = left + width / 2;
+  // offsetWidth: its real width, also while it is still growing in
+  const half = tooltip.offsetWidth / 2;
+  const shift = Math.max(from - (center - half), Math.min(0, to - (center + half)));
+  tooltip.style.setProperty('--vt-tooltip-shift', `${Math.round(shift)}px`);
+}
+
+document.addEventListener('pointerover', (event) => {
+  if (event.target instanceof Element) placeTooltip(event.target.closest('[data-vt-option] label'));
+});
+document.addEventListener('focusin', (event) => {
+  if (event.target instanceof Element && event.target.matches('[data-vt-option] input')) {
+    placeTooltip(event.target.nextElementSibling);
+  }
+});
+
 /* ---------- Variant change ---------- */
 
 /** @param {HTMLElement} picker */
@@ -120,6 +150,7 @@ function swapRegions(root, doc) {
       document.addEventListener('pointermove', () => hovered.removeAttribute('data-vt-tooltip-hold'), { once: true });
     }
     region.replaceWith(next);
+    placeTooltip(hovered);
   });
 
   const target = focusedId ? document.getElementById(focusedId) : null;

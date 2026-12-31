@@ -65,9 +65,8 @@
           {{- value | escape -}}
           {%- if vt_status != blank %}, {{ vt_status }}{% endif -%}
         </span>
-        {%- comment -%} The first swatches sit at the column's edge: line the tooltip up with it {%- endcomment -%}
         <span
-          class="vt-tooltip{% if forloop.index < 3 %} vt-tooltip--start{% endif %} vt-paragraph-extra-small"
+          class="vt-tooltip vt-paragraph-extra-small"
           aria-hidden="true"
         >
           {{- value | escape -}}
